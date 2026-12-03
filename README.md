@@ -1,4 +1,4 @@
-# Registerwerk 0.3.3
+# Registerwerk 0.3.4
 
 Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, Geräte suchen und gezielte Schreibbefehle ausführen. Unterstützt **Modbus RTU**, **Modbus TCP** und transparente **Ethernet-RTU-Brücken**, beispielsweise Waveshare RS485 TO ETH.
 
@@ -95,7 +95,7 @@ Bis zu **fünf lokale Sitzungen** können wiederhergestellt, benannt und gelösc
 
 ## Mehrere Schreibbefehle
 
-Unter **Geräte und Daten → Schreibbefehle → Mehrere Schreibbefehle** bis zu 100 Befehle einmal anlegen und für weitere Geräte wiederverwenden:
+Die Seite **Geräte und Daten → Schreibbefehle** ist erst erreichbar, wenn unter **Einstellungen → Nur-Lesen** die Sperre bewusst ausgeschaltet wurde. Einzelbefehle und vorbereitete Schreibfolgen sind dort getrennt. Unter **Mehrere Schreibbefehle** bis zu 100 Befehle einmal anlegen und für weitere Geräte wiederverwenden:
 
 1. Bezeichnung, FC 05/06/15/16, Registeradresse, Datentyp und Sollwert(e) eintragen. Reihenfolge mit ↑ / ↓ festlegen.
 2. Gemeinsame Ziel-Geräteadresse bewusst eingeben. Sie gilt nur für die Schreibfolge.
