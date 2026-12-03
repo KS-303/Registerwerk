@@ -7,10 +7,12 @@ module.exports=async({window,mode,countWrites})=>{
  const start=async()=>{await run("document.querySelector('#sequenceArmed').checked=true;document.querySelector('#sequenceStart').click()");assert.equal(await run("document.querySelector('#sequenceConfirm').classList.contains('show')"),true);await run("document.querySelector('#sequenceExecute').click()");await wait('!window.registerwerkUI.snapshot().sequenceRunning');};
  await run("window.registerwerkNavigate('writes');document.querySelector('#writeSequence').open=true;document.querySelector('#sequenceDevice').value='1'");
  await run("while(document.querySelector('#sequenceRows tr'))document.querySelector('#sequenceRows tr button[title=\"Befehl entfernen\"]').click()");
+ assert.equal(await run("document.querySelector('#sequenceEmpty').hidden"),false);
  const before=await countWrites();
  for(const [i,fc,values] of [[0,5,'1'],[1,6,'1234'],[2,15,'1; 0; 1'],[3,16,'12; 34']]){
   await run("document.querySelector('#sequenceAdd').click()");await set(i,'fc',fc);await set(i,'address',700+i*5);await set(i,'values',values);
  }
+ assert.equal(await run("document.querySelector('#sequenceEmpty').hidden"),true);
  await run("document.querySelector('#sequenceCheck').click()");assert.equal(await countWrites(),before,'preparing/checking must not write');
  await run("document.querySelector('#sequenceStart').click()");assert.match(await run("document.querySelector('#sequenceMessage').textContent"),/freigabe/i);
  await run("document.querySelector('#readOnce').click()");await wait('!window.registerwerkUI.snapshot().running');assert.equal(await countWrites(),before,'measurement must never execute write templates');

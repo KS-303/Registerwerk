@@ -1,3 +1,9 @@
+# Version 0.3.4 – Schreibbefehle übersichtlicher und bewusst freischalten
+
+- Seite Schreibbefehle bei aktivem Nur-Lesen gesperrt, Freigabe und Begründung in den Einstellungen sichtbar.
+- Schreibfolge in Zielgeräte, Befehle, Prüfung und Ergebnisse gegliedert; leere Tabelle verkleinert, doppelte Vorlagenansicht entfernt.
+- Einzelne Zieladresse und Geräte-Range schließen sich in der Ansicht aus. Tooltips, Hilfe und README ergänzt.
+
 # Version 0.3.3 – Eigene Seite Schreibbefehle und Geräte-Range
 
 - Einzelbefehl und gespeicherte Schreibfolge unter „Geräte und Daten → Schreibbefehle“ zusammengefasst.

@@ -2210,7 +2210,7 @@
     $('#sequenceDevice').value = '';
     $('#sequenceRangeEnabled').checked=false;
     $('#sequenceFrom').value='';$('#sequenceTo').value='';
-    $('#sequenceRangeFields').hidden=true;
+    $('#sequenceRangeFields').hidden=true;$('#sequenceSingleTarget').hidden=false;
     app.sequenceResults=[];renderSequenceResults();
     $('#sequenceArmed').checked = false;
     $('#sequenceConfirm').classList.remove('show');
@@ -2288,6 +2288,7 @@
         button.onclick=()=>{if(app.writing)return;if(delta){[app.writeCommands[index],app.writeCommands[index+delta]]=[app.writeCommands[index+delta],command];}else app.writeCommands.splice(index,1);sequenceEdited();renderSequence();};actions.append(button);
       }row.append(actions);row.append(el('td',{class:'sequence-result'},command.result || 'Vorbereitet'));body.append(row);
     });
+    $('#sequenceEmpty').hidden=app.writeCommands.length>0;
     renderSequenceOverview();
   }
   function sequenceFingerprint() {
@@ -2338,7 +2339,7 @@
   function renderSequenceResults() {
     const body=$('#sequenceHistoryRows');body.replaceChildren();
     for(const result of app.sequenceResults){const row=el('tr');for(const value of [result.device,result.time,result.status,result.details.join(' · ')])row.append(el('td',{},String(value)));body.append(row);}
-    if(!app.sequenceResults.length){const row=el('tr'),cell=el('td',{},'Noch keine Schreibfolge ausgeführt.');cell.colSpan=4;row.append(cell);body.append(row);}
+    if(!app.sequenceResults.length){$('#sequenceHistory').open=false;const row=el('tr'),cell=el('td',{},'Noch keine Schreibfolge ausgeführt.');cell.colSpan=4;row.append(cell);body.append(row);}
     $('#sequenceExportResults').disabled=!app.sequenceResults.length;
     $('#sequenceClearResults').disabled=!app.sequenceResults.length||app.sequenceRunning;
   }
@@ -2402,7 +2403,7 @@
     $('#sequenceAdd').onclick=()=>{if(app.writeCommands.length>=100){$('#sequenceMessage').textContent='Maximal 100 Schreibbefehle.';return;}app.writeCommands.push({name:'Schreibbefehl '+(app.writeCommands.length+1),fc:6,address:0,format:'UINT16',values:'',enabled:true,readback:true,connectionChange:false});sequenceEdited();renderSequence();};
     $('#sequenceDevice').addEventListener('input',sequenceEdited);
     for(const id of ['sequenceFrom','sequenceTo'])$('#'+id).addEventListener('input',sequenceEdited);
-    $('#sequenceRangeEnabled').addEventListener('change',()=>{$('#sequenceRangeFields').hidden=!$('#sequenceRangeEnabled').checked;sequenceEdited();configureControls();});
+    $('#sequenceRangeEnabled').addEventListener('change',()=>{$('#sequenceRangeFields').hidden=!$('#sequenceRangeEnabled').checked;$('#sequenceSingleTarget').hidden=$('#sequenceRangeEnabled').checked;sequenceEdited();configureControls();});
     $('#sequenceClearResults').onclick=()=>{app.sequenceResults=[];renderSequenceResults();};
     $('#sequenceExportResults').onclick=()=>{
       const quote=value=>'"'+String(value).replaceAll('"','""')+'"';

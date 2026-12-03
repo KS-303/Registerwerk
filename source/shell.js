@@ -52,7 +52,7 @@
     <div class="setting-row"><div><strong>Rohwerte anzeigen</strong><p>Zusätzlich zum ausgewerteten Messwert.</p></div><input id="prefRaw" type="checkbox" aria-label="Rohwerte anzeigen"></div>
     <h3 class="section-label">Arbeitsumgebung</h3>
     <div class="setting-row"><div><strong>Beim Start</strong><p>Lokale Sitzungen enthalten Datenpunkte und Verbindungsparameter. Es wird nicht automatisch verbunden.</p></div><select id="prefStartup" aria-label="Startverhalten"><option value="ask">Sitzung auswählen</option><option value="last">Letzte Sitzung laden</option><option value="new">Neue Sitzung starten</option></select></div>
-    <div class="setting-row"><div><strong>Nur-Lesen</strong><p>Schreibbefehle sperren. Zum Schreiben bewusst ausschalten; die Bestätigung vor jedem Befehl bleibt bestehen.</p></div><input id="prefReadOnly" type="checkbox" aria-label="Nur-Lesen aktiv"></div>
+    <div class="setting-row"><div><strong>Nur-Lesen</strong><p>Standardmäßig aktiv. Zum Öffnen der Seite „Schreibbefehle“ bewusst ausschalten. Vor jedem Schreibdurchlauf bleiben Freigabe und Bestätigung Pflicht.</p><p id="writeGateHint" role="status"></p></div><input id="prefReadOnly" type="checkbox" aria-label="Nur-Lesen aktiv"></div>
     <div class="setting-row"><div><strong>Beim Start nach Updates suchen</strong><p>Prüft GitHub Releases. Kein automatischer Download oder Neustart.</p></div><input id="prefUpdates" type="checkbox" aria-label="Updateprüfung beim Start"></div>
     <div class="setting-row"><div><strong>Version und Updates</strong><p id="settingsVersion">Versionsinformationen werden geladen.</p></div><button class="btn" type="button" data-action="openUpdates">Updates öffnen</button></div>
     <div class="setting-row"><div><strong>Darstellung zurücksetzen</strong><p>Setzt Design, Navigation und Tabellenansicht zurück. Projekte und Kommunikationsparameter bleiben erhalten.</p></div><button id="resetAppearance" class="btn" type="button">Zurücksetzen</button></div>
@@ -108,6 +108,7 @@
   $('#pageHelp').addEventListener('click',()=>{const target=helpSections[page];navigate('help');if($('#'+target).tagName==='DETAILS')$('#'+target).open=true;$('#'+target).scrollIntoView({block:'start'});$('#'+target).focus({preventScroll:true});});
   function navigate(id,initial=false){
     if(!Object.hasOwn(pages,id))return;
+    if(id==='writes'&&prefs.readOnly)id='settings';
     if(page!=='help')previous=page;page=id;
     for(const [key,el]of Object.entries(pages))el.hidden=key!==id;
     for(const el of sidebar.querySelectorAll('[data-page]')){const selected=el.dataset.page===id;el.classList.toggle('selected',selected);if(selected)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}
@@ -131,6 +132,9 @@
   let wasConnected=false;
   function update(){
     const s=core.snapshot();$('#shellState').textContent=$('#headStatus').textContent;$('#shellState').classList.toggle('connected',s.connected);
+    const writeNav=sidebar.querySelector('[data-page="writes"]');writeNav.disabled=s.readOnly;writeNav.title=s.readOnly?'Gesperrt durch Nur-Lesen. Unter Einstellungen ausschalten, um Schreibbefehle zu öffnen.':'Einzelbefehle und Schreibfolgen';writeNav.setAttribute('aria-label',s.readOnly?'Schreibbefehle gesperrt: Nur-Lesen in Einstellungen ausschalten':'Schreibbefehle');
+    $('#writeGateHint').textContent=s.readOnly?'Schreibbefehle sind gesperrt. Schalter ausschalten, um die Seite freizugeben.':'Schreibbefehle sind freigegeben. Die Seite ist nun unter „Geräte und Daten“ erreichbar.';
+    if(s.readOnly&&page==='writes'){navigate('settings');return;}
     $('#shellEndpoint').textContent=$('#portSummary').textContent;$('#shellActivity').textContent=s.scanning?'Scan läuft':s.running?'Messlauf aktiv':s.writing?(s.sequenceRunning?'Schreibfolge läuft':'Schreibbefehl läuft'):s.blockReading?'Registerabfrage läuft':s.resyncing?'Warte auf Busruhe':s.connecting?'Verbindungsaufbau …':'Bereit';
     $('#shellReadMode').textContent=s.readOnly?'Nur-Lesen':'Schreiben freigegeben';$('#globalDisconnect').disabled=!s.connected;
     $('#globalStop').hidden=!(s.running||s.scanning||s.resyncing||s.sequenceRunning);$('#globalStop').textContent=s.scanning?'Scan stoppen':s.resyncing?'Warten abbrechen':s.sequenceRunning?'Schreibfolge stoppen':'Messlauf stoppen';

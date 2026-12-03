@@ -43,7 +43,10 @@ module.exports=async({window,appUrl})=>{
    console.log('PASS '+mode+': Seitenwechsel während laufender Messung, globaler Stopp erhält Verbindung');
    await run("window.registerwerkNavigate('registers');document.querySelector('#blockFunction').value='04';document.querySelector('#blockAddress').value='100';document.querySelector('#blockCount').value='3';document.querySelector('#readBlock').click()");await wait("document.querySelectorAll('#blockRows tr').length===3");assert.match(await run("document.querySelector('#blockRows').textContent"),/1234/);
    assert.equal(await run("document.querySelector('#openWrite').disabled"),true);
+   assert.equal(await run("document.querySelector('[data-page=writes]').disabled"),true);
+   await run("window.registerwerkNavigate('writes')");assert.equal(await run("document.querySelector('#page-settings').hidden"),false);
    await run("window.registerwerkNavigate('settings');document.querySelector('#prefReadOnly').click()");await wait('!window.registerwerkUI.snapshot().readOnly');
+   assert.equal(await run("document.querySelector('[data-page=writes]').disabled"),false);
    for(const [fc,format,value,address] of [['05','UINT16','1',500],['06','UINT16','4567',501],['15','UINT16','1; 0; 1',502],['16','FLOAT32 CDAB','23,5; -12',510]]){
     await run(`window.registerwerkNavigate('registers');document.querySelector('#openWrite').click();document.querySelector('#writeDevice').value='1';document.querySelector('#writeFunction').value='${fc}';document.querySelector('#writeFunction').dispatchEvent(new Event('change'));document.querySelector('#writeFormat').value='${format}';document.querySelector('#writeAddress').value='${address}';document.querySelector('#writeValues').value=${JSON.stringify(value)};document.querySelector('#previewWrite').click();`);
     assert.equal(await run("document.querySelector('#confirmWrite').classList.contains('show')"),true);const before=writes.length;
