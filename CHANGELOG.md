@@ -1,3 +1,9 @@
+# Version 0.3.3 – Eigene Seite Schreibbefehle und Geräte-Range
+
+- Einzelbefehl und gespeicherte Schreibfolge unter „Geräte und Daten → Schreibbefehle“ zusammengefasst.
+- Optionale Geräte-Range mit Checkbox, adressierter Vorschau, maximal 100 Geräten und sequentiellem Ablauf. Bei Fehler sofortiger Stopp ohne automatische Wiederholung.
+- Ergebnisse je Geräteadresse in der laufenden Sitzung und CSV-Export; Zielbereich und Schreibfreigabe bleiben flüchtig. Hilfe und README angepasst.
+
 # Version 0.3.2 – Mehrere Schreibbefehle als Vorlage
 
 - Aufklappbare Schreibfolge unter Registerabfrage: bis zu 100 Befehle (FC05/06/15/16), gemeinsame Zieladresse, Reihenfolge, Feldprüfung und vollständige Vorschau.

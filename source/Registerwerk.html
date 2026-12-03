@@ -83,7 +83,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
 .rw-input-dialog{width:min(440px,92vw);border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:22px;box-shadow:0 15px 50px #0005}.rw-input-dialog::backdrop{background:#0008}.rw-input-dialog h3{margin:0 0 16px}.rw-input-dialog label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.rw-input-dialog input{width:100%;height:38px;border:1px solid #c9d3da;border-radius:6px;padding:8px 10px;background:var(--paper);color:var(--ink);font:inherit}.rw-input-dialog input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.rw-input-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .trend-legend-item{display:inline-flex;align-items:center;gap:6px;margin:4px 16px 4px 0}.trend-legend-color{display:inline-block;width:16px;height:4px;border-radius:2px;flex-shrink:0}
 
-#writeSequence>summary,#writeOverview>summary{cursor:pointer}#writeSequence>summary::before,#writeOverview>summary::before{content:"▸"}#writeSequence[open]>summary::before,#writeOverview[open]>summary::before{content:"▾"}#sequenceDevice{max-width:300px}.sequence-panel .point-toolbar{margin-top:14px}.sequence-panel td{vertical-align:top}.sequence-panel td input:not([type=checkbox]),.sequence-panel td select{min-width:110px}.sequence-panel td label{display:block;font-size:12px;margin:4px 0}.sequence-preview{max-height:45vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}.sequence-panel fieldset:disabled{opacity:.65}
+#writeSequence>summary,#writeOverview>summary{cursor:pointer}#writeSequence>summary::before,#writeOverview>summary::before{content:"▸"}#writeSequence[open]>summary::before,#writeOverview[open]>summary::before{content:"▾"}#sequenceDevice{max-width:300px}.sequence-range{padding:10px 12px;margin:12px 0;border:1px solid var(--line);border-radius:8px}.sequence-range [hidden]{display:none!important}.sequence-range .two{max-width:640px;margin-top:12px}.sequence-range label{font-size:13px}.sequence-panel .point-toolbar{margin-top:14px}.sequence-panel td{vertical-align:top}.sequence-panel td input:not([type=checkbox]),.sequence-panel td select{min-width:110px}.sequence-panel td label{display:block;font-size:12px;margin:4px 0}.sequence-preview{max-height:45vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}.sequence-panel fieldset:disabled{opacity:.65}
 </style>
 </head>
 <body>
@@ -157,12 +157,13 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
 <details id="writeSequence" class="card sequence-panel"><summary class="card-head"><strong>Mehrere Schreibbefehle</strong></summary><div class="card-body">
 <p>Vorbereitete Schreibbefehle werden nur manuell gestartet. Projekt laden und Messlauf senden keine Schreibbefehle.</p>
 <div class="field"><label for="sequenceDevice">Ziel-Geräteadresse für die gesamte Schreibfolge</label><input id="sequenceDevice" type="number" min="1" max="247" placeholder="Geräteadresse bewusst wählen" required><p class="hint">Gilt nur für diese Schreibfolge. Die Geräteadressen der normalen Lesedatenpunkte bleiben bestehen.</p></div>
+<div class="sequence-range"><label class="checkbox-option"><input id="sequenceRangeEnabled" type="checkbox"><span>Alle Befehle nacheinander an mehrere Geräte senden (Range)</span></label><div id="sequenceRangeFields" class="two" hidden><div class="field"><label for="sequenceFrom">Von Geräteadresse</label><input id="sequenceFrom" type="number" min="1" max="247"></div><div class="field"><label for="sequenceTo">Bis Geräteadresse</label><input id="sequenceTo" type="number" min="1" max="247"></div></div><p class="hint">Nur nach bewusster Freigabe. Maximal 100 Geräte je Durchlauf; pro Gerät alle aktiven Befehle der Reihe nach. Bei einem Fehler stoppt der gesamte Durchlauf. Keine Broadcast-Adresse 0.</p></div>
 <p class="hint" id="sequenceAddressHint"></p>
 <fieldset id="sequenceEditor" class="serial-settings"><div class="tablewrap"><table><thead><tr><th>Aktiv</th><th>Bezeichnung</th><th>Funktion</th><th>Adresse</th><th>Format</th><th>Sollwert(e)</th><th>Prüfung</th><th>Reihenfolge</th><th>Ergebnis</th></tr></thead><tbody id="sequenceRows"></tbody></table></div><button id="sequenceAdd" class="btn" type="button">+ Schreibbefehl hinzufügen</button></fieldset>
 <p class="hint">Sollwerte sind unskalierte Gerätewerte gemäß Datentyp. Mehrere Werte mit Semikolon trennen. „Verbindung ändern“ nur für Adresse, Baudrate oder ähnliche Parameter: muss der letzte aktive Befehl sein; danach wird gestoppt.</p>
-<label><input id="sequenceArmed" type="checkbox" class="check"> Schreibfolge für das gewählte Gerät manuell freigeben</label>
-<div class="point-toolbar"><button id="sequenceCheck" type="button" class="btn">Eingaben prüfen</button><button id="sequenceStart" type="button" class="btn primary">Schreibfolge starten …</button><button id="sequenceStop" type="button" class="btn stop" hidden>Nach aktuellem Befehl stoppen</button></div><p id="sequenceAvailability" class="hint"></p><p id="sequenceMessage" role="status" aria-live="polite"></p></div></details>
-<details id="writeOverview" class="card"><summary class="card-head"><strong>Schreibvorlagen · nur manuell</strong></summary><div class="card-body"><p>Diese Einträge werden im Messlauf nicht geschrieben. Sollwerte und letzte Rückleseergebnisse sind getrennt. Bearbeitung unter Registerabfrage → Mehrere Schreibbefehle.</p><div class="tablewrap"><table><thead><tr><th>Bezeichnung</th><th>Adresse / FC</th><th>Schreib-Sollwert</th><th>Letztes Rücklesen / Gerät</th><th>Status</th></tr></thead><tbody id="sequenceOverviewRows"></tbody></table></div></div></details>
+<label><input id="sequenceArmed" type="checkbox" class="check"> Schreibfolge für das gewählte Gerät bzw. die gewählte Range manuell freigeben</label>
+<div class="point-toolbar"><button id="sequenceCheck" type="button" class="btn">Eingaben prüfen</button><button id="sequenceStart" type="button" class="btn primary">Schreibfolge starten …</button><button id="sequenceStop" type="button" class="btn stop" hidden>Nach aktuellem Befehl stoppen</button></div><p id="sequenceAvailability" class="hint"></p><p id="sequenceMessage" role="status" aria-live="polite"></p><details class="advanced" id="sequenceHistory"><summary>Ergebnisse je Geräteadresse</summary><div class="tablewrap"><table><thead><tr><th>Gerät</th><th>Zeit</th><th>Ergebnis</th><th>Einzelne Befehle</th></tr></thead><tbody id="sequenceHistoryRows"></tbody></table></div><button id="sequenceExportResults" class="btn" type="button" disabled>Ergebnisse als CSV speichern</button><button id="sequenceClearResults" class="btn" type="button" disabled>Ergebnisse leeren</button><p class="hint">Ergebnisse bleiben während der Sitzung sichtbar und werden nicht als Schreibauftrag in der Vorlage gespeichert.</p></details></div></details>
+<details id="writeOverview" class="card"><summary class="card-head"><strong>Schreibvorlagen · nur manuell</strong></summary><div class="card-body"><p>Diese Einträge werden im Messlauf nicht geschrieben. Sollwerte und letzte Rückleseergebnisse sind getrennt. Bearbeitung oben unter „Mehrere Schreibbefehle“.</p><div class="tablewrap"><table><thead><tr><th>Bezeichnung</th><th>Adresse / FC</th><th>Schreib-Sollwert</th><th>Letztes Rücklesen / Gerät</th><th>Status</th></tr></thead><tbody id="sequenceOverviewRows"></tbody></table></div></div></details>
 <div class="veil" id="sequenceConfirm"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sequenceConfirmTitle"><h3 id="sequenceConfirmTitle">Schreibfolge bestätigen</h3><p id="sequenceConfirmTarget"></p><div id="sequencePreview" class="sequence-preview"></div><p>Jeder Befehl wird einmal gesendet. Bei einem Fehler stoppt die Folge. Bereits ausgeführte Befehle werden nicht zurückgesetzt.</p><div class="dialog-actions"><button id="sequenceCancel" type="button" class="btn">Abbrechen</button><button id="sequenceExecute" type="button" class="btn primary">Jetzt einmal ausführen</button></div></div></div>
 <div class="veil" id="writeComposer"><div class="dialog"><h3>Schreibbefehl vorbereiten</h3><p>Der Befehl wird genau einmal gesendet. Prüfe die Gerätehandbuch-Adresse und den Wertebereich.</p><div class="write-grid"><div class="field"><label for="writeDevice">Geräteadresse (1–247)</label><input id="writeDevice" type="number" min="1" max="247" placeholder="z. B. 1" required></div><div class="field"><label for="writeFunction">Schreibfunktion</label><select id="writeFunction"><option value="06">06 · Einzelnes Register</option><option value="05">05 · Einzelnes Coil</option><option value="16">16 · Mehrere Register</option><option value="15">15 · Mehrere Coils</option></select></div><div class="field"><label for="writeAddress">Startadresse</label><input id="writeAddress" type="number" min="0" max="65535" placeholder="Registeradresse" required></div><div class="field" id="writeFormatField"><label for="writeFormat">Registerformat</label><select id="writeFormat"><option>UINT16</option><option>INT16</option><option>UINT32 ABCD</option><option>UINT32 BADC</option><option>UINT32 CDAB</option><option>UINT32 DCBA</option><option>INT32 ABCD</option><option>INT32 BADC</option><option>INT32 CDAB</option><option>INT32 DCBA</option><option>FLOAT32 ABCD</option><option>FLOAT32 BADC</option><option>FLOAT32 CDAB</option><option>FLOAT32 DCBA</option></select></div><div class="field"><label for="writeValues">Wert(e)</label><input id="writeValues" placeholder="Werte eingeben" required></div></div><p id="writeHint" class="hint">Ein Registerwert von 0 bis 65535.</p><div class="write-note">Schreibzugriffe können Anlagenzustände ändern. Nach der Bestätigung erfolgt keine automatische Wiederholung. Nach positiver Quittung wird der geschriebene Bereich zurückgelesen.</div><div class="dialog-actions" style="margin-top:16px"><button id="cancelCompose" class="btn">Abbrechen</button><button id="previewWrite" class="btn primary">Prüfen und fortfahren</button></div></div></div>
 <div class="veil" id="confirmWrite"><div class="dialog"><h3>Schreibbefehl bestätigen</h3><p id="confirmText">Prüfe Gerät, Adresse und Wert.</p><div class="dialog-actions"><button id="cancelWrite" class="btn">Abbrechen</button><button id="doWrite" class="btn primary">Schreibbefehl senden</button></div></div></div>
@@ -271,7 +272,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
           <p>Liest 1 bis 125 zusammenhängende Holding- oder Input-Register. Die eingestellte Adressbasis und der Registeroffset gelten auch hier. Angezeigt werden Eingabeadresse, Protokolladresse sowie Hexadezimal-, Dezimal- und Binärwerte.</p>
         </section>
         <section class="help-section" id="help-write" tabindex="-1">
-          <h3>Schreibbefehle vorbereiten</h3><p>Unter Registerabfrage → Mehrere Schreibbefehle lassen sich bis zu 100 Befehle vorbereiten, sortieren und in der Projektvorlage speichern. Zieladresse bewusst eingeben, Eingaben prüfen, manuell freigeben und die vollständige Vorschau bestätigen. Die Folge arbeitet seriell und stoppt bei Fehlern. Keine automatischen Schreibwiederholungen. Bei einem Timeout ist die Ausführung unklar: Zustand prüfen, bevor erneut gestartet wird. Nach jedem Start erlischt die Freigabe. Beim Laden werden Zieladresse, Freigabe und Ergebnisse zurückgesetzt.</p><p>„Rücklesen“ prüft den Wert unabhängig nach positiver Quittung. Nur bei dokumentierten reinen Schreibregistern ausschalten; dann bleibt die Ausführung ungeprüft. RTU FC05/06 kann bei abgeschaltetem Rücklesen nicht von einem Adapter-Echo unterschieden werden, deshalb stoppt die Folge. Änderungen an Kommunikationsparametern als „Verbindung ändern“ markieren und zuletzt ausführen. Die Schreibvorlagen erscheinen zusätzlich unter Datenpunkte als manuelle Vorlagen; ihre Sollwerte sind keine Messwerte. Projektdateien mit Schreibvorlagen benötigen Registerwerk ab 0.3.2.</p><p>„Nur-Lesen“ erlaubt ausschließlich FC 01–04. Für Schreibbefehle die Sperre bewusst in den Einstellungen ausschalten. Bei Netzwerkverbindungen prüft auch der Hauptprozess die Freigabe. Web Serial wird unmittelbar vor dem Senden im Renderer geprüft; das ist keine hardwareseitige Schreibsperre.</p>
+          <h3>Schreibbefehle vorbereiten</h3><p>Unter Geräte und Daten → Schreibbefehle lassen sich bis zu 100 Befehle vorbereiten, sortieren und in der Projektvorlage speichern. Zieladresse bewusst eingeben, Eingaben prüfen, manuell freigeben und die vollständige Vorschau bestätigen. Die Folge arbeitet seriell und stoppt bei Fehlern. Keine automatischen Schreibwiederholungen. Bei einem Timeout ist die Ausführung unklar: Zustand prüfen, bevor erneut gestartet wird. Nach jedem Start erlischt die Freigabe. Beim Laden werden Zieladresse, Freigabe und Ergebnisse zurückgesetzt.</p><p>„Rücklesen“ prüft den Wert unabhängig nach positiver Quittung. Nur bei dokumentierten reinen Schreibregistern ausschalten; dann bleibt die Ausführung ungeprüft. RTU FC05/06 kann bei abgeschaltetem Rücklesen nicht von einem Adapter-Echo unterschieden werden, deshalb stoppt die Folge. Änderungen an Kommunikationsparametern als „Verbindung ändern“ markieren und zuletzt ausführen. Die Schreibvorlagen stehen unter Schreibbefehle; ihre Sollwerte sind keine Messwerte. Die Geräte-Range wird erst durch die Checkbox aktiv (1–247 bei RTU, 1–255 bei direktem TCP; höchstens 100 Geräte). Die Vorschau nennt Von/Bis und die Gesamtzahl. Je Gerät werden alle Befehle in Listenreihenfolge gesendet, bei Fehler stoppt die gesamte Folge. Eine Verbindungsänderung ist innerhalb einer Range gesperrt. Ergebnisse je Geräteadresse sind in der Sitzung sichtbar und als CSV exportierbar. Projektdateien mit Schreibvorlagen benötigen Registerwerk ab 0.3.2.</p><p>„Nur-Lesen“ erlaubt ausschließlich FC 01–04. Für Schreibbefehle die Sperre bewusst in den Einstellungen ausschalten. Bei Netzwerkverbindungen prüft auch der Hauptprozess die Freigabe. Web Serial wird unmittelbar vor dem Senden im Renderer geprüft; das ist keine hardwareseitige Schreibsperre.</p>
           <p>Über „Schreibbefehl“ Geräteadresse, Funktion, Startadresse, Format und Wert eingeben. Die Vorschau zeigt die umgerechnete Protokolladresse, Klartextwerte und Registeranzahl. Erst „Schreibbefehl senden“ löst die Übertragung aus.</p>
           <ul>
             <li><strong>FC 05 / 06:</strong> Ein Coil bzw. ein 16-Bit-Register schreiben. <strong>FC 15 / 16:</strong> Mehrere Coils bzw. Register schreiben.</li>
@@ -333,6 +334,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     writeCommands: [],
     sequenceRunning: false,
     sequenceStop: false,
+    sequenceResults: [],
     projectInfo: { deviceName: '', notes: '' },
     projectLoaded: false,
     lastStart: 0,
@@ -2511,6 +2513,10 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
   function resetSequence() {
     app.sequencePlan = null;
     $('#sequenceDevice').value = '';
+    $('#sequenceRangeEnabled').checked=false;
+    $('#sequenceFrom').value='';$('#sequenceTo').value='';
+    $('#sequenceRangeFields').hidden=true;
+    app.sequenceResults=[];renderSequenceResults();
     $('#sequenceArmed').checked = false;
     $('#sequenceConfirm').classList.remove('show');
     $('#sequenceMessage').textContent = '';
@@ -2529,13 +2535,15 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
   function configureSequenceControls(busy) {
     if(!app.connected){app.sequencePlan=null;$("#sequenceArmed").checked=false;$("#sequenceConfirm").classList.remove("show");}
     $('#sequenceEditor').disabled = busy;
-    $('#sequenceDevice').disabled = busy;
+    $('#sequenceDevice').disabled = busy || $('#sequenceRangeEnabled').checked;
+    $('#sequenceRangeEnabled').disabled=busy;
+    $('#sequenceFrom').disabled=busy;$('#sequenceTo').disabled=busy;
     $('#sequenceArmed').disabled = busy;
     $('#sequenceCheck').disabled = busy;
     $('#sequenceStart').disabled = busy || !app.connected || app.readOnly;
     $('#sequenceStop').hidden = !app.sequenceRunning;
     $('#sequenceAddressHint').textContent = `Adresseingabe: ${$('#addressBase').value==='one'?'1':'0'}-basiert · Registeroffset ${$('#regOffset').value}. Die Vorschau zeigt zusätzlich die tatsächliche Protokolladresse.`;
-    const [min,max] = deviceLimits(); $('#sequenceDevice').min=min; $('#sequenceDevice').max=max;
+    const [min,max] = deviceLimits(); for(const id of ['sequenceDevice','sequenceFrom','sequenceTo']){$('#'+id).min=Math.max(1,min);$('#'+id).max=Math.min(255,max);}
     $('#sequenceAvailability').textContent = busy ? 'Ein Kommunikationsvorgang läuft. Bearbeitung und Start sind gesperrt.' :
       !app.connected ? 'Vorlagen können vorbereitet werden. Zum Ausführen zuerst verbinden.' :
       app.readOnly ? 'Nur-Lesen ist aktiv. Zum Schreiben in den Einstellungen freigeben.' :
@@ -2588,20 +2596,35 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     renderSequenceOverview();
   }
   function sequenceFingerprint() {
-    return JSON.stringify([$('#sequenceDevice').value,$('#addressBase').value,$('#regOffset').value,app.transportMode,app.tcpSessionId,
+    return JSON.stringify([$('#sequenceDevice').value,$('#sequenceRangeEnabled').checked,$('#sequenceFrom').value,$('#sequenceTo').value,$('#addressBase').value,$('#regOffset').value,app.transportMode,app.tcpSessionId,
       app.writeCommands.map(({name,fc,address,format,values,enabled,readback,connectionChange})=>({name,fc,address,format,values,enabled,readback,connectionChange}))]);
   }
+  function sequenceTargets() {
+    if (!$('#sequenceRangeEnabled').checked) {
+      const value=$('#sequenceDevice').value.trim(),device=Number(value);
+      $('#sequenceDevice').setAttribute('aria-invalid',String(!value || !validDevice(device) || device===0));
+      if(!value || !validDevice(device) || device===0)throw fail('Ziel-Geräteadresse wählen (Broadcast 0 ist gesperrt).');
+      return [device];
+    }
+    const fromRaw=$('#sequenceFrom').value.trim(),toRaw=$('#sequenceTo').value.trim();
+    const from=Number(fromRaw),to=Number(toRaw),min=1,max=Math.min(255,deviceLimits()[1]);
+    const validFrom=fromRaw!==''&&Number.isInteger(from)&&from>=min&&from<=max;
+    const validTo=toRaw!==''&&Number.isInteger(to)&&to>=min&&to<=max;
+    $('#sequenceFrom').setAttribute('aria-invalid',String(!validFrom));
+    $('#sequenceTo').setAttribute('aria-invalid',String(!validTo || (validFrom && to<from)));
+    if(!validFrom || !validTo || to<from)throw fail(`Gültigen Gerätebereich ${min}–${max} in aufsteigender Reihenfolge eingeben.`);
+    if(to-from+1>100)throw fail('Maximal 100 Geräte pro Durchlauf. Bereich verkleinern.');
+    return Array.from({length:to-from+1},(_,i)=>from+i);
+  }
   function checkSequence() {
-    let bad=false;const device=Number($('#sequenceDevice').value);
-    const deviceValid=$('#sequenceDevice').value.trim()!=='' && validDevice(device);
-    $('#sequenceDevice').setAttribute('aria-invalid',String(!deviceValid));
-    if(!deviceValid)bad=true;
-    const selected=[];
+    let targets;
+    try{targets=sequenceTargets();}catch(e){$('#sequenceMessage').textContent=e.message;return null;}
+    let bad=false;const device=targets[0],selected=[];
     app.writeCommands.forEach((command,index)=>{
       const row=$('#sequenceRows').children[index];row.querySelectorAll('[data-field]').forEach(x=>x.removeAttribute('aria-invalid'));
       try {
         if(!command.name.trim())throw fail('Bezeichnung fehlt.');
-        const spec=commandSpec(command,deviceValid?device:1);
+        const spec=commandSpec(command,device);
         if(command.enabled) selected.push({index,command:{...command},spec});
         command.result='Eingaben gültig';
       }catch(error){bad=true;command.result=error.message;
@@ -2611,10 +2634,18 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       row.querySelector('.sequence-result').textContent=command.result;
     });
     if(selected.slice(0,-1).some(x=>x.command.connectionChange)){bad=true;$('#sequenceMessage').textContent='Änderung der Verbindung muss der letzte aktive Befehl sein.';}
-    else $('#sequenceMessage').textContent=bad?'Markierte Eingaben korrigieren.':selected.length?`${selected.length} aktive Befehle für Gerät ${device} geprüft. Noch nichts gesendet.`:'Mindestens einen Schreibbefehl aktivieren.';
+    else if(targets.length>1&&selected.some(x=>x.command.connectionChange)){bad=true;$('#sequenceMessage').textContent='Geräte-Range und Änderung der Verbindung dürfen nicht kombiniert werden. Zieladresse oder Baudrate einzeln ändern.';}
+    else $('#sequenceMessage').textContent=bad?'Markierte Eingaben korrigieren.':selected.length?`${selected.length} aktive Befehle für ${targets.length} Gerät(e) geprüft (${selected.length*targets.length} einzelne Schreibversuche). Noch nichts gesendet.`:'Mindestens einen Schreibbefehl aktivieren.';
     renderSequenceOverview();
     if(bad || !selected.length)return null;
-    return {selected,device,fingerprint:sequenceFingerprint(),port:app.port};
+    return {selected,targets,device,fingerprint:sequenceFingerprint(),port:app.port};
+  }
+  function renderSequenceResults() {
+    const body=$('#sequenceHistoryRows');body.replaceChildren();
+    for(const result of app.sequenceResults){const row=el('tr');for(const value of [result.device,result.time,result.status,result.details.join(' · ')])row.append(el('td',{},String(value)));body.append(row);}
+    if(!app.sequenceResults.length){const row=el('tr'),cell=el('td',{},'Noch keine Schreibfolge ausgeführt.');cell.colSpan=4;row.append(cell);body.append(row);}
+    $('#sequenceExportResults').disabled=!app.sequenceResults.length;
+    $('#sequenceClearResults').disabled=!app.sequenceResults.length||app.sequenceRunning;
   }
   function sequenceBlockReason() {
     if(!app.connected)return 'Keine Geräteverbindung.';
@@ -2631,44 +2662,65 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     }
     app.sequencePlan=null;$('#sequenceConfirm').classList.remove('show');
     app.writing=true;app.sequenceRunning=true;app.sequenceStop=false;$('#sequenceArmed').checked=false;configureControls();
-    let done=0;
-    for(const item of plan.selected)app.writeCommands[item.index].result='Wartet';
+    let done=0,devicesDone=0;
     try {
-      for(const item of plan.selected){
-        if(app.sequenceStop || !app.connected || app.readOnly)break;
-        const command=app.writeCommands[item.index], spec=item.spec;
-        let acknowledged=false;
-        command.result='Wird gesendet';delete command.actual;command.lastDevice=spec.device;renderSequence();
-        log(`Schreibfolge · Gerät ${spec.device} · Befehl ${item.index+1}: ${command.name}`);
-        try {
-          const request=buildWrite(spec),response=await exchange(request,{device:spec.device},spec.fc);
-          validateWriteAck(response,spec,request);acknowledged=true;
-          if(command.connectionChange){command.result='Antwort erhalten · Verbindung geändert, Zustand manuell prüfen';app.sequenceStop=true;}
-          else if(command.readback){await verifyWrite(spec);command.actual=spec.values.join('; ')+' (Rohwerte)';command.result='Durch Rücklesen bestätigt';done++;}
-          else {
-            command.result='Quittiert · Rücklesen deaktiviert, Ausführung ungeprüft';done++;
-            if(app.transportMode!=='tcp' && [5,6].includes(spec.fc)){command.result='Ausführung unklar · Adapter-Echo möglich, Rücklesen deaktiviert';app.sequenceStop=true;}
+      for(const device of plan.targets){
+        if(app.sequenceStop||!app.connected||app.readOnly)break;
+        const result={device,time:new Date().toLocaleString('de-DE'),status:'Läuft',details:[]};
+        app.sequenceResults.push(result);if(app.sequenceResults.length>500)app.sequenceResults.shift();renderSequenceResults();
+        for(const item of plan.selected)app.writeCommands[item.index].result='Wartet';
+        let deviceDone=0;
+        for(const item of plan.selected){
+          if(app.sequenceStop||!app.connected||app.readOnly)break;
+          const command=app.writeCommands[item.index],spec={...item.spec,device};
+          let acknowledged=false;
+          command.result='Wird gesendet';delete command.actual;command.lastDevice=device;renderSequence();
+          log(`Schreibfolge · Gerät ${device} · Befehl ${item.index+1}: ${command.name}`);
+          try {
+            const request=buildWrite(spec),response=await exchange(request,{device},spec.fc);
+            validateWriteAck(response,spec,request);acknowledged=true;
+            if(command.connectionChange){command.result='Antwort erhalten · Verbindung geändert, Zustand manuell prüfen';app.sequenceStop=true;}
+            else if(command.readback){await verifyWrite(spec);command.actual=spec.values.join('; ')+' (Rohwerte)';command.result='Durch Rücklesen bestätigt';done++;deviceDone++;}
+            else {
+              command.result='Quittiert · Rücklesen deaktiviert, Ausführung ungeprüft';done++;deviceDone++;
+              if(app.transportMode!=='tcp' && [5,6].includes(spec.fc)){command.result='Ausführung unklar · Adapter-Echo möglich, Rücklesen deaktiviert';app.sequenceStop=true;}
+            }
+            log('Schreibfolge · '+command.name+' · '+command.result,command.actual?'ok':'warn');
+          }catch(error){
+            command.result=acknowledged?'Quittiert, Rückleseprüfung fehlgeschlagen: '+error.message:'Ausführung nicht bestätigt / möglicherweise erfolgt: '+error.message;
+            log('Schreibfolge gestoppt · Gerät '+device+' · '+command.result,'error');app.sequenceStop=true;
           }
-          log('Schreibfolge · '+command.name+' · '+command.result,command.actual?'ok':'warn');
-        }catch(error){
-          command.result=acknowledged?'Quittiert, Rückleseprüfung fehlgeschlagen: '+error.message:'Ausführung nicht bestätigt / möglicherweise erfolgt: '+error.message;
-          log('Schreibfolge gestoppt · '+command.result,'error');app.sequenceStop=true;
+          result.details.push(`${command.name}: ${command.result}`);renderSequenceResults();renderSequence();
+          if(app.sequenceStop)break;
         }
-        renderSequence();
-        if(app.sequenceStop)break;
+        const pending=plan.selected.filter(x=>app.writeCommands[x.index].result==='Wartet');
+        for(const item of pending){app.writeCommands[item.index].result='Nicht gesendet · Folge gestoppt';result.details.push(`${item.command.name}: Nicht gesendet`);}
+        result.status=deviceDone===plan.selected.length&&!app.sequenceStop?`${deviceDone}/${plan.selected.length} abgeschlossen`:`${deviceDone}/${plan.selected.length} · gestoppt / prüfen`;
+        if(deviceDone===plan.selected.length&&!app.sequenceStop)devicesDone++;
+        renderSequenceResults();renderSequence();
       }
-      const pending=plan.selected.filter(x=>app.writeCommands[x.index].result==='Wartet');
-      for(const item of pending)app.writeCommands[item.index].result='Nicht gesendet · Folge gestoppt';
-      $('#sequenceMessage').textContent=`${done} von ${plan.selected.length} Befehlen abgeschlossen. ${app.sequenceStop||pending.length?'Folge gestoppt. Ergebnisse prüfen.':'Schreibfolge beendet.'} Kein automatischer Wiederholungsversuch.`;
-    }finally{app.writing=false;app.sequenceRunning=false;renderSequence();configureControls();}
+      $('#sequenceMessage').textContent=`${devicesDone} von ${plan.targets.length} Geräten vollständig bearbeitet · ${done} von ${plan.selected.length*plan.targets.length} Befehlen abgeschlossen. ${app.sequenceStop?'Folge gestoppt. Ergebnisse je Gerät prüfen.':'Schreibfolge beendet.'} Kein automatischer Wiederholungsversuch.`;
+      $('#sequenceHistory').open=true;
+    }finally{app.writing=false;app.sequenceRunning=false;renderSequence();renderSequenceResults();configureControls();}
   }
   function initSequence() {
     $('#sequenceAdd').onclick=()=>{if(app.writeCommands.length>=100){$('#sequenceMessage').textContent='Maximal 100 Schreibbefehle.';return;}app.writeCommands.push({name:'Schreibbefehl '+(app.writeCommands.length+1),fc:6,address:0,format:'UINT16',values:'',enabled:true,readback:true,connectionChange:false});sequenceEdited();renderSequence();};
     $('#sequenceDevice').addEventListener('input',sequenceEdited);
+    for(const id of ['sequenceFrom','sequenceTo'])$('#'+id).addEventListener('input',sequenceEdited);
+    $('#sequenceRangeEnabled').addEventListener('change',()=>{$('#sequenceRangeFields').hidden=!$('#sequenceRangeEnabled').checked;sequenceEdited();configureControls();});
+    $('#sequenceClearResults').onclick=()=>{app.sequenceResults=[];renderSequenceResults();};
+    $('#sequenceExportResults').onclick=()=>{
+      const quote=value=>'"'+String(value).replaceAll('"','""')+'"';
+      const rows=[['Gerät','Zeit','Ergebnis','Befehle'],...app.sequenceResults.map(r=>[r.device,r.time,r.status,r.details.join(' | ')])];
+      const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+      const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='registerwerk-schreibergebnisse.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    };
+    renderSequenceResults();
     $('#sequenceCheck').onclick=checkSequence;
     $('#sequenceStart').onclick=()=>{const reason=sequenceBlockReason();if(reason){$('#sequenceMessage').textContent=reason;return;}const plan=checkSequence();if(!plan)return;app.sequencePlan=plan;
-      $('#sequenceConfirmTarget').textContent=`Gerät ${plan.device} · ${app.transportMode} · ${plan.selected.length} Schreibbefehle`;
+      $('#sequenceConfirmTarget').textContent=`${plan.targets.length===1?`Gerät ${plan.device}`:`Geräte ${plan.targets[0]}–${plan.targets.at(-1)} (${plan.targets.length})`} · ${app.transportMode} · ${plan.selected.length} Befehle je Gerät · ${plan.selected.length*plan.targets.length} Schreibversuche insgesamt`;
       $('#sequencePreview').textContent=plan.selected.map(({command,spec},i)=>`${i+1}. ${command.name} · FC${spec.fc} · Eingabeadresse ${spec.enteredAddress} → Protokoll ${spec.address} · ${spec.format}\nSoll: ${command.values} · Rohwerte: ${spec.values.join('; ')}\n${command.connectionChange?'Verbindungsänderung: danach Stopp':command.readback?'Unabhängiges Rücklesen':'KEIN Rücklesen · Ausführung ungeprüft'}`).join('\n\n');
+      if(plan.targets.length>1)$('#sequencePreview').textContent+='\n\nReihenfolge: Erst alle Befehle für Gerät '+plan.targets[0]+', danach für jede weitere Adresse aufsteigend. Bei Fehler Stopp vor dem nächsten Befehl/Gerät.';
       $('#sequenceConfirm').classList.add('show');};
     $('#sequenceExecute').onclick=executeSequence;
     $('#sequenceCancel').onclick=()=>{app.sequencePlan=null;$('#sequenceConfirm').classList.remove('show');};

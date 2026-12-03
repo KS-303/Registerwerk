@@ -6,15 +6,15 @@
   const $=s=>document.querySelector(s);
   let prefs=bridge.preferences, page='points', previous='points';
   if(!prefs)return;
-  const labels={connection:['Verbindung','Schnittstelle einrichten. Verbindung bewusst starten.'],points:['Datenpunkte','Register verwalten und Messwerte live prüfen.'],scan:['Bus-Scan','Antwortende Geräte an der gewählten Schnittstelle suchen.'],registers:['Registerabfrage','Zusammenhängende Register lesen und Schreibbefehle vorbereiten.'],diagnostics:['Statistik und Trend','Antwortzeiten, Fehler und Werteverläufe beurteilen.'],monitor:['Telegramme','TX, RX und Kommunikationsfehler im zeitlichen Verlauf.'],projects:['Projekte und Vorlagen','Registerlisten sichern, Geräteprofile laden und TX-Vorlagen erstellen.'],settings:['Einstellungen','Persönliche Arbeitsumgebung – unabhängig von Projektdateien.'],help:['Hilfe','Offline-Anleitung für Inbetriebnahme und Fehlerdiagnose.']};
-  const paths={connection:'M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8m6 9v4',points:'M4 5h16v15H4V5m0 5h16M9 5v15M4 15h16',scan:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10m-5-5v10',registers:'M4 4h16v16H4V4m4 4h8m-8 4h8m-8 4h4',diagnostics:'M3 3v18h18M6 15l4-5 4 3 6-8',monitor:'M3 4h18v14H3V4m5 17h8m-9-11 3 2-3 2m6 0h4',projects:'M3 6h7l2 2h9v12H3V6m0 0V4h7l2 2',settings:'M9 4l3-2 3 2v3l3 1 2 4-2 4-3 1v3l-3 2-3-2v-3l-3-1-2-4 2-4 3-1V4m0 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0',help:'M9 8a3 3 0 1 1 4 3c-1 1-1 1-1 3m0 3v.1M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20'};
+  const labels={connection:['Verbindung','Schnittstelle einrichten. Verbindung bewusst starten.'],points:['Datenpunkte','Register verwalten und Messwerte live prüfen.'],scan:['Bus-Scan','Antwortende Geräte an der gewählten Schnittstelle suchen.'],registers:['Registerabfrage','Zusammenhängende Register lesen.'],writes:['Schreibbefehle','Einzelbefehle und vorbereitete Schreibfolgen manuell ausführen.'],diagnostics:['Statistik und Trend','Antwortzeiten, Fehler und Werteverläufe beurteilen.'],monitor:['Telegramme','TX, RX und Kommunikationsfehler im zeitlichen Verlauf.'],projects:['Projekte und Vorlagen','Registerlisten sichern, Geräteprofile laden und TX-Vorlagen erstellen.'],settings:['Einstellungen','Persönliche Arbeitsumgebung – unabhängig von Projektdateien.'],help:['Hilfe','Offline-Anleitung für Inbetriebnahme und Fehlerdiagnose.']};
+  const paths={connection:'M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8m6 9v4',points:'M4 5h16v15H4V5m0 5h16M9 5v15M4 15h16',scan:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10m-5-5v10',registers:'M4 4h16v16H4V4m4 4h8m-8 4h8m-8 4h4',writes:'M4 4h16v16H4V4m4 5h10m-10 5h10m-10 5h6',diagnostics:'M3 3v18h18M6 15l4-5 4 3 6-8',monitor:'M3 4h18v14H3V4m5 17h8m-9-11 3 2-3 2m6 0h4',projects:'M3 6h7l2 2h9v12H3V6m0 0V4h7l2 2',settings:'M9 4l3-2 3 2v3l3 1 2 4-2 4-3 1v3l-3 2-3-2v-3l-3-1-2-4 2-4 3-1V4m0 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0',help:'M9 8a3 3 0 1 1 4 3c-1 1-1 1-1 3m0 3v.1M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20'};
   const icon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e;};
   document.body.classList.add('desktop-shell');
   const frame=$('.frame');
   const sidebar=make('nav','shell-nav');sidebar.setAttribute('aria-label','Arbeitsbereiche');
   sidebar.innerHTML='<button type="button" class="btn nav-collapse" aria-label="Seitenleiste verkleinern" title="Seitenleiste verkleinern">☰</button><div class="nav-caption">ARBEITSPLATZ</div>';sidebar.querySelector('.nav-collapse').addEventListener('click',()=>save({sidebarCompact:!prefs.sidebarCompact}));
-  const groups=[['communication','Kommunikation',['connection','scan','registers']],['data','Geräte und Daten',['points','diagnostics','monitor','projects']],['application','Anwendung',['settings','help']]];
+  const groups=[['communication','Kommunikation',['connection','scan','registers']],['data','Geräte und Daten',['points','writes','diagnostics','monitor','projects']],['application','Anwendung',['settings','help']]];
   for(const [key,title,ids] of groups){
     const group=make('details','nav-group');group.dataset.group=key;group.open=!prefs.collapsedGroups.includes(key);
     const summary=make('summary','',title);group.append(summary);
@@ -37,8 +37,9 @@
   const measure=make('details','measurement-settings');measure.innerHTML='<summary>Messparameter und Adressierung</summary>';measure.append(measurementCard);pages.points.append(measure);
   for(const [id,selector]of [['scan','#scanPanel'],['registers','#blockPanel'],['diagnostics','#diagnosticsPanel'],['monitor','#log']]){const el=id==='monitor'?$(selector).closest('.card'):$(selector);pages[id].append(el);if(id!=='diagnostics')el.classList.remove('hidden');}
   for(const id of ['closeScan','closeBlock','closeDiagnostics']){const b=$('#'+id);b.textContent='Zur Datenpunktliste';b.addEventListener('click',()=>navigate('points'));}
-  const writeBox=make('article','info-card write-card');writeBox.innerHTML='<div><h3>Gezielter Schreibbefehl</h3><p>FC 05 / 06 / 15 / 16. Ziel, Adresse und Werte werden vor dem einmaligen Senden bestätigt. Keine automatische Wiederholung.</p><p id="writeAvailability" class="hint"></p></div>';writeBox.append($('#openWrite'));pages.registers.append(writeBox,$("#writeSequence"));
-  pages.points.append($("#writeOverview"));
+  const writeBox=make('article','info-card write-card');writeBox.innerHTML='<div><h3>Einzelner Schreibbefehl</h3><p>FC 05 / 06 / 15 / 16. Ziel, Adresse und Werte werden vor dem einmaligen Senden bestätigt. Keine automatische Wiederholung.</p><p id="writeAvailability" class="hint"></p></div>';writeBox.append($('#openWrite'));pages.writes.append(writeBox,$("#writeSequence"));
+  $("#writeSequence").open=true;
+  pages.writes.append($("#writeOverview"));
   const startHint=make('p','availability');startHint.id='pageAvailability';heading.after(startHint);
   pages.projects.innerHTML='<div class="project-summary info-card"><span class="eyebrow">AKTUELLE ARBEITSLISTE</span><h3 id="shellProjectName">Ohne Projektname</h3><p id="shellProjectCount"></p><div class="shell-actions"><button class="btn primary" type="button" data-action="loadProject">Projekt öffnen …</button><button class="btn" type="button" data-action="saveProject">Projekt speichern / exportieren …</button><button class="btn danger" type="button" data-action="unloadProject">Projekt entladen</button></div></div><div class="shell-info-grid two-cards"><article class="info-card"><h3>JSON-Geräteprofile</h3><p>Vorhandene Registerwerk-Projekte (Version 1–4) laden. Enthaltene Parameter werden angezeigt; eine Geräteverbindung startet erst nach deinem Klick.</p><button class="btn" type="button" data-action="loadProject">JSON-Profil laden …</button></article><article class="info-card"><h3>Siemens TXI2.OPEN</h3><p>Datenpunkte als IOOPT-Vorlage aufbereiten oder eine vorhandene Vorlage weiterbearbeiten. Namen, Einheiten, Zusätze und Wertebereiche vor dem Export prüfen.</p><div class="shell-actions"><button class="btn" type="button" data-action="txOpenExport">Vorlage exportieren …</button><button class="btn" type="button" data-action="txLoadFile">Vorlage öffnen …</button></div></article></div>';
   pages.projects.append($('#projectInfoPanel'));
@@ -103,7 +104,7 @@
   $('#saveConnectionDefaults').addEventListener('click',()=>save({connection:core.connectionSettings()}));
   $('#connect').addEventListener('click',()=>save({connection:core.connectionSettings()}));
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply);
-  const helpSections={connection:'help-connection',points:'help-points',scan:'help-scan',registers:'help-write',diagnostics:'help-trend',monitor:'help-errors',projects:'help-projects',settings:'help-desktop',help:'help-start'};
+  const helpSections={connection:'help-connection',points:'help-points',scan:'help-scan',registers:'help-scan',writes:'help-write',diagnostics:'help-trend',monitor:'help-errors',projects:'help-projects',settings:'help-desktop',help:'help-start'};
   $('#pageHelp').addEventListener('click',()=>{const target=helpSections[page];navigate('help');if($('#'+target).tagName==='DETAILS')$('#'+target).open=true;$('#'+target).scrollIntoView({block:'start'});$('#'+target).focus({preventScroll:true});});
   function navigate(id,initial=false){
     if(!Object.hasOwn(pages,id))return;
@@ -121,21 +122,21 @@
     if(field.closest('#pointRows')){document.documentElement.dataset.details='true';$('#prefDetails').checked=true;save({tableDetails:true});}
     for(let el=field.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
   };
-  for(const [id,dest]of [['openScan','scan'],['openBlock','registers'],['scanOpenBlock','registers'],['openDiagnostics','diagnostics']])$('#'+id).addEventListener('click',()=>navigate(dest));
+  for(const [id,dest]of [['openScan','scan'],['openBlock','registers'],['scanOpenBlock','registers'],['openWrite','writes'],['openDiagnostics','diagnostics']])$('#'+id).addEventListener('click',()=>navigate(dest));
   document.addEventListener('click',e=>{const action=e.target.closest('[data-action]');if(action)$('#'+action.dataset.action)?.click();});
   $('#globalDisconnect').addEventListener('click',()=>$('#disconnect').click());
-  $('#globalStop').addEventListener('click',()=>{const s=core.snapshot();if(s.scanning)$('#stopScan').click();else if(s.running)$('#stop').click();else if(s.resyncing)$('#cancelReleaseBus').click();});
+  $('#globalStop').addEventListener('click',()=>{const s=core.snapshot();if(s.scanning)$('#stopScan').click();else if(s.running)$('#stop').click();else if(s.sequenceRunning)$('#sequenceStop').click();else if(s.resyncing)$('#cancelReleaseBus').click();});
   let tx='—',rx='—';
   window.addEventListener('registerwerk:activity',e=>{if(e.detail.direction==='TX')tx=new Date().toLocaleTimeString('de-DE');if(e.detail.direction==='RX')rx=new Date().toLocaleTimeString('de-DE');$('#shellTxRx').textContent=`TX ${tx} / RX ${rx}`;});
   let wasConnected=false;
   function update(){
     const s=core.snapshot();$('#shellState').textContent=$('#headStatus').textContent;$('#shellState').classList.toggle('connected',s.connected);
-    $('#shellEndpoint').textContent=$('#portSummary').textContent;$('#shellActivity').textContent=s.scanning?'Scan läuft':s.running?'Messlauf aktiv':s.writing?'Schreibbefehl läuft':s.blockReading?'Registerabfrage läuft':s.resyncing?'Warte auf Busruhe':s.connecting?'Verbindungsaufbau …':'Bereit';
+    $('#shellEndpoint').textContent=$('#portSummary').textContent;$('#shellActivity').textContent=s.scanning?'Scan läuft':s.running?'Messlauf aktiv':s.writing?(s.sequenceRunning?'Schreibfolge läuft':'Schreibbefehl läuft'):s.blockReading?'Registerabfrage läuft':s.resyncing?'Warte auf Busruhe':s.connecting?'Verbindungsaufbau …':'Bereit';
     $('#shellReadMode').textContent=s.readOnly?'Nur-Lesen':'Schreiben freigegeben';$('#globalDisconnect').disabled=!s.connected;
-    $('#globalStop').hidden=!(s.running||s.scanning||s.resyncing);$('#globalStop').textContent=s.scanning?'Scan stoppen':s.resyncing?'Warten abbrechen':'Messlauf stoppen';
+    $('#globalStop').hidden=!(s.running||s.scanning||s.resyncing||s.sequenceRunning);$('#globalStop').textContent=s.scanning?'Scan stoppen':s.resyncing?'Warten abbrechen':s.sequenceRunning?'Schreibfolge stoppen':'Messlauf stoppen';
     $('#prefReadOnly').disabled=s.busy;$('#saveConnectionDefaults').disabled=s.busy;
     const reason=!s.connected?'Zuerst unter „Verbindung“ eine Schnittstelle verbinden.':s.busy?'Ein Vorgang ist aktiv. Für eine neue Abfrage zuerst stoppen und die laufende Anfrage abwarten.':!s.active&&page==='points'?'Mindestens einen Datenpunkt aktivieren.':'';
-    $('#pageAvailability').textContent=reason;$('#pageAvailability').hidden=!['points','scan','registers'].includes(page)||!reason;
+    $('#pageAvailability').textContent=reason;$('#pageAvailability').hidden=!['points','scan','registers','writes'].includes(page)||!reason;
     $('#writeAvailability').textContent=s.readOnly?'Gesperrt: Einstellungen → Nur-Lesen ausschalten, wenn ein Schreibzugriff beabsichtigt ist.':reason||'Schreiben freigegeben. Der nächste Schritt zeigt die Befehlsvorschau.';
     for(const id of ['start','readOnce','startScan','readBlock'])$('#'+id).title=$('#'+id).disabled?reason:'Bewusst starten';
     $('#openWrite').title=$('#writeAvailability').textContent;
