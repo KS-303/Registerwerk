@@ -27,16 +27,18 @@ test('Schreibvorlage: INT16, FLOAT32 Bytefolge und FC15 Bitpackung',()=>{
  const bytes=ctx.buildWrite(ctx.commandSpec(cmd({fc:15,format:'BOOL',values:'1;0;1'}),1));assert.equal(bytes[7],5);
  assert.throws(()=>ctx.commandSpec(cmd({fc:6,format:'FLOAT32 ABCD',values:'1'}),1));
 });
-function runner({failure=false,mismatch=false,stop=false,readback=true,connectionChange=false,transport='tcp'}={}) {
- const commands=[cmd({readback,connectionChange}),cmd()],app={connected:true,readOnly:false,writeCommands:commands,transportMode:transport};
+function runner({failure=false,mismatch=false,stop=false,readback=true,connectionChange=false,transport='tcp',targets=[1]}={}) {
+ const commands=[cmd({readback,connectionChange}),cmd()],app={connected:true,readOnly:false,writeCommands:commands,transportMode:transport,sequenceResults:[]};
  const nodes=new Map();const $=id=>{if(!nodes.has(id))nodes.set(id,{checked:true,classList:{remove(){}},textContent:''});return nodes.get(id);};
- const writes=[],reads=[];
- const plan={fingerprint:'same',selected:commands.map((command,index)=>({index,command,spec:{device:1,fc:6,values:[42],address:100+index}}))};app.sequencePlan=plan;
- const context=vm.createContext({app,$,sequenceFingerprint:()=> 'same',sequenceBlockReason:()=>'',configureControls(){},renderSequence(){},log(){},buildWrite:s=>s,validateWriteAck(){},exchange:async s=>{writes.push(s.address);if(stop)app.sequenceStop=true;if(failure)throw Error('TIMEOUT');return [];},verifyWrite:async s=>{reads.push(s.address);if(mismatch)throw Error('Abweichender Wert');}});
+ const writes=[],reads=[],devices=[];
+ const plan={fingerprint:'same',port:undefined,targets,selected:commands.map((command,index)=>({index,command,spec:{device:1,fc:6,values:[42],address:100+index}}))};app.sequencePlan=plan;
+ const context=vm.createContext({app,$,sequenceFingerprint:()=> 'same',sequenceBlockReason:()=>'',configureControls(){},renderSequence(){},renderSequenceResults(){},log(){},buildWrite:s=>s,validateWriteAck(){},exchange:async s=>{writes.push(s.address);devices.push(s.device);if(stop)app.sequenceStop=true;if(failure)throw Error('TIMEOUT');return [];},verifyWrite:async s=>{reads.push(s.address);if(mismatch)throw Error('Abweichender Wert');}});
  vm.runInContext(section('  async function executeSequence()','  function initSequence()'),context);
- return {context,app,writes,reads};
+ return {context,app,writes,reads,devices};
 }
 test('Schreibfolge: jeder Befehl einmal, separates Rücklesen und Freigabe zurücksetzen',async()=>{const h=runner();await h.context.executeSequence();assert.deepEqual(h.writes,[100,101]);assert.deepEqual(h.reads,[100,101]);assert.equal(h.app.writing,false);assert.equal(h.app.sequencePlan,null);await h.context.executeSequence();assert.equal(h.writes.length,2);});
 test('Schreibfolge: Timeout oder abweichender Readback stoppt ohne zweiten Schreibversuch',async()=>{for(const opts of [{failure:true},{mismatch:true}]){const h=runner(opts);await h.context.executeSequence();assert.deepEqual(h.writes,[100]);assert.match(h.app.writeCommands[1].result,/Nicht gesendet/);}});
 test('Schreibfolge: manueller Stopp beendet laufendes Rücklesen und sendet nichts Weiteres',async()=>{const h=runner({stop:true});await h.context.executeSequence();assert.deepEqual(h.writes,[100]);assert.deepEqual(h.reads,[100]);assert.match(h.app.writeCommands[1].result,/Nicht gesendet/);});
 test('Schreibfolge: Verbindungsänderung und unprüfbares RTU-Echo stoppen',async()=>{for(const opts of [{connectionChange:true},{readback:false,transport:'ethRtu'}]){const h=runner(opts);await h.context.executeSequence();assert.deepEqual(h.writes,[100]);assert.deepEqual(h.reads,[]);assert.match(h.app.writeCommands[1].result,/Nicht gesendet/);}});
+test('Range: alle Befehle je Gerät in aufsteigender Reihenfolge mit Rücklesen',async()=>{const h=runner({targets:[1,2,3]});await h.context.executeSequence();assert.deepEqual(h.writes,[100,101,100,101,100,101]);assert.deepEqual(h.devices,[1,1,2,2,3,3]);assert.equal(h.reads.length,6);assert.deepEqual(h.app.sequenceResults.map(r=>r.device),[1,2,3]);});
+test('Range: Timeout beim ersten Gerät verhindert jeden folgenden Schreibversuch',async()=>{const h=runner({targets:[1,2,3],failure:true});await h.context.executeSequence();assert.deepEqual(h.devices,[1]);assert.equal(h.app.sequenceResults.length,1);assert.match(h.app.sequenceResults[0].status,/gestoppt/);});

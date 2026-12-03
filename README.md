@@ -1,4 +1,4 @@
-# Registerwerk 0.3.2
+# Registerwerk 0.3.3
 
 Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, Geräte suchen und gezielte Schreibbefehle ausführen. Unterstützt **Modbus RTU**, **Modbus TCP** und transparente **Ethernet-RTU-Brücken**, beispielsweise Waveshare RS485 TO ETH.
 
@@ -95,19 +95,19 @@ Bis zu **fünf lokale Sitzungen** können wiederhergestellt, benannt und gelösc
 
 ## Mehrere Schreibbefehle
 
-Unter **Registerabfrage → Mehrere Schreibbefehle** bis zu 100 Befehle einmal anlegen und für weitere Geräte wiederverwenden:
+Unter **Geräte und Daten → Schreibbefehle → Mehrere Schreibbefehle** bis zu 100 Befehle einmal anlegen und für weitere Geräte wiederverwenden:
 
 1. Bezeichnung, FC 05/06/15/16, Registeradresse, Datentyp und Sollwert(e) eintragen. Reihenfolge mit ↑ / ↓ festlegen.
 2. Gemeinsame Ziel-Geräteadresse bewusst eingeben. Sie gilt nur für die Schreibfolge.
 3. **Eingaben prüfen**, Schreibfolge manuell freigeben, **Schreibfolge starten** und die vollständige Vorschau bestätigen. Die Vorschau zeigt auch die tatsächlichen Protokolladressen und Rohwerte.
 4. Jeder Befehl wird einmal gesendet und unabhängig zurückgelesen. Fehler oder Timeouts stoppen die Folge. **Stoppen** beendet noch den aktuellen Befehl samt Rücklesen. Bereits ausgeführte Befehle werden nicht zurückgesetzt.
-5. Für das nächste Gerät die Zieladresse ändern und erneut freigeben. Bei unklarer Ausführung zuerst den Anlagenzustand prüfen.
+5. Für das nächste Gerät die Zieladresse ändern und erneut freigeben. Alternativ die Checkbox „Alle Befehle nacheinander an mehrere Geräte senden“ aktivieren, Von/Bis eintragen und die gesamte Liste geräteweise ausführen (maximal 100 Geräte). Der erste Fehler stoppt den gesamten Bereich. Bei unklarer Ausführung zuerst den Anlagenzustand prüfen. Ergebnisse je Gerät sind in der Sitzung sichtbar und als CSV exportierbar.
 
 **Rücklesen** nur bei dokumentierten reinen Schreibregistern ausschalten. Ohne Rücklesen bleibt die Ausführung ungeprüft; bei RTU FC05/06 stoppt die Folge wegen möglichem Adapter-Echo. **Verbindung ändern** für Register markieren, die beispielsweise Slave-Adresse oder Baudrate ändern. Ein solcher Befehl darf nur am Ende stehen und beendet die Folge ohne automatischen Verbindungswechsel.
 
-Die Liste wird mit dem Projekt und der lokalen Sitzung gespeichert. Zieladresse, Freigabe und Ausführungsergebnisse werden nicht wiederhergestellt. Dateien mit Schreibbefehlen verwenden Projektformat 4 und benötigen Registerwerk ab 0.3.2. Alte Projekte bleiben lesbar.
+Die Liste wird mit dem Projekt und der lokalen Sitzung gespeichert. Zieladresse, Freigabe und Ausführungsergebnisse werden nicht wiederhergestellt. Dateien mit Schreibbefehlen verwenden Projektformat 4 und benötigen Registerwerk ab 0.3.3. Alte Projekte bleiben lesbar.
 
-Unter **Datenpunkte → Schreibvorlagen · nur manuell** steht dieselbe Liste mit separaten Sollwerten und letzten Rückleseergebnissen. Diese Vorlagen sind keine zyklischen Lesedatenpunkte. Projektladen, Verbinden und Messlauf lösen niemals ihre Schreibbefehle aus. Für laufende Messungen zusätzlich normale Lesedatenpunkte anlegen.
+Die Schreibvorlagen stehen auf der eigenen Seite **Schreibbefehle** unter „Geräte und Daten“. Sie sind keine zyklischen Lesedatenpunkte. Projektladen, Verbinden und Messlauf lösen niemals ihre Schreibbefehle aus. Für laufende Messungen zusätzlich normale Lesedatenpunkte anlegen.
 
 ## TXI2.OPEN-Vorlagen
 
