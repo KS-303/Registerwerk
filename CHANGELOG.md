@@ -1,3 +1,10 @@
+# Version 0.3.2 – Mehrere Schreibbefehle als Vorlage
+
+- Aufklappbare Schreibfolge unter Registerabfrage: bis zu 100 Befehle (FC05/06/15/16), gemeinsame Zieladresse, Reihenfolge, Feldprüfung und vollständige Vorschau.
+- Manuelle Freigabe pro Start, separate Rückleseprüfung, Stopp bei Fehlern und keine automatischen Schreibwiederholungen. Kommunikationsparameter nur als letzter markierter Befehl.
+- Speicherung als Projektformat 4; alte Projekte bleiben lesbar. Keine wiederhergestellte Zieladresse, Freigabe oder Ausführung. Schreibvorlagen erscheinen zusätzlich als manuelle Übersicht unter Datenpunkte.
+- Hilfe und README erweitert. Regressionen für drei Transportarten, Projekt-Roundtrip, Datenvalidierung, Timeouts und manuellen Stopp ergänzt.
+
 # Version 0.3.1 – Schreibtelegramme im Monitor
 
 - FC 05/06/15/16 erscheinen mit den tatsächlich an den Transport übergebenen Rohbytes im Telegramm-Monitor: RTU mit CRC, direktes Modbus TCP mit MBAP ohne CRC. Vor dem Senden abgelehnte Befehle erscheinen nicht als TX.

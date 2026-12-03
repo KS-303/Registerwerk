@@ -26,6 +26,9 @@
     writing: false,
     blockReading: false,
     points: [],
+    writeCommands: [],
+    sequenceRunning: false,
+    sequenceStop: false,
     projectInfo: { deviceName: '', notes: '' },
     projectLoaded: false,
     lastStart: 0,
@@ -784,6 +787,7 @@
     $('#scanOpenBlock').disabled = !c || busy;
     $('#readBlock').disabled = !c || busy;
     $('#openWrite').disabled = !c || busy || app.readOnly;
+    configureSequenceControls(busy);
     $('#clearPoints').disabled = !app.points.length || busy;
     $('#startScan').disabled = !c || busy;
     $('#stopScan').classList.toggle('hidden', !app.scanning);
@@ -1962,7 +1966,8 @@
   function project() {
     return {
       format: 'registerwerk-modbus-rtu',
-      version: 3,
+      version: app.writeCommands.length ? 4 : 3,
+      writeCommands: app.writeCommands.map(({name,fc,address,format,values,enabled,readback,connectionChange}) => ({name,fc,address,format,values,enabled,readback,connectionChange})),
       metadata: { deviceName: app.projectInfo.deviceName, notes: app.projectInfo.notes },
       settings: {
         transport: $('#transport').value,
@@ -1992,8 +1997,8 @@
   function validateProject(o) {
     if (o?.format !== 'registerwerk-modbus-rtu' || !Array.isArray(o.points))
       throw fail('Die Datei ist keine gültige Registerwerk-Projektdatei.');
-    if (!Number.isInteger(o.version) || o.version < 1 || o.version > 3)
-      throw fail('Nicht unterstützte Projektversion. Unterstützt werden Version 1 bis 3.');
+    if (!Number.isInteger(o.version) || o.version < 1 || o.version > 4)
+      throw fail('Nicht unterstützte Projektversion. Unterstützt werden Version 1 bis 4.');
     if (o.points.length > 500) throw fail('Das Projekt enthält mehr als 500 Datenpunkte.');
     const rawMeta = o.metadata ?? {};
     if (!rawMeta || typeof rawMeta !== 'object' || Array.isArray(rawMeta))
@@ -2092,11 +2097,12 @@
       }
       return q;
     });
-    return { s, selected: [...new Set(selected.map(String))], points, metadata };
+    const writeCommands = validateWriteCommands(o.writeCommands ?? [], s);
+    return { s, selected: [...new Set(selected.map(String))], points, metadata, writeCommands };
   }
   function applyProject(o, { recovery = false } = {}) {
     if (app.connected || app.connecting || app.running || app.scanning || app.writing || app.blockReading || app.resyncing) throw fail('Vor dem Projektwechsel Verbindung und laufende Vorgänge beenden.');
-    const { s, selected, points, metadata } = validateProject(o);
+    const { s, selected, points, metadata, writeCommands } = validateProject(o);
     const map = {
       transport: 'transport',
       tcpHost: 'tcpHost',
@@ -2125,6 +2131,8 @@
     app.transportMode = $('#transport').value;
     $$('.scan-fc').forEach((x) => (x.checked = selected.includes(x.value)));
     app.points = points;
+    app.writeCommands = writeCommands;
+    resetSequence();
     resetDiagnostics();
     app.projectInfo = metadata;
     app.projectLoaded = !recovery || points.length > 0 || Boolean(metadata.deviceName || metadata.notes);
@@ -2175,14 +2183,204 @@
       return false;
     }
   }
-  function parseWriteSpec() {
-    if (!$('#writeDevice').value.trim() || !$('#writeAddress').value.trim())
+  function commandSpec(command, device, settings = null) {
+    return parseWriteSpec({writeDevice:device,writeFunction:command.fc,writeAddress:command.address,
+      writeFormat:command.format,writeValues:command.values,
+      addressBase:settings?.addressBase ?? $('#addressBase').value,
+      regOffset:settings?.regOffset ?? $('#regOffset').value});
+  }
+  function validateWriteCommands(items, settings = {}) {
+    if (!Array.isArray(items) || items.length > 100) throw fail('Höchstens 100 Schreibbefehle pro Vorlage.');
+    return items.map((item, index) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.name !== 'string' ||
+          !item.name.trim() || item.name.length > 80 || typeof item.values !== 'string' || item.values.length > 16000 ||
+          typeof item.address !== 'number' || typeof item.fc !== 'number' || typeof item.format !== 'string' ||
+          ['enabled','readback','connectionChange'].some(key => typeof item[key] !== 'boolean'))
+        throw fail(`Schreibbefehl ${index+1}: ungültige oder fehlende Angaben.`);
+      const command = {name:item.name.trim(),fc:item.fc,address:item.address,format:item.format,
+        values:item.values,enabled:item.enabled,readback:item.readback,connectionChange:item.connectionChange};
+      try { commandSpec(command,1,{addressBase:settings.addressBase ?? 'zero',regOffset:settings.regOffset ?? 0}); }
+      catch(error){throw fail(`Schreibbefehl ${index+1}: ${error.message}`);}
+      return command;
+    });
+  }
+  function resetSequence() {
+    app.sequencePlan = null;
+    $('#sequenceDevice').value = '';
+    $('#sequenceArmed').checked = false;
+    $('#sequenceConfirm').classList.remove('show');
+    $('#sequenceMessage').textContent = '';
+    renderSequence();
+  }
+  function sequenceEdited() {
+    app.sequencePlan = null;
+    $('#sequenceArmed').checked = false;
+    $('#sequenceConfirm').classList.remove('show');
+    $('#sequenceMessage').textContent = 'Vorlage geändert. Eingaben erneut prüfen und freigeben.';
+    for (const command of app.writeCommands) { delete command.result; delete command.actual; delete command.lastDevice; }
+    $$("#sequenceRows .sequence-result").forEach(cell => cell.textContent = "Vorbereitet");
+    renderSequenceOverview();
+    scheduleLocalSave();
+  }
+  function configureSequenceControls(busy) {
+    if(!app.connected){app.sequencePlan=null;$("#sequenceArmed").checked=false;$("#sequenceConfirm").classList.remove("show");}
+    $('#sequenceEditor').disabled = busy;
+    $('#sequenceDevice').disabled = busy;
+    $('#sequenceArmed').disabled = busy;
+    $('#sequenceCheck').disabled = busy;
+    $('#sequenceStart').disabled = busy || !app.connected || app.readOnly;
+    $('#sequenceStop').hidden = !app.sequenceRunning;
+    $('#sequenceAddressHint').textContent = `Adresseingabe: ${$('#addressBase').value==='one'?'1':'0'}-basiert · Registeroffset ${$('#regOffset').value}. Die Vorschau zeigt zusätzlich die tatsächliche Protokolladresse.`;
+    const [min,max] = deviceLimits(); $('#sequenceDevice').min=min; $('#sequenceDevice').max=max;
+    $('#sequenceAvailability').textContent = busy ? 'Ein Kommunikationsvorgang läuft. Bearbeitung und Start sind gesperrt.' :
+      !app.connected ? 'Vorlagen können vorbereitet werden. Zum Ausführen zuerst verbinden.' :
+      app.readOnly ? 'Nur-Lesen ist aktiv. Zum Schreiben in den Einstellungen freigeben.' :
+      'Zieladresse und Befehle prüfen, manuell freigeben und die Vorschau bestätigen.';
+  }
+  function renderSequenceOverview() {
+    const body = $('#sequenceOverviewRows'); body.replaceChildren();
+    for(const command of app.writeCommands) {
+      const row = el('tr');
+      for(const value of [command.name,`${command.address} / FC ${command.fc}`,command.values,
+        command.actual ? `${command.actual} · Gerät ${command.lastDevice}` : command.readback ? 'Noch nicht zurückgelesen' : 'Rücklesen deaktiviert',
+        command.result || 'Schreibvorlage · nur manuell']) row.append(el('td',{},value));
+      body.append(row);
+    }
+    if(!app.writeCommands.length){const row=el('tr');const cell=el('td',{},'Keine Schreibvorlagen angelegt.');cell.colSpan=5;row.append(cell);body.append(row);}
+  }
+  function renderSequence() {
+    const body = $('#sequenceRows'); body.replaceChildren();
+    app.writeCommands.forEach((command,index) => {
+      const row=el('tr'); row.dataset.command=String(index);
+      const field=(key, control) => {
+        control.dataset.field=key; control.setAttribute('aria-label',`${index+1}: ${key}`);
+        control.title=({name:'Freie Bezeichnung',fc:'Einzelne oder mehrere Register / Coils schreiben',address:'Adresse vor Basis- und Offset-Umrechnung',format:'Datentyp und Byte-Reihenfolge',values:'Unskalierte Sollwerte; mehrere mit Semikolon trennen',enabled:'Diesen Befehl in die manuell gestartete Folge aufnehmen'})[key]||key;
+        control.addEventListener('change',()=>{
+          command[key]=control.type==='checkbox'?control.checked:['fc','address'].includes(key)?Number(control.value):control.value;
+          if(key==='address' && !control.value.trim())command.address=NaN;
+          if(key==='fc'){command.format=[5,15].includes(command.fc)?'BOOL':'UINT16';}
+          sequenceEdited();renderSequence();
+        });
+        return control;
+      };
+      const active=el('input',{type:'checkbox',class:'check'});active.checked=command.enabled;
+      const name=input(command.name,'');name.maxLength=80;
+      const address=input(command.address,'','number');address.min='0';address.max='65535';
+      const values=input(command.values,'');values.maxLength=16000;
+      const formats=[5,15].includes(command.fc)?['BOOL']:['UINT16','INT16',...['UINT32','INT32','FLOAT32'].flatMap(x=>['ABCD','BADC','CDAB','DCBA'].map(y=>x+' '+y))];
+      const controls=[['enabled',active],['name',name],['fc',select([[6,'FC06 · Register'],[5,'FC05 · Coil'],[16,'FC16 · Registerblock'],[15,'FC15 · Coils']],command.fc,'compact-input')],['address',address],['format',select(formats.map(x=>[x,x]),command.format,'compact-input')],['values',values]];
+      for(const [key,control] of controls){const cell=el('td');cell.append(field(key,control));row.append(cell);}
+      const options=el('td');
+      for(const [key,text,title] of [['readback','Rücklesen','Nach dem Schreiben unabhängig lesen und vergleichen. Nur bei reinen Schreibregistern ausschalten.'],['connectionChange','Verbindung ändern','Ändert z. B. Geräteadresse oder Baudrate: nur als letzter aktiver Befehl erlaubt. Danach Zustand manuell prüfen.']]){
+        const label=el('label');label.title=title;const check=el('input',{type:'checkbox',class:'check'});check.checked=command[key];label.append(field(key,check),document.createTextNode(' '+text));options.append(label);
+      }row.append(options);
+      const actions=el('td');
+      for(const [text,delta] of [['↑',-1],['↓',1],['×',0]]){
+        const button=el('button',{class:'btn',type:'button',title:delta?'Befehl verschieben':'Befehl entfernen'},text);
+        button.disabled=delta!==0 && (index+delta<0 || index+delta>=app.writeCommands.length);
+        button.onclick=()=>{if(app.writing)return;if(delta){[app.writeCommands[index],app.writeCommands[index+delta]]=[app.writeCommands[index+delta],command];}else app.writeCommands.splice(index,1);sequenceEdited();renderSequence();};actions.append(button);
+      }row.append(actions);row.append(el('td',{class:'sequence-result'},command.result || 'Vorbereitet'));body.append(row);
+    });
+    renderSequenceOverview();
+  }
+  function sequenceFingerprint() {
+    return JSON.stringify([$('#sequenceDevice').value,$('#addressBase').value,$('#regOffset').value,app.transportMode,app.tcpSessionId,
+      app.writeCommands.map(({name,fc,address,format,values,enabled,readback,connectionChange})=>({name,fc,address,format,values,enabled,readback,connectionChange}))]);
+  }
+  function checkSequence() {
+    let bad=false;const device=Number($('#sequenceDevice').value);
+    const deviceValid=$('#sequenceDevice').value.trim()!=='' && validDevice(device);
+    $('#sequenceDevice').setAttribute('aria-invalid',String(!deviceValid));
+    if(!deviceValid)bad=true;
+    const selected=[];
+    app.writeCommands.forEach((command,index)=>{
+      const row=$('#sequenceRows').children[index];row.querySelectorAll('[data-field]').forEach(x=>x.removeAttribute('aria-invalid'));
+      try {
+        if(!command.name.trim())throw fail('Bezeichnung fehlt.');
+        const spec=commandSpec(command,deviceValid?device:1);
+        if(command.enabled) selected.push({index,command:{...command},spec});
+        command.result='Eingaben gültig';
+      }catch(error){bad=true;command.result=error.message;
+        const key=!command.name.trim()?'name':!/Adresse|Offset|Startadresse/.test(error.message)?'values':'address';
+        row.querySelector(`[data-field="${key}"]`).setAttribute('aria-invalid','true');
+      }
+      row.querySelector('.sequence-result').textContent=command.result;
+    });
+    if(selected.slice(0,-1).some(x=>x.command.connectionChange)){bad=true;$('#sequenceMessage').textContent='Änderung der Verbindung muss der letzte aktive Befehl sein.';}
+    else $('#sequenceMessage').textContent=bad?'Markierte Eingaben korrigieren.':selected.length?`${selected.length} aktive Befehle für Gerät ${device} geprüft. Noch nichts gesendet.`:'Mindestens einen Schreibbefehl aktivieren.';
+    renderSequenceOverview();
+    if(bad || !selected.length)return null;
+    return {selected,device,fingerprint:sequenceFingerprint(),port:app.port};
+  }
+  function sequenceBlockReason() {
+    if(!app.connected)return 'Keine Geräteverbindung.';
+    if(app.readOnly)return 'Nur-Lesen ist aktiv.';
+    if(app.running||app.scanning||app.writing||app.blockReading||app.resyncing||app.connecting||app.updateInstalling)return 'Ein anderer Vorgang läuft.';
+    if(!$('#sequenceArmed').checked)return 'Manuelle Schreibfreigabe für diese Folge fehlt.';
+    return '';
+  }
+  async function executeSequence() {
+    const plan=app.sequencePlan, reason=sequenceBlockReason();
+    if(reason || !plan || plan.fingerprint!==sequenceFingerprint() || plan.port!==app.port){
+      $('#sequenceMessage').textContent=reason||'Ziel, Verbindung oder Vorlage geändert. Erneut prüfen und bestätigen.';
+      app.sequencePlan=null;$('#sequenceConfirm').classList.remove('show');return;
+    }
+    app.sequencePlan=null;$('#sequenceConfirm').classList.remove('show');
+    app.writing=true;app.sequenceRunning=true;app.sequenceStop=false;$('#sequenceArmed').checked=false;configureControls();
+    let done=0;
+    for(const item of plan.selected)app.writeCommands[item.index].result='Wartet';
+    try {
+      for(const item of plan.selected){
+        if(app.sequenceStop || !app.connected || app.readOnly)break;
+        const command=app.writeCommands[item.index], spec=item.spec;
+        let acknowledged=false;
+        command.result='Wird gesendet';delete command.actual;command.lastDevice=spec.device;renderSequence();
+        log(`Schreibfolge · Gerät ${spec.device} · Befehl ${item.index+1}: ${command.name}`);
+        try {
+          const request=buildWrite(spec),response=await exchange(request,{device:spec.device},spec.fc);
+          validateWriteAck(response,spec,request);acknowledged=true;
+          if(command.connectionChange){command.result='Antwort erhalten · Verbindung geändert, Zustand manuell prüfen';app.sequenceStop=true;}
+          else if(command.readback){await verifyWrite(spec);command.actual=spec.values.join('; ')+' (Rohwerte)';command.result='Durch Rücklesen bestätigt';done++;}
+          else {
+            command.result='Quittiert · Rücklesen deaktiviert, Ausführung ungeprüft';done++;
+            if(app.transportMode!=='tcp' && [5,6].includes(spec.fc)){command.result='Ausführung unklar · Adapter-Echo möglich, Rücklesen deaktiviert';app.sequenceStop=true;}
+          }
+          log('Schreibfolge · '+command.name+' · '+command.result,command.actual?'ok':'warn');
+        }catch(error){
+          command.result=acknowledged?'Quittiert, Rückleseprüfung fehlgeschlagen: '+error.message:'Ausführung nicht bestätigt / möglicherweise erfolgt: '+error.message;
+          log('Schreibfolge gestoppt · '+command.result,'error');app.sequenceStop=true;
+        }
+        renderSequence();
+        if(app.sequenceStop)break;
+      }
+      const pending=plan.selected.filter(x=>app.writeCommands[x.index].result==='Wartet');
+      for(const item of pending)app.writeCommands[item.index].result='Nicht gesendet · Folge gestoppt';
+      $('#sequenceMessage').textContent=`${done} von ${plan.selected.length} Befehlen abgeschlossen. ${app.sequenceStop||pending.length?'Folge gestoppt. Ergebnisse prüfen.':'Schreibfolge beendet.'} Kein automatischer Wiederholungsversuch.`;
+    }finally{app.writing=false;app.sequenceRunning=false;renderSequence();configureControls();}
+  }
+  function initSequence() {
+    $('#sequenceAdd').onclick=()=>{if(app.writeCommands.length>=100){$('#sequenceMessage').textContent='Maximal 100 Schreibbefehle.';return;}app.writeCommands.push({name:'Schreibbefehl '+(app.writeCommands.length+1),fc:6,address:0,format:'UINT16',values:'',enabled:true,readback:true,connectionChange:false});sequenceEdited();renderSequence();};
+    $('#sequenceDevice').addEventListener('input',sequenceEdited);
+    $('#sequenceCheck').onclick=checkSequence;
+    $('#sequenceStart').onclick=()=>{const reason=sequenceBlockReason();if(reason){$('#sequenceMessage').textContent=reason;return;}const plan=checkSequence();if(!plan)return;app.sequencePlan=plan;
+      $('#sequenceConfirmTarget').textContent=`Gerät ${plan.device} · ${app.transportMode} · ${plan.selected.length} Schreibbefehle`;
+      $('#sequencePreview').textContent=plan.selected.map(({command,spec},i)=>`${i+1}. ${command.name} · FC${spec.fc} · Eingabeadresse ${spec.enteredAddress} → Protokoll ${spec.address} · ${spec.format}\nSoll: ${command.values} · Rohwerte: ${spec.values.join('; ')}\n${command.connectionChange?'Verbindungsänderung: danach Stopp':command.readback?'Unabhängiges Rücklesen':'KEIN Rücklesen · Ausführung ungeprüft'}`).join('\n\n');
+      $('#sequenceConfirm').classList.add('show');};
+    $('#sequenceExecute').onclick=executeSequence;
+    $('#sequenceCancel').onclick=()=>{app.sequencePlan=null;$('#sequenceConfirm').classList.remove('show');};
+    $('#sequenceStop').onclick=()=>{app.sequenceStop=true;$('#sequenceMessage').textContent='Stopp angefordert. Aktueller Befehl einschließlich Rücklesen wird abgeschlossen.';};
+    renderSequence();
+  }
+
+  function parseWriteSpec(fields = null) {
+    const field = id => fields ? {value: String(fields[id] ?? "")} : $("#" + id);
+    if (!field('writeDevice').value.trim() || !field('writeAddress').value.trim())
       throw fail('Geräteadresse und Startadresse müssen ausgefüllt sein.');
-    const device = Number($('#writeDevice').value),
-      fc = Number($('#writeFunction').value),
-      enteredAddress = Number($('#writeAddress').value);
-    const base = $('#addressBase').value === 'one' ? 1 : 0,
-      offsetRaw = $('#regOffset').value.trim(),
+    const device = Number(field('writeDevice').value),
+      fc = Number(field('writeFunction').value),
+      enteredAddress = Number(field('writeAddress').value);
+    const base = field('addressBase').value === 'one' ? 1 : 0,
+      offsetRaw = field('regOffset').value.trim(),
       offset = Number(offsetRaw),
       address = enteredAddress - base + offset;
     if (!validDevice(device))
@@ -2199,9 +2397,9 @@
     )
       throw fail('Startadresse liegt nach Basis- und Offset-Umrechnung außerhalb 0 bis 65535.');
     if (![5, 6, 15, 16].includes(fc)) throw fail('Unbekannte Schreibfunktion.');
-    const raw = $('#writeValues').value.trim(),
+    const raw = field('writeValues').value.trim(),
       coil = [5, 15].includes(fc),
-      format = coil ? 'BOOL' : $('#writeFormat').value;
+      format = coil ? 'BOOL' : field('writeFormat').value;
     if (!raw) throw fail('Bitte mindestens einen Wert eingeben.');
     if (!coil && !/^(?:U?INT16|(?:U?INT32|FLOAT32) (?:ABCD|BADC|CDAB|DCBA))$/.test(format))
       throw fail('Unbekanntes Schreibformat.');
@@ -2620,6 +2818,8 @@
     clearTimeout(app.saveTimer);
     resetDiagnostics();
     app.points = [];
+    app.writeCommands = [];
+    resetSequence();
     app.projectInfo = { deviceName: '', notes: '' };
     app.projectLoaded = false;
     $('#unloadProject').disabled = true;
@@ -2688,6 +2888,7 @@
       e.returnValue = '';
     }
   });
+  initSequence();
   const personal = window.registerwerkDesktop?.preferences;
   startupPending = !!personal && (personal.startupMode || (personal.restoreSession === false ? 'new' : 'last')) === 'ask';
   if (!(!startupPending && (personal?.startupMode ? personal.startupMode !== 'new' : personal?.restoreSession !== false) && restoreLocalProject())) {
@@ -2699,7 +2900,7 @@
   window.registerwerkUI = Object.freeze({
     snapshot: () => ({connected:app.connected,connecting:app.connecting,running:app.running,scanning:app.scanning,
       writing:app.writing,blockReading:app.blockReading,resyncing:app.resyncing,readOnly:app.readOnly,
-      points:app.points.length,active:app.points.filter(p=>p.enabled).length,projectLoaded:app.projectLoaded,
+      writeCommands:app.writeCommands.length,sequenceRunning:app.sequenceRunning,points:app.points.length,active:app.points.filter(p=>p.enabled).length,projectLoaded:app.projectLoaded,
       deviceName:app.projectInfo.deviceName,devices:[...new Set(app.points.map(p=>p.device))],
       busy:app.running||app.scanning||app.writing||app.blockReading||app.resyncing||app.connecting||app.updateInstalling}),
     setReadOnly: value => {app.readOnly=value===true;configureControls();},

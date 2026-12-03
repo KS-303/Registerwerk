@@ -44,7 +44,7 @@ module.exports = async ({ window, appUrl }) => {
   for (const [fc,value,address] of cases) {
     await run(`window.registerwerkNavigate('registers');document.querySelector('#openWrite').click();document.querySelector('#writeDevice').value='1';document.querySelector('#writeFunction').value='${fc}';document.querySelector('#writeFunction').dispatchEvent(new Event('change'));document.querySelector('#writeFormat').value='UINT16';document.querySelector('#writeAddress').value='${address}';document.querySelector('#writeValues').value=${JSON.stringify(value)};document.querySelector('#previewWrite').click();`);
     assert.equal(await run("document.querySelector('#confirmWrite').classList.contains('show')"),true);
-    const before=await run('window.__serialPort.wires.length');
+  const before=await run('window.__serialPort.wires.length');
     await run("document.querySelector('#doWrite').click()");
     await wait('!window.registerwerkUI.snapshot().writing');
     const wires=await run('window.__serialPort.wires');
@@ -56,6 +56,9 @@ module.exports = async ({ window, appUrl }) => {
     assert.match(await run("document.querySelector('#log').textContent"),/Rückleseprüfung erfolgreich/);
     if(fc==='05')assert.deepEqual(wires[before],[1,5,0,0,255,0,140,58]);
   }
+    await require('./sequence-smoke.cjs')({window,mode:'rtu',countWrites:()=>run('window.__serialPort.wires.filter(w=>[5,6,15,16].includes(w[1])).length')});
+  await run("document.querySelector('#connect').click()");
+  await wait('window.registerwerkUI.snapshot().connected');
   const before=await run("({wires:window.__serialPort.wires.length,tx:document.querySelectorAll('#log [data-write-evidence]').length})");
   await run("window.__serialPort.failNext=true;document.querySelector('#openWrite').click();document.querySelector('#writeDevice').value='1';document.querySelector('#writeFunction').value='05';document.querySelector('#writeFunction').dispatchEvent(new Event('change'));document.querySelector('#writeAddress').value='8';document.querySelector('#writeValues').value='1';document.querySelector('#previewWrite').click();document.querySelector('#doWrite').click()");
   await wait('!window.registerwerkUI.snapshot().writing');
