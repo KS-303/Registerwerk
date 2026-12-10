@@ -4,7 +4,7 @@ const crc=buf=>{let v=65535;for(const b of buf){v^=b;for(let i=0;i<8;i++)v=v&1?(
 const frame=buf=>{const c=crc(buf);return Buffer.from([...buf,c&255,c>>8]);};
 module.exports=async({window,appUrl})=>{
  const run=c=>window.webContents.executeJavaScript(c,true);
- const wait=async c=>{const end=Date.now()+12000;while(Date.now()<end){if(await run(c))return;await new Promise(r=>setTimeout(r,20));}throw Error('Kommunikation: '+c);};
+ const wait=async(c,limit=12000)=>{const end=Date.now()+limit;while(Date.now()<end){if(await run(c))return;await new Promise(r=>setTimeout(r,20));}throw Error('Kommunikation: '+c);};
  const importProject=async p=>{await run(`{const d=new DataTransfer();d.items.add(new File([${JSON.stringify(JSON.stringify(p))}],'matrix.json'));const f=document.querySelector('#projectFile');f.files=d.files;f.dispatchEvent(new Event('change'));}`);await wait(`document.querySelectorAll('#pointRows tr').length===${p.points.length}`);};
  for(const mode of ['tcp','ethRtu']){
   const regs=new Map(),coils=new Map(),writes=[];let requests=0;const sockets=new Set();
@@ -17,7 +17,10 @@ module.exports=async({window,appUrl})=>{
    if(addr===65002){sock.destroy();return;}
    let body;
    if([1,2].includes(fc)){const out=Buffer.alloc(Math.ceil(qty/8));for(let i=0;i<qty;i++)if(coils.get(addr+i))out[i>>3]|=1<<(i%8);body=Buffer.from([r[0],fc,out.length,...out]);}
-   else if([3,4].includes(fc)){const out=[];for(let i=0;i<qty;i++){const v=regs.get(addr+i)||0;out.push(v>>8,v&255);}body=Buffer.from([r[0],fc,out.length,...out]);}
+   else if([3,4].includes(fc)){
+    if((addr<=601&&addr+qty>601)||(addr<=50&&addr+qty>50))body=Buffer.from([r[0],fc|128,2]);
+    else {const out=[];for(let i=0;i<qty;i++){const v=addr+i===602?42:regs.get(addr+i)||0;out.push(v>>8,v&255);}body=Buffer.from([r[0],fc,out.length,...out]);}
+   }
    else if(fc===5){coils.set(addr,qty===65280?1:0);body=r.subarray(0,6);}
    else if(fc===6){regs.set(addr,qty);body=r.subarray(0,6);}
    else if(fc===15){for(let i=0;i<qty;i++)coils.set(addr+i,(r[7+(i>>3)]>>(i%8))&1);body=r.subarray(0,6);}
@@ -41,7 +44,17 @@ module.exports=async({window,appUrl})=>{
    for(const page of ['settings','monitor','help','diagnostics','points']){await run(`window.registerwerkNavigate('${page}')`);assert.equal(await run('window.registerwerkUI.snapshot().connected && window.registerwerkUI.snapshot().running'),true);}
    await new Promise(r=>setTimeout(r,100));assert(requests>count);await run("document.querySelector('#globalStop').click()");await wait('!window.registerwerkUI.snapshot().running');assert.equal(await run('window.registerwerkUI.snapshot().connected'),true);
    console.log('PASS '+mode+': Seitenwechsel während laufender Messung, globaler Stopp erhält Verbindung');
-   await run("window.registerwerkNavigate('registers');document.querySelector('#blockFunction').value='04';document.querySelector('#blockAddress').value='100';document.querySelector('#blockCount').value='3';document.querySelector('#readBlock').click()");await wait("document.querySelectorAll('#blockRows tr').length===3");assert.match(await run("document.querySelector('#blockRows').textContent"),/1234/);
+   await run("window.registerwerkNavigate('registers');document.querySelector('#blockFunction').value='04';document.querySelector('#blockAddress').value='100';document.querySelector('#blockCount').value='3';document.querySelector('#readBlock').click()");await wait("!window.registerwerkUI.snapshot().blockReading && document.querySelectorAll('#blockRows tr').length===3");assert.match(await run("document.querySelector('#blockRows').textContent"),/1234/);
+   await run("document.querySelector('#blockAddress').value='600';document.querySelector('#blockCount').value='3';document.querySelector('#readBlock').click()");
+   await wait("!window.registerwerkUI.snapshot().blockReading && document.querySelectorAll('#blockRows tr').length===3");
+   const block=await run("[...document.querySelectorAll('#blockRows tr')].map(r=>[r.cells[0].textContent,r.cells[3].textContent,r.cells[5].textContent])");
+   assert.deepEqual(block.map(r=>r.slice(0,2)),[['600','0'],['601','—'],['602','42']]);assert.match(block[1][2],/Modbus-Ausnahme 2/);
+   if(mode==='tcp'){
+    await run("document.querySelector('#blockAddress').value='1';document.querySelector('#blockCount').value='100';document.querySelector('#readBlock').click()");
+    await wait("!window.registerwerkUI.snapshot().blockReading && document.querySelectorAll('#blockRows tr').length===100",25000);
+    const hundred=await run("[...document.querySelectorAll('#blockRows tr')].map(r=>[r.cells[0].textContent,r.cells[3].textContent,r.cells[5].textContent])");
+    assert.equal(hundred.length,100);assert.deepEqual(hundred[0].slice(0,2),['1','0']);assert.equal(hundred[49][1],'—');assert.match(hundred[49][2],/Modbus-Ausnahme 2/);assert.deepEqual(hundred[99].slice(0,2),['100','1234']);
+   }
    assert.equal(await run("document.querySelector('#openWrite').disabled"),true);
    assert.equal(await run("document.querySelector('[data-page=writes]').disabled"),true);
    await run("window.registerwerkNavigate('writes')");assert.equal(await run("document.querySelector('#page-settings').hidden"),false);
