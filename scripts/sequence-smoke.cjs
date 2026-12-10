@@ -22,6 +22,7 @@ module.exports=async({window,mode,countWrites})=>{
   require('node:fs').writeFileSync('/tmp/registerwerk-sequence.png',(await window.webContents.capturePage()).toPNG());
  }
  await start();assert.equal(await countWrites(),before+4,'exactly four writes');
+ assert.deepEqual(await run("[...document.querySelectorAll('#sequenceHistoryRows tr')].map(r=>[r.cells[4].textContent,r.cells[5].textContent])"),[['1','1'],['1234','1234'],['1; 0; 1','1; 0; 1'],['12; 34','12; 34']]);
  assert.equal(await run("[...document.querySelectorAll('#sequenceRows .sequence-result')].every(x=>x.textContent==='Durch Rücklesen bestätigt')"),true);
  assert.equal(await run("document.querySelector('#sequenceArmed').checked"),false);
  assert.match(await run("document.querySelector('#sequenceOverviewRows').textContent"),/1234/);
@@ -29,8 +30,13 @@ module.exports=async({window,mode,countWrites})=>{
   await run("document.querySelector('#sequenceRangeEnabled').click();document.querySelector('#sequenceFrom').value='1';document.querySelector('#sequenceTo').value='2';document.querySelector('#sequenceTo').dispatchEvent(new Event('input'))");
   assert.equal(await run("document.querySelector('#sequenceRangeFields').hidden"),false);
   const rangeBefore=await countWrites();await start();assert.equal(await countWrites(),rangeBefore+8,'each of four commands must be sent to each device once');
-  assert.deepEqual(await run("[...document.querySelectorAll('#sequenceHistoryRows tr')].slice(-2).map(x=>Number(x.cells[0].textContent))"),[1,2]);
+  assert.deepEqual(await run("[...new Set([...document.querySelectorAll('#sequenceHistoryRows tr')].slice(-8).map(x=>Number(x.cells[0].textContent)))]"),[1,2]);
   assert.match(await run("document.querySelector('#sequenceMessage').textContent"),/2 von 2 Geräten/);
+  await run("document.querySelector('#sequenceTargetMode').value='list';document.querySelector('#sequenceTargetMode').dispatchEvent(new Event('change'));document.querySelector('#sequenceList').value='1;3;20;64';document.querySelector('#sequenceList').dispatchEvent(new Event('input'))");
+  const listBefore=await countWrites();await start();assert.equal(await countWrites(),listBefore+16,'each listed device receives four commands');
+  assert.deepEqual(await run("[...new Set([...document.querySelectorAll('#sequenceHistoryRows tr')].slice(-16).map(x=>Number(x.cells[0].textContent)))]"),[1,3,20,64]);
+  await run("document.querySelector('#sequenceList').value='1;3;3';document.querySelector('#sequenceCheck').click()");
+  assert.equal(await run("document.querySelector('#sequenceList').getAttribute('aria-invalid')"),'true');
   await run("document.querySelector('#sequenceRangeEnabled').click()");
   assert.equal(await run("document.querySelector('#sequenceRangeFields').hidden"),true);
  }

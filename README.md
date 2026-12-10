@@ -1,4 +1,4 @@
-# Registerwerk 0.3.4
+# Registerwerk 0.3.5
 
 Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, Geräte suchen und gezielte Schreibbefehle ausführen. Unterstützt **Modbus RTU**, **Modbus TCP** und transparente **Ethernet-RTU-Brücken**, beispielsweise Waveshare RS485 TO ETH.
 
@@ -68,7 +68,7 @@ Basis ist 0 bei 0-basierter und 1 bei 1-basierter Eingabe. Die Prüfadresse des 
 - **Messlauf:** Wiederholt lesen; Pausen zwischen Punkten und Durchläufen sind einstellbar.
 - **Einzelne Datenpunktfehler überspringen:** Gesunde Geräte weiter lesen, ausgefallene mit zunehmenden Pausen erneut prüfen. Ohne diese Option stoppt der Lauf beim ersten Fehler.
 - **Bus Scan:** Einen gewählten Geräteadressbereich mit einstellbaren Lesefunktionen und Prüfadresse durchsuchen. Antworten und Geräteausnahmen zeigen erreichbare Teilnehmer; Ergebnisse können als Datenpunkte übernommen werden. Kein IP-Netzwerkscan.
-- **Registerbereich lesen:** 1–125 zusammenhängende Register mit FC 03/04, einschließlich Hexadezimal-, Dezimal- und Binäranzeige.
+- **Registerbereich lesen:** 1–125 zusammenhängende Register mit FC 03/04. Scheitert die Sammelanfrage, wird jede Adresse einzeln geprüft. Die Liste zeigt auch Adressen ohne Wert oder Antwort, unterscheidet 0 von fehlenden Werten und lässt sich nach der aktuellen Anfrage stoppen.
 - **Statistik / Trend:** Erfolge, Timeouts, Geräteausnahmen und Antwortzeiten. Bis zu acht ausgewählte Punkte; analoge Kurven und digitale Signalzeilen getrennt. Bis zu 600 Messungen je Punkt im Arbeitsspeicher, keine Langzeitaufzeichnung.
 - **Adressen prüfen:** Überlappungen anhand von Gerät, Funktion, Adressbasis, Offset und Registerbreite erkennen. Es werden keine Telegramme gesendet.
 - **Telegramm-Monitor:** Gesendete/empfangene Daten und Fehler ansehen. Schreibtelegramme und Quittungen bleiben bei vielen Leseeinträgen sichtbar. USB-RTU und Ethernet-RTU zeigen die CRC, direktes Modbus TCP den MBAP-Kopf ohne CRC. **Leeren** entfernt das sichtbare Protokoll.
@@ -101,7 +101,7 @@ Die Seite **Geräte und Daten → Schreibbefehle** ist erst erreichbar, wenn unt
 2. Gemeinsame Ziel-Geräteadresse bewusst eingeben. Sie gilt nur für die Schreibfolge.
 3. **Eingaben prüfen**, Schreibfolge manuell freigeben, **Schreibfolge starten** und die vollständige Vorschau bestätigen. Die Vorschau zeigt auch die tatsächlichen Protokolladressen und Rohwerte.
 4. Jeder Befehl wird einmal gesendet und unabhängig zurückgelesen. Fehler oder Timeouts stoppen die Folge. **Stoppen** beendet noch den aktuellen Befehl samt Rücklesen. Bereits ausgeführte Befehle werden nicht zurückgesetzt.
-5. Für das nächste Gerät die Zieladresse ändern und erneut freigeben. Alternativ die Checkbox „Alle Befehle nacheinander an mehrere Geräte senden“ aktivieren, Von/Bis eintragen und die gesamte Liste geräteweise ausführen (maximal 100 Geräte). Der erste Fehler stoppt den gesamten Bereich. Bei unklarer Ausführung zuerst den Anlagenzustand prüfen. Ergebnisse je Gerät sind in der Sitzung sichtbar und als CSV exportierbar.
+5. Für mehrere Geräte die Checkbox aktivieren und entweder Von/Bis oder eine Semikolonliste wie `1;3;20;64` wählen (maximal 100 eindeutige Geräte). Jeder Befehl wird für jedes Gerät in der Vorschau gezeigten Reihenfolge ausgeführt. Der erste Fehler stoppt den gesamten Durchlauf. Bei unklarer Ausführung zuerst den Anlagenzustand prüfen. Ergebnisse zeigen Soll und unabhängig gelesene Istwerte je Befehl und Gerät und sind als CSV exportierbar. Andere Lesedatenpunkte werden während des Schreibens nicht automatisch abgefragt.
 
 **Rücklesen** nur bei dokumentierten reinen Schreibregistern ausschalten. Ohne Rücklesen bleibt die Ausführung ungeprüft; bei RTU FC05/06 stoppt die Folge wegen möglichem Adapter-Echo. **Verbindung ändern** für Register markieren, die beispielsweise Slave-Adresse oder Baudrate ändern. Ein solcher Befehl darf nur am Ende stehen und beendet die Folge ohne automatischen Verbindungswechsel.
 

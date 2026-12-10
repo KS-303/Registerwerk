@@ -126,7 +126,7 @@
   for(const [id,dest]of [['openScan','scan'],['openBlock','registers'],['scanOpenBlock','registers'],['openWrite','writes'],['openDiagnostics','diagnostics']])$('#'+id).addEventListener('click',()=>navigate(dest));
   document.addEventListener('click',e=>{const action=e.target.closest('[data-action]');if(action)$('#'+action.dataset.action)?.click();});
   $('#globalDisconnect').addEventListener('click',()=>$('#disconnect').click());
-  $('#globalStop').addEventListener('click',()=>{const s=core.snapshot();if(s.scanning)$('#stopScan').click();else if(s.running)$('#stop').click();else if(s.sequenceRunning)$('#sequenceStop').click();else if(s.resyncing)$('#cancelReleaseBus').click();});
+  $('#globalStop').addEventListener('click',()=>{const s=core.snapshot();if(s.scanning)$('#stopScan').click();else if(s.running)$('#stop').click();else if(s.sequenceRunning)$('#sequenceStop').click();else if(s.blockReading)$('#stopBlock').click();else if(s.resyncing)$('#cancelReleaseBus').click();});
   let tx='—',rx='—';
   window.addEventListener('registerwerk:activity',e=>{if(e.detail.direction==='TX')tx=new Date().toLocaleTimeString('de-DE');if(e.detail.direction==='RX')rx=new Date().toLocaleTimeString('de-DE');$('#shellTxRx').textContent=`TX ${tx} / RX ${rx}`;});
   let wasConnected=false;
@@ -137,7 +137,7 @@
     if(s.readOnly&&page==='writes'){navigate('settings');return;}
     $('#shellEndpoint').textContent=$('#portSummary').textContent;$('#shellActivity').textContent=s.scanning?'Scan läuft':s.running?'Messlauf aktiv':s.writing?(s.sequenceRunning?'Schreibfolge läuft':'Schreibbefehl läuft'):s.blockReading?'Registerabfrage läuft':s.resyncing?'Warte auf Busruhe':s.connecting?'Verbindungsaufbau …':'Bereit';
     $('#shellReadMode').textContent=s.readOnly?'Nur-Lesen':'Schreiben freigegeben';$('#globalDisconnect').disabled=!s.connected;
-    $('#globalStop').hidden=!(s.running||s.scanning||s.resyncing||s.sequenceRunning);$('#globalStop').textContent=s.scanning?'Scan stoppen':s.resyncing?'Warten abbrechen':s.sequenceRunning?'Schreibfolge stoppen':'Messlauf stoppen';
+    $('#globalStop').hidden=!(s.running||s.scanning||s.resyncing||s.sequenceRunning||s.blockReading);$('#globalStop').textContent=s.scanning?'Scan stoppen':s.resyncing?'Warten abbrechen':s.sequenceRunning?'Schreibfolge stoppen':s.blockReading?'Registerprüfung stoppen':'Messlauf stoppen';
     $('#prefReadOnly').disabled=s.busy;$('#saveConnectionDefaults').disabled=s.busy;
     const reason=!s.connected?'Zuerst unter „Verbindung“ eine Schnittstelle verbinden.':s.busy?'Ein Vorgang ist aktiv. Für eine neue Abfrage zuerst stoppen und die laufende Anfrage abwarten.':!s.active&&page==='points'?'Mindestens einen Datenpunkt aktivieren.':'';
     $('#pageAvailability').textContent=reason;$('#pageAvailability').hidden=!['points','scan','registers','writes'].includes(page)||!reason;

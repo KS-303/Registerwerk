@@ -25,6 +25,7 @@
     scanStop: false,
     writing: false,
     blockReading: false,
+    blockStop: false,
     points: [],
     writeCommands: [],
     sequenceRunning: false,
@@ -509,12 +510,13 @@
       '#openScan': 'Sucht nacheinander nach antwortenden Modbus-RTU-Geräten.',
       '#openBlock': 'Liest einen zusammenhängenden Bereich von 1 bis 125 Registern.',
       '#scanOpenBlock': 'Öffnet den Leser für einen zusammenhängenden Registerbereich.',
-      '#readBlock': 'Liest den eingestellten Registerbereich einmal und zeigt Dezimal-, Hex- und Binärwerte.',
+      '#readBlock': 'Versucht zuerst eine Sammelanfrage. Scheitert sie, wird jede Adresse einzeln geprüft und auch ohne Messwert angezeigt.',
+      '#stopBlock': 'Beendet die Einzelprüfung nach Abschluss der aktuellen Antwort oder Zeitüberschreitung. Nicht geprüfte Adressen bleiben sichtbar.',
       '#blockDevice': 'RTU: Slave-ID 1–247. Modbus TCP: Unit-ID 0–255 gemäß Gerätehandbuch.',
       '#blockFunction': 'Liest Holding Register (FC 03) oder Input Register (FC 04).',
       '#blockAddress':
         'Startadresse in derselben Basis wie die Datenpunktliste. Basis und Registeroffset werden berücksichtigt.',
-      '#blockCount': 'Anzahl zusammenhängender Register; Modbus erlaubt höchstens 125 in einer Anfrage.',
+      '#blockCount': 'Anzahl zusammenhängender Register (1–125). Bei einem Fehler kann die Einzelprüfung entsprechend länger dauern.',
       '#closeBlock': 'Schließt die Registerbereich-Ansicht.',
       '#openWrite':
         'Bereitet einen einzelnen oder mehrfachen Schreibzugriff vor; jeder Zugriff erfordert eine Bestätigung.',
@@ -787,6 +789,7 @@
     $('#openBlock').disabled = !c || busy;
     $('#scanOpenBlock').disabled = !c || busy;
     $('#readBlock').disabled = !c || busy;
+    $('#stopBlock').classList.toggle('hidden', !app.blockReading);
     $('#openWrite').disabled = !c || busy || app.readOnly;
     configureSequenceControls(busy);
     $('#clearPoints').disabled = !app.points.length || busy;
@@ -1474,7 +1477,7 @@
       count = Number($('#blockCount').value);
     $('#blockRows').replaceChildren();
     $('#blockEmpty').classList.remove('hidden');
-    $('#blockEmpty').textContent = 'Lese Register …';
+    $('#blockEmpty').textContent = 'Bereich vorbereiten …';
     $('#blockStatus').textContent = 'Anfrage läuft …';
     $('#blockStatus').className = 'scan-summary';
     if (!validDevice(device)) {
@@ -1523,7 +1526,27 @@
       return;
     }
     app.blockReading = true;
+    app.blockStop = false;
     configureControls();
+    const rows = [];
+    for (let i = 0; i < count; i++) {
+      const tr = el('tr');
+      for (const value of [userAddress + i, protocolAddress + i, '—', '—', '—', 'Ausstehend'])
+        tr.append(el('td', { class: 'val' }, String(value)));
+      rows.push(tr);
+    }
+    $('#blockRows').append(...rows);
+    $('#blockEmpty').classList.add('hidden');
+    const mark = (index, word, status) => {
+      const cells = rows[index].cells;
+      if (word !== null) {
+        cells[2].textContent = `0x${word.toString(16).padStart(4, '0').toUpperCase()}`;
+        cells[3].textContent = String(word);
+        cells[4].textContent = word.toString(2).padStart(16, '0');
+      }
+      cells[5].textContent = status;
+      cells[5].title = status;
+    };
     try {
       const req = frame([
           device,
@@ -1535,21 +1558,9 @@
         ]),
         resp = await exchange(req, { device }, fc);
       checkRegisterBlockResponse(resp, device, fc, count);
-      const fragment = document.createDocumentFragment();
       for (let i = 0; i < count; i++) {
-        const word = (resp[3 + i * 2] << 8) | resp[4 + i * 2],
-          tr = el('tr');
-        tr.append(
-          el('td', { class: 'val' }, String(userAddress + i)),
-          el('td', { class: 'val' }, String(protocolAddress + i)),
-          el('td', { class: 'val' }, `0x${word.toString(16).padStart(4, '0').toUpperCase()}`),
-          el('td', { class: 'val' }, String(word)),
-          el('td', { class: 'val' }, word.toString(2).padStart(16, '0')),
-        );
-        fragment.append(tr);
+        mark(i, (resp[3 + i * 2] << 8) | resp[4 + i * 2], 'Gelesen');
       }
-      $('#blockRows').append(fragment);
-      $('#blockEmpty').classList.add('hidden');
       $('#blockStatus').textContent =
         `${count} Register gelesen · Gerät ${device} · FC ${String(fc).padStart(2, '0')} · ${timestamp()}`;
       log(
@@ -1557,13 +1568,33 @@
         'ok',
       );
     } catch (e) {
-      $('#blockStatus').textContent = `Fehler · ${e.message}`;
-      $('#blockStatus').className = 'scan-summary badge fail';
-      $('#blockEmpty').textContent = 'Keine gültigen Registerdaten.';
-      showTopError(`Registerbereich: ${e.message}`);
-      log(`Registerbereich · ${e.message}`, 'error');
+      log(`Sammelanfrage fehlgeschlagen · ${e.message} · prüfe Register einzeln.`, 'warn');
+      let ok = 0, missing = 0, checked = 0;
+      for (let i = 0; i < count; i++) {
+        if (app.blockStop || !app.connected) break;
+        const address = protocolAddress + i;
+        $('#blockStatus').textContent = `Einzelprüfung ${i + 1}/${count} · ${ok} gelesen · ${missing} ohne Wert`;
+        try {
+          const req = frame([device, fc, address >> 8, address & 255, 0, 1]);
+          const resp = await exchange(req, { device }, fc);
+          checkRegisterBlockResponse(resp, device, fc, 1);
+          mark(i, (resp[3] << 8) | resp[4], 'Gelesen');
+          ok++;
+        } catch (error) {
+          mark(i, null, error.code === 'TIMEOUT' ? 'Keine Antwort (Timeout)' : `Kein Wert · ${error.message}`);
+          missing++;
+          if (error.code === 'CONNECTION_LOST' || error.code === 'CANCELLED' || !app.connected) { checked++; break; }
+        }
+        checked++;
+      }
+      for (let i = checked; i < count; i++)
+        if (rows[i].cells[5].textContent === 'Ausstehend') mark(i, null, 'Nicht geprüft');
+      $('#blockStatus').textContent = `${ok}/${count} gelesen · ${missing} ohne Wert · ${count - checked} nicht geprüft${app.blockStop ? ' · abgebrochen' : !app.connected ? ' · Verbindung verloren' : ''}`;
+      $('#blockStatus').className = missing || checked < count ? 'scan-summary badge wait' : 'scan-summary';
+      log(`Registerbereich · ${ok} gelesen · ${missing} ohne Wert · ${count - checked} nicht geprüft.`, missing ? 'warn' : 'ok');
     } finally {
       app.blockReading = false;
+      app.blockStop = false;
       configureControls();
     }
   }
@@ -1956,6 +1987,7 @@
     if (!app.blockReading) $('#blockPanel').classList.add('hidden');
   };
   $('#readBlock').onclick = readRegisterBlock;
+  $('#stopBlock').onclick = () => { app.blockStop = true; $('#blockStatus').textContent = 'Stopp angefordert · aktuelle Anfrage abwarten …'; };
   $('#closeScan').onclick = () => {
     if (!app.scanning) $('#scanPanel').classList.add('hidden');
   };
@@ -2209,7 +2241,8 @@
     app.sequencePlan = null;
     $('#sequenceDevice').value = '';
     $('#sequenceRangeEnabled').checked=false;
-    $('#sequenceFrom').value='';$('#sequenceTo').value='';
+    $('#sequenceFrom').value='';$('#sequenceTo').value='';$('#sequenceList').value='';$('#sequenceTargetMode').value='range';
+    $('#sequenceFromTo').hidden=false;$('#sequenceListField').hidden=true;
     $('#sequenceRangeFields').hidden=true;$('#sequenceSingleTarget').hidden=false;
     app.sequenceResults=[];renderSequenceResults();
     $('#sequenceArmed').checked = false;
@@ -2232,7 +2265,7 @@
     $('#sequenceEditor').disabled = busy;
     $('#sequenceDevice').disabled = busy || $('#sequenceRangeEnabled').checked;
     $('#sequenceRangeEnabled').disabled=busy;
-    $('#sequenceFrom').disabled=busy;$('#sequenceTo').disabled=busy;
+    $('#sequenceFrom').disabled=busy;$('#sequenceTo').disabled=busy;$('#sequenceTargetMode').disabled=busy;$('#sequenceList').disabled=busy;
     $('#sequenceArmed').disabled = busy;
     $('#sequenceCheck').disabled = busy;
     $('#sequenceStart').disabled = busy || !app.connected || app.readOnly;
@@ -2292,7 +2325,7 @@
     renderSequenceOverview();
   }
   function sequenceFingerprint() {
-    return JSON.stringify([$('#sequenceDevice').value,$('#sequenceRangeEnabled').checked,$('#sequenceFrom').value,$('#sequenceTo').value,$('#addressBase').value,$('#regOffset').value,app.transportMode,app.tcpSessionId,
+    return JSON.stringify([$('#sequenceDevice').value,$('#sequenceRangeEnabled').checked,$('#sequenceTargetMode').value,$('#sequenceFrom').value,$('#sequenceTo').value,$('#sequenceList').value,$('#addressBase').value,$('#regOffset').value,app.transportMode,app.tcpSessionId,
       app.writeCommands.map(({name,fc,address,format,values,enabled,readback,connectionChange})=>({name,fc,address,format,values,enabled,readback,connectionChange}))]);
   }
   function sequenceTargets() {
@@ -2301,6 +2334,15 @@
       $('#sequenceDevice').setAttribute('aria-invalid',String(!value || !validDevice(device) || device===0));
       if(!value || !validDevice(device) || device===0)throw fail('Ziel-Geräteadresse wählen (Broadcast 0 ist gesperrt).');
       return [device];
+    }
+    if ($('#sequenceTargetMode').value === 'list') {
+      const input = $('#sequenceList'), parts = input.value.split(';').map(x => x.trim()),
+        max = Math.min(255, deviceLimits()[1]);
+      const targets = parts.map(x => Number(x));
+      const valid = parts.length <= 100 && parts.every((x, i) => /^\d+$/.test(x) && Number.isInteger(targets[i]) && targets[i] >= 1 && targets[i] <= max) && new Set(targets).size === targets.length;
+      input.setAttribute('aria-invalid', String(!valid));
+      if (!valid) throw fail(`1 bis 100 eindeutige Geräteadressen von 1–${max} mit Semikolon trennen (z. B. 1;3;20;64). Keine leeren Einträge oder Broadcast 0.`);
+      return targets;
     }
     const fromRaw=$('#sequenceFrom').value.trim(),toRaw=$('#sequenceTo').value.trim();
     const from=Number(fromRaw),to=Number(toRaw),min=1,max=Math.min(255,deviceLimits()[1]);
@@ -2330,7 +2372,7 @@
       row.querySelector('.sequence-result').textContent=command.result;
     });
     if(selected.slice(0,-1).some(x=>x.command.connectionChange)){bad=true;$('#sequenceMessage').textContent='Änderung der Verbindung muss der letzte aktive Befehl sein.';}
-    else if(targets.length>1&&selected.some(x=>x.command.connectionChange)){bad=true;$('#sequenceMessage').textContent='Geräte-Range und Änderung der Verbindung dürfen nicht kombiniert werden. Zieladresse oder Baudrate einzeln ändern.';}
+    else if(targets.length>1&&selected.some(x=>x.command.connectionChange)){bad=true;$('#sequenceMessage').textContent='Mehrere Zielgeräte und Änderung der Verbindung dürfen nicht kombiniert werden. Zieladresse oder Baudrate einzeln ändern.';}
     else $('#sequenceMessage').textContent=bad?'Markierte Eingaben korrigieren.':selected.length?`${selected.length} aktive Befehle für ${targets.length} Gerät(e) geprüft (${selected.length*targets.length} einzelne Schreibversuche). Noch nichts gesendet.`:'Mindestens einen Schreibbefehl aktivieren.';
     renderSequenceOverview();
     if(bad || !selected.length)return null;
@@ -2338,8 +2380,10 @@
   }
   function renderSequenceResults() {
     const body=$('#sequenceHistoryRows');body.replaceChildren();
-    for(const result of app.sequenceResults){const row=el('tr');for(const value of [result.device,result.time,result.status,result.details.join(' · ')])row.append(el('td',{},String(value)));body.append(row);}
-    if(!app.sequenceResults.length){$('#sequenceHistory').open=false;const row=el('tr'),cell=el('td',{},'Noch keine Schreibfolge ausgeführt.');cell.colSpan=4;row.append(cell);body.append(row);}
+    for(const result of app.sequenceResults){
+      for(const item of result.commands || []){const row=el('tr');for(const value of [result.device,result.time,item.name,`FC${item.fc} · ${item.address}`,item.expected,item.actual ?? '—',item.status])row.append(el('td',{},String(value)));body.append(row);}
+    }
+    if(!body.children.length){const row=el('tr'),cell=el('td',{},app.sequenceResults.length?'Befehle werden vorbereitet …':'Noch keine Schreibfolge ausgeführt.');cell.colSpan=7;row.append(cell);body.append(row);}
     $('#sequenceExportResults').disabled=!app.sequenceResults.length;
     $('#sequenceClearResults').disabled=!app.sequenceResults.length||app.sequenceRunning;
   }
@@ -2362,13 +2406,15 @@
     try {
       for(const device of plan.targets){
         if(app.sequenceStop||!app.connected||app.readOnly)break;
-        const result={device,time:new Date().toLocaleString('de-DE'),status:'Läuft',details:[]};
+        const result={device,time:new Date().toLocaleString('de-DE'),status:'Läuft',commands:[]};
         app.sequenceResults.push(result);if(app.sequenceResults.length>500)app.sequenceResults.shift();renderSequenceResults();
         for(const item of plan.selected)app.writeCommands[item.index].result='Wartet';
         let deviceDone=0;
         for(const item of plan.selected){
           if(app.sequenceStop||!app.connected||app.readOnly)break;
           const command=app.writeCommands[item.index],spec={...item.spec,device};
+          const entry={name:command.name,fc:spec.fc,address:spec.address,expected:spec.values.join('; '),actual:null,status:'Wird gesendet'};
+          result.commands.push(entry);renderSequenceResults();
           let acknowledged=false;
           command.result='Wird gesendet';delete command.actual;command.lastDevice=device;renderSequence();
           log(`Schreibfolge · Gerät ${device} · Befehl ${item.index+1}: ${command.name}`);
@@ -2376,21 +2422,22 @@
             const request=buildWrite(spec),response=await exchange(request,{device},spec.fc);
             validateWriteAck(response,spec,request);acknowledged=true;
             if(command.connectionChange){command.result='Antwort erhalten · Verbindung geändert, Zustand manuell prüfen';app.sequenceStop=true;}
-            else if(command.readback){await verifyWrite(spec);command.actual=spec.values.join('; ')+' (Rohwerte)';command.result='Durch Rücklesen bestätigt';done++;deviceDone++;}
+            else if(command.readback){const actual=await verifyWrite(spec);entry.actual=Array.isArray(actual)?actual.join('; '):'Bestätigt';command.actual=entry.actual+' (Rohwerte)';command.result='Durch Rücklesen bestätigt';done++;deviceDone++;}
             else {
               command.result='Quittiert · Rücklesen deaktiviert, Ausführung ungeprüft';done++;deviceDone++;
               if(app.transportMode!=='tcp' && [5,6].includes(spec.fc)){command.result='Ausführung unklar · Adapter-Echo möglich, Rücklesen deaktiviert';app.sequenceStop=true;}
             }
             log('Schreibfolge · '+command.name+' · '+command.result,command.actual?'ok':'warn');
           }catch(error){
+            if(Array.isArray(error.actual))entry.actual=error.actual.join('; ');
             command.result=acknowledged?'Quittiert, Rückleseprüfung fehlgeschlagen: '+error.message:'Ausführung nicht bestätigt / möglicherweise erfolgt: '+error.message;
             log('Schreibfolge gestoppt · Gerät '+device+' · '+command.result,'error');app.sequenceStop=true;
           }
-          result.details.push(`${command.name}: ${command.result}`);renderSequenceResults();renderSequence();
+          entry.status=command.result;renderSequenceResults();renderSequence();
           if(app.sequenceStop)break;
         }
         const pending=plan.selected.filter(x=>app.writeCommands[x.index].result==='Wartet');
-        for(const item of pending){app.writeCommands[item.index].result='Nicht gesendet · Folge gestoppt';result.details.push(`${item.command.name}: Nicht gesendet`);}
+        for(const item of pending){app.writeCommands[item.index].result='Nicht gesendet · Folge gestoppt';result.commands.push({name:item.command.name,fc:item.spec.fc,address:item.spec.address,expected:item.spec.values.join('; '),actual:null,status:'Nicht gesendet · Folge gestoppt'});}
         result.status=deviceDone===plan.selected.length&&!app.sequenceStop?`${deviceDone}/${plan.selected.length} abgeschlossen`:`${deviceDone}/${plan.selected.length} · gestoppt / prüfen`;
         if(deviceDone===plan.selected.length&&!app.sequenceStop)devicesDone++;
         renderSequenceResults();renderSequence();
@@ -2404,19 +2451,21 @@
     $('#sequenceDevice').addEventListener('input',sequenceEdited);
     for(const id of ['sequenceFrom','sequenceTo'])$('#'+id).addEventListener('input',sequenceEdited);
     $('#sequenceRangeEnabled').addEventListener('change',()=>{$('#sequenceRangeFields').hidden=!$('#sequenceRangeEnabled').checked;$('#sequenceSingleTarget').hidden=$('#sequenceRangeEnabled').checked;sequenceEdited();configureControls();});
+    $('#sequenceTargetMode').addEventListener('change',()=>{$('#sequenceFromTo').hidden=$('#sequenceTargetMode').value==='list';$('#sequenceListField').hidden=$('#sequenceTargetMode').value!=='list';sequenceEdited();});
+    $('#sequenceList').addEventListener('input',sequenceEdited);
     $('#sequenceClearResults').onclick=()=>{app.sequenceResults=[];renderSequenceResults();};
     $('#sequenceExportResults').onclick=()=>{
       const quote=value=>'"'+String(value).replaceAll('"','""')+'"';
-      const rows=[['Gerät','Zeit','Ergebnis','Befehle'],...app.sequenceResults.map(r=>[r.device,r.time,r.status,r.details.join(' | ')])];
+      const rows=[['Gerät','Zeit','Befehl','FC','Protokolladresse','Soll (Rohwerte)','Ist (Rücklesen)','Ergebnis'],...app.sequenceResults.flatMap(r=>(r.commands||[]).map(c=>[r.device,r.time,c.name,c.fc,c.address,c.expected,c.actual??'',c.status]))];
       const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
       const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='registerwerk-schreibergebnisse.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
     };
     renderSequenceResults();
     $('#sequenceCheck').onclick=checkSequence;
     $('#sequenceStart').onclick=()=>{const reason=sequenceBlockReason();if(reason){$('#sequenceMessage').textContent=reason;return;}const plan=checkSequence();if(!plan)return;app.sequencePlan=plan;
-      $('#sequenceConfirmTarget').textContent=`${plan.targets.length===1?`Gerät ${plan.device}`:`Geräte ${plan.targets[0]}–${plan.targets.at(-1)} (${plan.targets.length})`} · ${app.transportMode} · ${plan.selected.length} Befehle je Gerät · ${plan.selected.length*plan.targets.length} Schreibversuche insgesamt`;
+      $('#sequenceConfirmTarget').textContent=`${plan.targets.length===1?`Gerät ${plan.device}`:$('#sequenceTargetMode').value==='list'?`Geräte ${plan.targets.join('; ')} (${plan.targets.length})`:`Geräte ${plan.targets[0]}–${plan.targets.at(-1)} (${plan.targets.length})`} · ${app.transportMode} · ${plan.selected.length} Befehle je Gerät · ${plan.selected.length*plan.targets.length} Schreibversuche insgesamt`;
       $('#sequencePreview').textContent=plan.selected.map(({command,spec},i)=>`${i+1}. ${command.name} · FC${spec.fc} · Eingabeadresse ${spec.enteredAddress} → Protokoll ${spec.address} · ${spec.format}\nSoll: ${command.values} · Rohwerte: ${spec.values.join('; ')}\n${command.connectionChange?'Verbindungsänderung: danach Stopp':command.readback?'Unabhängiges Rücklesen':'KEIN Rücklesen · Ausführung ungeprüft'}`).join('\n\n');
-      if(plan.targets.length>1)$('#sequencePreview').textContent+='\n\nReihenfolge: Erst alle Befehle für Gerät '+plan.targets[0]+', danach für jede weitere Adresse aufsteigend. Bei Fehler Stopp vor dem nächsten Befehl/Gerät.';
+      if(plan.targets.length>1)$('#sequencePreview').textContent+='\n\nReihenfolge: Erst alle Befehle für Gerät '+plan.targets[0]+', danach für jede weitere Adresse '+($('#sequenceTargetMode').value==='list'?'in der angegebenen Reihenfolge':'aufsteigend')+'. Bei Fehler Stopp vor dem nächsten Befehl/Gerät.';
       $('#sequenceConfirm').classList.add('show');};
     $('#sequenceExecute').onclick=executeSequence;
     $('#sequenceCancel').onclick=()=>{app.sequencePlan=null;$('#sequenceConfirm').classList.remove('show');};
@@ -2592,11 +2641,12 @@
       for (let i = 0; i < qty; i++) actual.push((resp[3 + i * 2] << 8) | resp[4 + i * 2]);
     }
     const mismatch = actual.findIndex((v, i) => v !== spec.values[i]);
-    if (mismatch >= 0)
-      throw fail(
-        `Schreibbefehl quittiert, aber Rücklesewert ${mismatch + 1} weicht ab (gesendet ${spec.values[mismatch]}, gelesen ${actual[mismatch]}).`,
-      );
-    return true;
+    if (mismatch >= 0) {
+      const error = fail(`Schreibbefehl quittiert, aber Rücklesewert ${mismatch + 1} weicht ab (gesendet ${spec.values[mismatch]}, gelesen ${actual[mismatch]}).`);
+      error.actual = actual;
+      throw error;
+    }
+    return actual;
   }
   async function performWrite() {
     const spec = app.writeSpec;
