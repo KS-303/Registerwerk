@@ -36,7 +36,6 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
 .tx-bottom { justify-content: flex-end; margin-top: 15px; }
 .tx-bottom .hint { margin-right: auto; }
 
-/* TXI2.OPEN: klare Gruppen, gleiche Spalten und gut erkennbare Prüfhinweise */
 .tx-dialog { width:min(1380px,97vw); padding:24px; }
 .tx-dialog .tx-title { align-items:flex-start; }
 .tx-dialog .tx-title h3 { margin:0; font-size:19px; }
@@ -3447,7 +3446,6 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     render();
     scheduleLocalSave();
   });
-  // TX OPEN: IOOPT-Editor innerhalb derselben Anwendung.
   (() => {
     const menu = document.createElement('div');
     menu.className = 'project-menu tx-menu';

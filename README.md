@@ -5,7 +5,7 @@ Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, 
 ## Installieren und aktualisieren
 
 1. Unter [Releases](https://github.com/KS-303/Registerwerk/releases) das Setup der gewünschten veröffentlichten Version herunterladen: `Registerwerk-Setup-<Version>-x64.exe`.
-2. Setup ausführen. Eine neue Portable-Ausgabe wird nicht mehr angeboten.
+2. Setup ausführen.
 3. Registerwerk über Startmenü oder Desktopverknüpfung starten.
 
 Die installierte App kann beim Start im Hintergrund nach Updates suchen. **Download und Installation benötigen jeweils deine Zustimmung**; es gibt keinen ungefragten Neustart. Vor der Installation Verbindungen trennen und ungesicherte Vorlagen exportieren. Unter Einstellungen ist die automatische Updateprüfung abschaltbar.
@@ -80,7 +80,7 @@ RTU besitzt keine Transaktions-ID: Sehr späte Antworten gleicher Geräteadresse
 
 ## Schreiben
 
-**Einstellungen → Nur-Lesen** ist standardmäßig aktiv und erlaubt ausschließlich FC 01–04. Zum Schreiben bewusst ausschalten, dann **Registerabfrage → Schreibbefehl** öffnen.
+**Einstellungen → Nur-Lesen** ist standardmäßig aktiv und erlaubt ausschließlich FC 01–04. Zum Schreiben bewusst ausschalten, dann **Geräte und Daten → Schreibbefehle → Einzelbefehl** öffnen.
 
 Unterstützt werden **FC 05/06** für ein Coil/Register und **FC 15/16** für mehrere Coils/Register. Die Vorschau zeigt Adresse und Werte vor dem Senden. Coils verwenden 0/1; Register unterstützen UINT/INT16/32 und FLOAT32. Mehrere Werte mit Semikolon oder Leerzeichen trennen; bei FLOAT32 ist ein Dezimalkomma möglich. Faktor und Offset der Lesetabelle gelten nicht für Schreibwerte.
 
@@ -108,7 +108,7 @@ Die Seite **Geräte und Daten → Schreibbefehle** ist erst erreichbar, wenn unt
 
 **Rücklesen** nur bei dokumentierten reinen Schreibregistern ausschalten. Ohne Rücklesen bleibt die Ausführung ungeprüft; bei RTU FC05/06 stoppt die Folge wegen möglichem Adapter-Echo. **Verbindung ändern** für Register markieren, die beispielsweise Slave-Adresse oder Baudrate ändern. Ein solcher Befehl darf nur am Ende stehen und beendet die Folge ohne automatischen Verbindungswechsel.
 
-Die Liste wird mit dem Projekt und der lokalen Sitzung gespeichert. Zieladresse, Freigabe und Ausführungsergebnisse werden nicht wiederhergestellt. Dateien mit Schreibbefehlen verwenden Projektformat 4 und benötigen Registerwerk ab 0.3.3. Alte Projekte bleiben lesbar.
+Die Liste wird mit dem Projekt und der lokalen Sitzung gespeichert. Zieladresse, Freigabe und Ausführungsergebnisse werden nicht wiederhergestellt. Dateien mit Schreibbefehlen verwenden Projektformat 4 und benötigen Registerwerk ab 0.3.2. Alte Projekte bleiben lesbar.
 
 Die Schreibvorlagen stehen auf der eigenen Seite **Schreibbefehle** unter „Geräte und Daten“. Sie sind keine zyklischen Lesedatenpunkte. Projektladen, Verbinden und Messlauf lösen niemals ihre Schreibbefehle aus. Für laufende Messungen zusätzlich normale Lesedatenpunkte anlegen.
 
@@ -128,6 +128,10 @@ Eine Vorlage beschreibt einen Gerätetyp; aus einem Projekt nur Punkte derselben
 Hell, Dunkel oder Windows-Einstellung, Akzentfarben, Tabellendichte, Namensbreite und Rohwertanzeige sind einstellbar. Seitenleiste und Bedienbereiche lassen sich verkleinern bzw. einklappen. Fenster- und Darstellungseinstellungen bleiben erhalten. **Darstellung zurücksetzen** verändert keine Projekte oder Verbindungseinstellungen.
 
 Bei Problemen mit Messwerten zuerst Geräteadresse, Funktionscode, Registeradresse, Adressbasis, Datentyp und Bytefolge prüfen. Bei Timeouts zusätzlich Verbindung, Versorgung und serielle Parameter kontrollieren. **F1** enthält weitere Erklärungen und Fehlerhilfen.
+
+## Quellcode und Build
+
+Der Quellcode der Oberfläche liegt in `source/`; der Desktop-Hauptprozess in `desktop/`. `npm ci` installiert die Abhängigkeiten (Node.js 24). `npm start` erzeugt die Renderer-Dateien und startet die App. `npm test` führt die Node-Tests aus, `npm run smoke` prüft die Electron-Oberfläche und `npm run build:win` erzeugt den Windows-Installer. Mit `npm run verify:package` lässt sich danach die gepackte App auf Versionsnummer, Electron-Fuses, ASAR-Integrität und mitgelieferte Vorlagen prüfen. Die erzeugten Dateien unter `renderer/` werden bei Bedarf neu erstellt; `desktop-ui.js` und `desktop.css` sind eigenständige Quelldateien.
 
 ## Wichtige Grenzen
 
