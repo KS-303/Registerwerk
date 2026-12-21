@@ -1,0 +1,116 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "Danfoss NovoCon S · AB-QM DN 10–32",
+    "notes": "Nur-Leseprofil aus dem Betriebs- und Informationsbereich. Registeradressen direkt 0-basiert. FLOAT32 ABCD setzt Worteinstellung 32794 = 0 voraus. Eine zweite NovoCon-S-Vorlage im Paket nutzt für einzelne gleiche Adressen FC04 statt FC03; Funktion vor Ort und anhand der passenden Dokumentation prüfen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "03"
+    ],
+    "scanAddress": 33280,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Durchfluss-Sollwert (Referenz)",
+      "device": 1,
+      "func": "03",
+      "address": 33280,
+      "format": "FLOAT32 ABCD",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Durchfluss-Rückmeldung",
+      "device": 1,
+      "func": "03",
+      "address": 33282,
+      "format": "FLOAT32 ABCD",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Antriebsmodus / Status",
+      "device": 1,
+      "func": "03",
+      "address": 33284,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Ventilposition",
+      "device": 1,
+      "func": "03",
+      "address": 33294,
+      "format": "FLOAT32 ABCD",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperatur T1",
+      "device": 1,
+      "func": "03",
+      "address": 33218,
+      "format": "FLOAT32 ABCD",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperatur T2",
+      "device": 1,
+      "func": "03",
+      "address": 33220,
+      "format": "FLOAT32 ABCD",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Leistungsabgabe",
+      "device": 1,
+      "func": "03",
+      "address": 33288,
+      "format": "FLOAT32 ABCD",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    }
+  ]
+}

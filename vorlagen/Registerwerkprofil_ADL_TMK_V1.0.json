@@ -1,0 +1,68 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "ADL TMK · Messwerte",
+    "notes": "Messwerte aus einer Registertabelle, deren Überschrift ADL-SR lautet. Ob sie für ADL-TMK gilt, ist nicht bestätigt. Registerreferenzen 30001, 30004 und 30100 werden 1-basiert eingegeben; FLOAT32-Bytefolge ABCD ist mangels Angabe zu prüfen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "one",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "04"
+    ],
+    "scanAddress": 0,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Messwert skaliert (Temperatur °C laut PDF)",
+      "device": 1,
+      "func": "04",
+      "address": 1,
+      "format": "FLOAT32 ABCD",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Messwert Rohwert",
+      "device": 1,
+      "func": "04",
+      "address": 4,
+      "format": "FLOAT32 ABCD",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "ADC-Cycle-Counter",
+      "device": 1,
+      "func": "04",
+      "address": 100,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    }
+  ]
+}

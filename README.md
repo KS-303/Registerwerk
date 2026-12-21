@@ -1,4 +1,4 @@
-# Registerwerk 0.3.5
+# Registerwerk 0.4.0
 
 Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, Geräte suchen und gezielte Schreibbefehle ausführen. Unterstützt **Modbus RTU**, **Modbus TCP** und transparente **Ethernet-RTU-Brücken**, beispielsweise Waveshare RS485 TO ETH.
 
@@ -16,6 +16,7 @@ Versionen bis einschließlich 0.2.3 benötigen einmal ein aktuelles Setup, weil 
 
 1. **Verbindung** öffnen und RTU, Modbus TCP oder Ethernet-RTU wählen.
 2. Über **Projekt → Projekt laden** eine Registerwerk-JSON öffnen oder **Datenpunkt hinzufügen** wählen.
+   In der Windows-App gibt es unter **Projekt → Gerätevorlagen öffnen** mitgelieferte Lesevorlagen.
 3. Geräteadresse, Registeradresse, Funktion und Datenformat anhand der Geräteunterlage prüfen.
 4. Verbindung herstellen und mit **Einmal abfragen** beginnen.
 5. Bei passenden Werten **Messlauf starten** wählen. **Messlauf stoppen** beendet die Abfragen.
@@ -88,6 +89,8 @@ Unterstützt werden **FC 05/06** für ein Coil/Register und **FC 15/16** für me
 ## Projekte und lokale Sitzungen
 
 **Projekt → Laden / Entladen / Exportieren** verwaltet die JSON-Konfiguration mit Datenpunkten, Verbindungseinstellungen und optionalen Gerätehinweisen. Unterstützt werden bis zu **500 Datenpunkte** und Projektversionen 1–4. Vor dem Laden oder Entladen die Verbindung trennen.
+
+**Projekt → Gerätevorlagen öffnen** zeigt 19 mitgelieferte Lesevorlagen und eigene Projekte; die Suche filtert nach Hersteller oder Typ. Die Vorlagen verwenden neutrale Startwerte: Slave-ID **1**, **9600 Baud, 8N1**. Diese Werte sind keine Zusage über Werkseinstellungen. Geräteadresse, Baudrate, Parität, Stopbits, Funktionscode und Registerwerte anhand des konkreten Geräts prüfen; bei einigen Varianten gibt es alternative Lesefunktionen oder unbestätigte Zuordnungen. Das Laden verbindet kein Gerät und löst keine Schreibbefehle aus. Eigene JSON-Dateien können unter `%APPDATA%\Registerwerk\Projekte` ergänzt werden. Der Dialog öffnet diesen Ordner und aktualisiert seine Liste auf Knopfdruck. Eigene Dateien bleiben bei einem App-Update erhalten. Mitgelieferte Vorlagen im Installationsordner nicht bearbeiten: Sie werden beim Update ersetzt. Die öffentlichen Vorlagen enthalten keine projektspezifischen IP-Adressen oder Anlagennamen.
 
 Bis zu **fünf lokale Sitzungen** können wiederhergestellt, benannt und gelöscht werden. Die Startauswahl zeigt Zeitpunkt und Schnittstelle; **Neue Sitzung** beginnt ohne Wiederherstellung. Startverhalten und erneute Nachfrage sind einstellbar. Geräte werden nie automatisch verbunden.
 

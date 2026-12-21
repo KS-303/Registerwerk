@@ -1,0 +1,92 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "S+S THERMASGARD TM 65 T3",
+    "notes": "Temperaturwerte über FC04, Faktor 0,1; Fühlerfehler über FC02. Registeradressen sind 1-basiert eingegeben, sodass 3x0001 auf Protokolladresse 0 abgebildet wird. Die Quellbeschreibung nennt 9600/8N2 als Gerätestandard; hier gelten neutrale 9600/8N1-Startwerte. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "one",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "04"
+    ],
+    "scanAddress": 0,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Temperatur ungefiltert [°C]",
+      "device": 1,
+      "func": "04",
+      "address": 1,
+      "format": "INT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperatur Filter 1 s [°C]",
+      "device": 1,
+      "func": "04",
+      "address": 2,
+      "format": "INT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperatur Filter 10 s [°C]",
+      "device": 1,
+      "func": "04",
+      "address": 3,
+      "format": "INT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Fühlerbruch",
+      "device": 1,
+      "func": "02",
+      "address": 1,
+      "format": "BOOL",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Fühlerkurzschluss",
+      "device": 1,
+      "func": "02",
+      "address": 2,
+      "format": "BOOL",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 1
+    }
+  ]
+}

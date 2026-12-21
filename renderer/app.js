@@ -484,6 +484,7 @@
       '#saveProject': 'Öffnet den Dialog zum Benennen und Exportieren der JSON-Projektdatei.',
       '#loadProject':
         'Lädt eine zuvor gespeicherte Registerwerk-Projektdatei. Der aktuelle Port muss getrennt sein.',
+      '#browseProjects': 'Mitgelieferte Gerätevorlagen und eigene Projekte aus dem lokalen Projektordner öffnen.',
       '#exportFilename': 'Name der heruntergeladenen Projektdatei; .json wird automatisch ergänzt.',
       '#projectDeviceName': 'Geräte- oder Anlagenname; wird zusammen mit der Projektdatei gespeichert.',
       '#projectNotes': 'Freie Hinweise zu Besonderheiten und wird beim späteren Import angezeigt.',
@@ -765,6 +766,7 @@
     $('#serialSettings').disabled = c || busy || transport === 'tcp';
     $$('#pollDelay,#roundDelay,#regOffset,#addressBase').forEach(x=>x.disabled=busy);
     $('#loadProject').disabled=c||busy;
+    $('#browseProjects').disabled=c||busy;
     $('#unloadProject').disabled=c||busy||!app.projectLoaded;
     $('#transport').disabled = c || busy;
     $('#tcpHost').disabled = c || busy;
@@ -2976,6 +2978,78 @@
       e.target.value = '';
     }
   };
+  if (window.registerwerkDesktop?.projectsList) {
+    $('#browseProjects').hidden = false;
+    const catalogDialog = $('#catalogDialog'), catalogError = $('#catalogError');
+    function catalogMessage(message = '') {
+      catalogError.textContent = message;
+      catalogError.hidden = !message;
+    }
+    function closeCatalog() {
+      catalogDialog.classList.remove('show');
+      $('#projectMenuToggle').focus();
+    }
+    let catalogCache = { bundled: [], personal: [] };
+    function renderCatalog() {
+      const catalog = catalogCache;
+      const search = $('#catalogSearch').value.trim().toLocaleLowerCase('de');
+      for (const [source, target] of [['bundled', $('#catalogBundled')], ['personal', $('#catalogPersonal')]]) {
+        target.replaceChildren();
+        const matches = (catalog[source] || []).filter(item => item.name.toLocaleLowerCase('de').includes(search));
+        if (!matches.length) {
+          const empty = document.createElement('p');
+          empty.className = 'catalog-empty';
+          empty.textContent = search ? 'Keine passende Vorlage.' : source === 'personal' ? 'Noch keine eigenen JSON-Projekte im Projektordner.' : 'Keine mitgelieferten Vorlagen gefunden.';
+          target.append(empty);
+        }
+        for (const item of matches) {
+          const row = document.createElement('div'), label = document.createElement('span'), button = document.createElement('button');
+          row.className = 'catalog-entry';
+          label.textContent = item.name;
+          button.className = 'btn';
+          button.type = 'button';
+          button.textContent = 'Öffnen';
+          button.setAttribute('aria-label', `${item.name} öffnen`);
+          button.onclick = async () => {
+            button.disabled = true;
+            catalogMessage();
+            try {
+              const content = await window.registerwerkDesktop.projectsRead(source, item.name);
+              applyProject(JSON.parse(content));
+              closeCatalog();
+            } catch (error) {
+              catalogMessage(`„${item.name}“ konnte nicht geöffnet werden: ${error.message}`);
+            } finally { button.disabled = false; }
+          };
+          row.append(label, button);
+          target.append(row);
+        }
+      }
+    }
+    async function refreshCatalog() {
+      catalogMessage();
+      try {
+        catalogCache = await window.registerwerkDesktop.projectsList();
+        renderCatalog();
+      } catch (error) { catalogMessage(`Vorlagen konnten nicht geladen werden: ${error.message}`); }
+    }
+    $('#browseProjects').onclick = () => {
+      if (app.connected || app.connecting || app.running || app.scanning || app.writing || app.blockReading || app.resyncing) return;
+      catalogDialog.classList.add('show');
+      $('#catalogSearch').value = '';
+      $('#catalogSearch').focus();
+      refreshCatalog();
+    };
+    $('#catalogSearch').addEventListener('input', renderCatalog);
+    $('#catalogRefresh').onclick = refreshCatalog;
+    $('#catalogFolder').onclick = async () => {
+      try { await window.registerwerkDesktop.projectsFolder(); }
+      catch (error) { catalogMessage(error.message); }
+    };
+    $('#catalogClose').onclick = closeCatalog;
+    catalogDialog.addEventListener('click', event => { if (event.target === catalogDialog) closeCatalog(); });
+    catalogDialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeCatalog(); } });
+  }
   if ('serial' in navigator) {
     navigator.serial.addEventListener('disconnect', (e) => {
       if (app.port === e.port) handleConnectionLost(fail('COM-Port wurde abgezogen.'));

@@ -5,6 +5,9 @@ contextBridge.exposeInMainWorld('registerwerkDesktop', Object.freeze({
   preferences: initialPreferences?.value || null,
   preferencesWarning: initialPreferences?.warning || '',
   savePreferences(patch) { return ipcRenderer.invoke('registerwerk:preferences', patch); },
+  projectsList() { return ipcRenderer.invoke('registerwerk:projects-list'); },
+  projectsRead(source, name) { return ipcRenderer.invoke('registerwerk:projects-read', source, name); },
+  projectsFolder() { return ipcRenderer.invoke('registerwerk:projects-folder'); },
   update(action) { return ipcRenderer.invoke('registerwerk:update', action); },
   onUpdate(callback) {
     if (typeof callback !== 'function') return;

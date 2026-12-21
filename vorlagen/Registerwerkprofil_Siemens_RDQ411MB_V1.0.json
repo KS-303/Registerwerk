@@ -1,0 +1,188 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "Siemens RDQ411MB · Raumthermostat",
+    "notes": "Lesende Eingangsregister über FC04. Temperaturwerte laut Quellhinweis durch 50 geteilt (Faktor 0,02). Werkseinstellung dort 19200 Baud mit gerader Parität; das allgemeine Profil startet absichtlich mit 9600/8N1 und muss ggf. angepasst werden. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "04"
+    ],
+    "scanAddress": 1,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Softwareversion",
+      "device": 1,
+      "func": "04",
+      "address": 1,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Hardwareversion",
+      "device": 1,
+      "func": "04",
+      "address": 2,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Applikation / Gerätetyp",
+      "device": 1,
+      "func": "04",
+      "address": 3,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Betriebsmodus",
+      "device": 1,
+      "func": "04",
+      "address": 4,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Raumtemperatur",
+      "device": 1,
+      "func": "04",
+      "address": 5,
+      "format": "UINT16",
+      "scale": 0.02,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperatursollwert",
+      "device": 1,
+      "func": "04",
+      "address": 6,
+      "format": "UINT16",
+      "scale": 0.02,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Heizausgang",
+      "device": 1,
+      "func": "04",
+      "address": 7,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Kühlausgang",
+      "device": 1,
+      "func": "04",
+      "address": 8,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Lüfterbetrieb",
+      "device": 1,
+      "func": "04",
+      "address": 9,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Lüfterstufe",
+      "device": 1,
+      "func": "04",
+      "address": 10,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Externer Fühlereingang · Temperatur",
+      "device": 1,
+      "func": "04",
+      "address": 11,
+      "format": "UINT16",
+      "scale": 0.02,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Externer Eingang · Digital",
+      "device": 1,
+      "func": "04",
+      "address": 12,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Fehlerbits",
+      "device": 1,
+      "func": "04",
+      "address": 13,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    }
+  ]
+}
