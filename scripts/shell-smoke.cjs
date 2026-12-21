@@ -35,6 +35,31 @@ module.exports=async({window,appUrl,app})=>{
  assert.equal(await run("window.registerwerkDesktop.savePreferences({filePath:'outside.json'}).then(()=>false,()=>true)"),true);
  assert.equal(await run("typeof require"),'undefined');
  console.log('PASS Manipulierte Projekte bleiben ohne Zustandsänderung; IPC erlaubt keine Dateipfade');
+ // The shell must expose the actual catalog, not a second file picker.
+ await run("document.querySelector('[data-page=projects]').click()");
+ await wait("document.querySelectorAll('#catalogBundled [data-catalog-open]').length===19 && !document.querySelector('#catalogRefresh').disabled");
+ assert.equal(await run("!!document.querySelector('#page-projects #catalogPanel').getClientRects().length"),true);
+ assert.equal(await run("document.querySelectorAll('#page-projects [data-action=loadProject]').length"),1);
+ const search=async term=>run(`{const e=document.querySelector('#catalogSearch');e.value=${JSON.stringify(term)};e.dispatchEvent(new Event('input'));}`);
+ await search('EE072');assert.equal(await run("document.querySelectorAll('#catalogBundled [data-catalog-open]').length"),1);
+ await search('nicht-vorhanden-123');assert.equal(await run("document.querySelectorAll('#catalogBundled [data-catalog-open]').length"),0);
+ await search('EE072');
+ const profile=JSON.parse(await fs.readFile(path.join(__dirname,'..','vorlagen','Registerwerkprofil_EplusE_EE072_V1.0.json'),'utf8'));
+ await run("document.querySelector('#catalogBundled [data-catalog-open]').click()");
+ await wait("document.querySelector('#catalogStatus').textContent.startsWith('Geöffnet:')");
+ assert.equal(await run('window.registerwerkUI.snapshot().points'),profile.points.length);
+ assert.equal(await run('window.registerwerkUI.snapshot().connected'),false);
+ const personal=path.join(app.getPath('userData'),'Projekte','Smoke-Eigen.json');
+ try {
+   await fs.writeFile(personal,JSON.stringify({...profile,metadata:{deviceName:'Smoke Eigen'},points:[{...profile.points[0],name:'Smoke Eigen'}]}));
+   await search('');await run("document.querySelector('#catalogRefresh').click()");
+   await wait("document.querySelectorAll('#catalogPersonal [data-catalog-open]').length===1 && !document.querySelector('#catalogRefresh').disabled");
+   await run("document.querySelector('#catalogPersonal [data-catalog-open]').click()");
+   await wait("document.querySelector('#catalogStatus').textContent.startsWith('Geöffnet: Smoke-Eigen')");
+   assert.equal(await run("document.querySelector('.name-input').value"),'Smoke Eigen');
+   assert.equal(await run('window.registerwerkUI.snapshot().connected'),false);
+ } finally {await fs.rm(personal,{force:true});}
+ console.log('PASS Vorlagenkatalog: sichtbar, nur ein Dateidialog, Suche, mitgelieferte und eigene Profile, keine automatische Verbindung');
  await run("window.registerwerkNavigate('settings');{const e=document.querySelector('#prefStartup');e.value='last';e.dispatchEvent(new Event('change'));}");
  await wait("document.querySelector('#prefStartup').value==='last'");
  if(process.env.REGISTERWERK_CAPTURE_DIR){

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.1 – Sichtbarer Vorlagenkatalog
+
+- Gerätevorlagen direkt unter „Projekte und Vorlagen“ mit Suche, Anzahl, eigenen Profilen und Aktualisierung.
+- Doppelten Dateidialog entfernt; verständliche Rückmeldung beim Laden und bei gesperrtem Projektwechsel.
+
 ## 0.4.0 – Gerätevorlagen
 
 - 19 mitgelieferte Lesevorlagen mit Herstellersuche. Neutrale Kommunikation: Slave-ID 1, 9600 Baud, 8N1; tatsächliche Geräteparameter prüfen.
