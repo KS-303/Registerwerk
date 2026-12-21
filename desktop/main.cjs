@@ -7,6 +7,7 @@ const { UpdateController } = require('./updater.cjs');
 const path = require('node:path');
 const { PortSelection } = require('./port-selection.cjs');
 const { SettingsStore, visibleBounds } = require('./settings.cjs');
+const { catalogPaths, listCatalog, readCatalog } = require('./project-catalog.cjs');
 const APP_URL = 'registerwerk://app/index.html';
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";
 
@@ -21,6 +22,7 @@ app.setPath('userData', path.join(app.getPath('appData'), 'Registerwerk'));
 if (smoke && process.env.REGISTERWERK_SMOKE_DATA) app.setPath('userData', process.env.REGISTERWERK_SMOKE_DATA);
 app.setAppUserModelId('de.kevinschmidt.registerwerk');
 const preferences = new SettingsStore(app.getPath('userData'));
+const projectCatalog = catalogPaths(app.getPath('userData'), process.resourcesPath, app.isPackaged);
 let window = null;
 let selection = null;
 let selectedPortName = '';
@@ -89,6 +91,21 @@ async function createWindow() {
     const allowed=['theme','accent','density','lastPage','introSeen','sidebarCompact','startupMode','collapsedGroups','nameWidth','showRaw','tableDetails','restoreSession','autoCheck','readOnly','connection'];
     if(!patch||typeof patch!=='object'||Array.isArray(patch)||Object.keys(patch).some(k=>!allowed.includes(k))) throw Error('Ungültige persönliche Einstellungen.');
     const value=preferences.update(patch);nativeTheme.themeSource=value.theme;return value;
+  });
+  ipcMain.handle('registerwerk:projects-list', async event => {
+    if (!ownMessage(event)) throw Error('Vorlagenanfrage nicht erlaubt.');
+    return listCatalog(projectCatalog);
+  });
+  ipcMain.handle('registerwerk:projects-read', async (event, source, name) => {
+    if (!ownMessage(event)) throw Error('Vorlagenanfrage nicht erlaubt.');
+    return readCatalog(projectCatalog, source, name);
+  });
+  ipcMain.handle('registerwerk:projects-folder', async event => {
+    if (!ownMessage(event)) throw Error('Vorlagenanfrage nicht erlaubt.');
+    await fs.mkdir(projectCatalog.personal, { recursive: true });
+    const error = await shell.openPath(projectCatalog.personal);
+    if (error) throw Error(`Projektordner konnte nicht geöffnet werden: ${error}`);
+    return true;
   });
   Menu.setApplicationMenu(null);
   selection = new PortSelection(sendPorts);

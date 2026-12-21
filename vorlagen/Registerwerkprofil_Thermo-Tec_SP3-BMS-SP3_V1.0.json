@@ -1,0 +1,188 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "THERMO-TEC SP3 · BMS-SP3",
+    "notes": "Lesende Statuspunkte nach dem SP3-Bedienhandbuch. 0-basierte Protokolladressen, Temperaturen und Analogausgang mit Faktor 0,1. Das Handbuch nennt bei keiner Parität 2 Stopbits; die neutrale Startkommunikation 8N1 muss gegebenenfalls angepasst werden. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "03"
+    ],
+    "scanAddress": 1156,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Lufttemperatur Platine",
+      "device": 1,
+      "func": "03",
+      "address": 1156,
+      "format": "INT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Lufttemperatur TOP3",
+      "device": 1,
+      "func": "03",
+      "address": 1066,
+      "format": "INT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Wassertemperatur",
+      "device": 1,
+      "func": "03",
+      "address": 1157,
+      "format": "INT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Aktueller Sollwert",
+      "device": 1,
+      "func": "03",
+      "address": 1239,
+      "format": "INT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Digitaleingang 1 · 0 offen / 1 geschlossen",
+      "device": 1,
+      "func": "03",
+      "address": 1163,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Ventil 1 · 0 aus / 1 ein",
+      "device": 1,
+      "func": "03",
+      "address": 1164,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Ventil 2 · 0 aus / 1 ein",
+      "device": 1,
+      "func": "03",
+      "address": 1165,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Lüfterausgang · 0 aus / 1 min / 2 med / 3 max",
+      "device": 1,
+      "func": "03",
+      "address": 1166,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Analogausgang PWM AO1",
+      "device": 1,
+      "func": "03",
+      "address": 1238,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Anlage ein · 0 aus / 1 ein",
+      "device": 1,
+      "func": "03",
+      "address": 1227,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Heizen/Kühlen · 0 Sommer / 1 Winter",
+      "device": 1,
+      "func": "03",
+      "address": 1229,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Too Cool · 0 aus / 1 ein",
+      "device": 1,
+      "func": "03",
+      "address": 1130,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Hot Start · 0 aus / 1 ein",
+      "device": 1,
+      "func": "03",
+      "address": 1131,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    }
+  ]
+}

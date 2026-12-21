@@ -41,7 +41,14 @@ async function verifyPackage(directory) {
   assert.equal(entry.value, createHash('sha256').update(headerString).digest('hex'), 'ASAR-Header und EXE passen nicht zusammen.');
   const packed = JSON.parse(asar.extractFile(archive, 'package.json').toString('utf8'));
   assert.equal(packed.version, require('../package.json').version, 'Gepackte App hat eine abweichende Version.');
-  console.log(`PAKETSCHUTZ OK: Registerwerk ${packed.version}, 6 Electron-Fuses und ASAR-Header geprueft.`);
+  const shipped = path.join(directory, 'resources', 'vorlagen');
+  const expectedTemplates = fs.readdirSync(path.join(__dirname, '..', 'vorlagen')).sort();
+  assert.deepEqual(fs.readdirSync(shipped).sort(), expectedTemplates, 'Mitgelieferte Vorlagen fehlen oder enthalten fremde Dateien.');
+  for (const name of expectedTemplates) {
+    assert.ok(name.endsWith('.json'), `Unerwartete Datei im Vorlagenpaket: ${name}`);
+    assert.deepEqual(fs.readFileSync(path.join(shipped, name)), fs.readFileSync(path.join(__dirname, '..', 'vorlagen', name)), `Vorlage ${name} ist im Paket verändert.`);
+  }
+  console.log(`PAKETSCHUTZ OK: Registerwerk ${packed.version}, 6 Electron-Fuses, ASAR-Header und ${expectedTemplates.length} Vorlagen geprueft.`);
 }
 
 if (require.main === module) {

@@ -1,0 +1,164 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "Kampmann KaControl C1",
+    "notes": "Leseprofil mit FC03 und 0-basierten Protokolladressen. Die Werte bleiben unskaliert, weil die konkrete Gerätevariante und Sensorbestückung zu prüfen sind. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "03"
+    ],
+    "scanAddress": 70,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Temperaturfühler B1",
+      "device": 1,
+      "func": "03",
+      "address": 70,
+      "format": "INT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperaturfühler im Raumgerät",
+      "device": 1,
+      "func": "03",
+      "address": 71,
+      "format": "INT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperaturfühler B2",
+      "device": 1,
+      "func": "03",
+      "address": 72,
+      "format": "INT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperaturfühler B3",
+      "device": 1,
+      "func": "03",
+      "address": 73,
+      "format": "INT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Regelfühler",
+      "device": 1,
+      "func": "03",
+      "address": 74,
+      "format": "INT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Betriebsart",
+      "device": 1,
+      "func": "03",
+      "address": 198,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Ventilatorstufe",
+      "device": 1,
+      "func": "03",
+      "address": 199,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Gerät Ein/Aus Status",
+      "device": 1,
+      "func": "03",
+      "address": 201,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Gerätestörung",
+      "device": 1,
+      "func": "03",
+      "address": 204,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Digitale Meldungen / Anforderung",
+      "device": 1,
+      "func": "03",
+      "address": 209,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Temperatursollwert",
+      "device": 1,
+      "func": "03",
+      "address": 211,
+      "format": "INT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "Thermokon NOVOS 3 · CO₂/VOC/Temperatur/Feuchte",
+    "notes": "Nur für die angegebene Sensorbestückung. Lesende Holding-Register 0-basiert, Temperatur Faktor 0,1. Die Quellbeschreibung nennt ab Werk Slave-ID 63 und 57600/8N1; dieses allgemeine Profil startet mit Slave-ID 1 und 9600/8N1. Einheiteneinstellung 1100 am Gerät prüfen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "03"
+    ],
+    "scanAddress": 500,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Raumtemperatur",
+      "device": 1,
+      "func": "03",
+      "address": 500,
+      "format": "INT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Relative Feuchte",
+      "device": 1,
+      "func": "03",
+      "address": 501,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "CO₂",
+      "device": 1,
+      "func": "03",
+      "address": 505,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "VOC",
+      "device": 1,
+      "func": "03",
+      "address": 506,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    }
+  ]
+}

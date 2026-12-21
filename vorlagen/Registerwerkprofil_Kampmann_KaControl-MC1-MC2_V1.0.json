@@ -1,0 +1,212 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "Kampmann KaControl MC1/MC2",
+    "notes": "Leseprofil mit FC04 und dem im Quellhinweis angenommenen 0-basierten Modbus-Index. Temperaturwerte mit Faktor 0,1. Gerätevariante, Registerbasis und optionale Punkte vor Ort abgleichen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "04"
+    ],
+    "scanAddress": 1,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Raumtemperatur · Gerät 1",
+      "device": 1,
+      "func": "04",
+      "address": 1,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Zulufttemperatur · Gerät 1",
+      "device": 1,
+      "func": "04",
+      "address": 11,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Außentemperatur",
+      "device": 1,
+      "func": "04",
+      "address": 21,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Rücklauftemperatur · 2-Leiter",
+      "device": 1,
+      "func": "04",
+      "address": 22,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Vorlauftemperatur · 2-Leiter",
+      "device": 1,
+      "func": "04",
+      "address": 25,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Raumsollwert · 2-Leiter",
+      "device": 1,
+      "func": "04",
+      "address": 36,
+      "format": "UINT16",
+      "scale": 0.1,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Ventilanforderung · 2-Leiter",
+      "device": 1,
+      "func": "04",
+      "address": 59,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Ventilatorsignal · Gerät 1",
+      "device": 1,
+      "func": "04",
+      "address": 69,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Sammelstörung · Gruppe",
+      "device": 1,
+      "func": "04",
+      "address": 79,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Sammelmeldung · Gruppe",
+      "device": 1,
+      "func": "04",
+      "address": 80,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Sammelereignis · Gruppe",
+      "device": 1,
+      "func": "04",
+      "address": 81,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Ventilzustand · 4-Leiter Heizen",
+      "device": 1,
+      "func": "04",
+      "address": 82,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Aktuelles Betriebsprogramm",
+      "device": 1,
+      "func": "04",
+      "address": 85,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Betriebsart Heizen/Kühlen",
+      "device": 1,
+      "func": "04",
+      "address": 86,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Frostschutzthermostat",
+      "device": 1,
+      "func": "04",
+      "address": 88,
+      "format": "UINT16",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0
+    }
+  ]
+}

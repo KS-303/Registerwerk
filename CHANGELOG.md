@@ -1,3 +1,9 @@
+# Version 0.4.0 – Gerätevorlagen in der Windows-App
+
+- 19 mitgelieferte Lesevorlagen im Projektmenü, nach Hersteller und Typ benannt und durchsuchbar. Slave-ID 1 und 9600/8N1 sind nur neutrale Startwerte; abweichende Werkseinstellungen und unklare Varianten werden in den Hinweisen genannt.
+- Eigene JSON-Projekte liegen im Benutzerordner und bleiben bei Updates erhalten. Katalog und Öffnen nutzen Dateigrößenbegrenzung und bestehende Projektvalidierung.
+- Keine lokalen Projektdateien, IP-Adressen, personenbezogenen Angaben oder Schreibbefehle im öffentlichen Vorlagenpaket.
+
 # Version 0.3.4 – Schreibbefehle übersichtlicher und bewusst freischalten
 
 - Seite Schreibbefehle bei aktivem Nur-Lesen gesperrt, Freigabe und Begründung in den Einstellungen sichtbar.

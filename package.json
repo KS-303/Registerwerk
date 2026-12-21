@@ -1,7 +1,7 @@
 {
   "name": "registerwerk",
   "productName": "Registerwerk",
-  "version": "0.3.5",
+  "version": "0.4.0",
   "description": "Modbus RTU- und TCP-Pruefwerkzeug fuer Windows",
   "author": "Kevin Schmidt",
   "private": true,
@@ -37,6 +37,9 @@
       "renderer/**/*",
       "build/icon.png",
       "package.json"
+    ],
+    "extraResources": [
+      { "from": "vorlagen", "to": "vorlagen", "filter": ["*.json"] }
     ],
     "win": {
       "icon": "build/icon.ico",

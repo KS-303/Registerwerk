@@ -1,0 +1,152 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "E+E EE072 · metrische Ausführung",
+    "notes": "Messwerte über FC03 als FLOAT32 CDAB, 0-basierte Adressen. Laut Quellhinweis ab Werk Slave-ID 234 und 9600/8E1; dieses allgemeine Profil nutzt absichtlich Slave-ID 1 und 9600/8N1. Für ein Gerät mit Werkseinstellung vor der Abfrage anpassen. Sensorfehler können NaN liefern. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "03"
+    ],
+    "scanAddress": 1002,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Temperatur [°C]",
+      "device": 1,
+      "func": "03",
+      "address": 1002,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Relative Luftfeuchtigkeit [% rF]",
+      "device": 1,
+      "func": "03",
+      "address": 1020,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Wasserdampf-Partialdruck [mbar]",
+      "device": 1,
+      "func": "03",
+      "address": 1100,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Taupunkttemperatur [°C]",
+      "device": 1,
+      "func": "03",
+      "address": 1104,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Feuchtkugeltemperatur [°C]",
+      "device": 1,
+      "func": "03",
+      "address": 1108,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Absolute Feuchtigkeit [g/m³]",
+      "device": 1,
+      "func": "03",
+      "address": 1112,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Mischungsverhältnis [g/kg]",
+      "device": 1,
+      "func": "03",
+      "address": 1120,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Spezifische Enthalpie [kJ/kg]",
+      "device": 1,
+      "func": "03",
+      "address": 1124,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Frostpunkttemperatur [°C]",
+      "device": 1,
+      "func": "03",
+      "address": 1130,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    },
+    {
+      "enabled": true,
+      "name": "Eiskugeltemperatur [°C]",
+      "device": 1,
+      "func": "03",
+      "address": 1236,
+      "format": "FLOAT32 CDAB",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 2,
+      "bit": 0
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "TROX NMV-D3 · VAV-Regler",
+    "notes": "Lesende Klappenposition über FC03 an Protokolladresse 4 mit Faktor 0,01. Keine Stellbefehle enthalten. Gerätevariante und Skalierung am Gerät prüfen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+  },
+  "settings": {
+    "transport": "rtu",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "03"
+    ],
+    "scanAddress": 4,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Klappenposition",
+      "device": 1,
+      "func": "03",
+      "address": 4,
+      "format": "UINT16",
+      "scale": 0.01,
+      "offset": 0,
+      "decimals": 1,
+      "bit": 0
+    }
+  ]
+}
