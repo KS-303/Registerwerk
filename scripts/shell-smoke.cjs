@@ -17,7 +17,6 @@ module.exports=async({window,appUrl,app})=>{
  await run("window.registerwerkNavigate('settings');const el=document.querySelector('#prefTheme');el.value='dark';el.dispatchEvent(new Event('change'));");
  await wait("document.documentElement.dataset.theme==='dark'");
  await run("{const e=document.querySelector('#prefStartup');e.value='new';e.dispatchEvent(new Event('change'));}");await wait("document.querySelector('#settingsSaveStatus').textContent==='Einstellungen gespeichert.'");
- // Main-process settings persistence and project isolation.
  await wait("window.registerwerkDesktop.preferences!==null");
  const saved=JSON.parse(await fs.readFile(path.join(app.getPath('userData'),'settings.json'),'utf8'));
  assert.equal(saved.theme,'dark');assert.equal(saved.startupMode,'new');assert(!('points'in saved));

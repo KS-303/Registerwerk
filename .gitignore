@@ -1,6 +1,13 @@
 # Lokale Abhängigkeiten und Build-Ergebnisse
 /node_modules/
 /dist/
+
+# Aus source/ generierter Renderer
+/renderer/app.css
+/renderer/app.js
+/renderer/index.html
+/renderer/shell.css
+/renderer/shell.js
 *.zip
 *.log
 

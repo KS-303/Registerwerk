@@ -43,7 +43,6 @@ module.exports=async({window,mode,countWrites})=>{
  const afterRange=await countWrites();
  // Editing after preview invalidates confirmation; double-click cannot execute twice.
  await run("document.querySelector('#sequenceArmed').checked=true;document.querySelector('#sequenceStart').click()");await set(0,'values','0');await run("document.querySelector('#sequenceExecute').click()");assert.equal(await countWrites(),afterRange);
- // Invalid field must be visible and prevent execution.
  await set(1,'values','999999');await run("document.querySelector('#sequenceCheck').click()");assert.equal(await run("document.querySelectorAll('#sequenceRows tr')[1].querySelector('[data-field=values]').getAttribute('aria-invalid')"),'true');await set(1,'values','1234');
  if(mode!=='rtu'){
   await set(1,'address',62000);const count=await countWrites();await start();assert.equal(await countWrites(),count+2,'timeout stops after one write attempt');

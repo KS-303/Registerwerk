@@ -49,6 +49,8 @@ jobs:
         run: npm run build:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Windows-Paket pruefen
+        run: npm run verify:package
       - name: EXE-Dateien und Update-Metadaten bereitstellen
         uses: actions/upload-artifact@v7
         with:
@@ -86,7 +88,8 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --name Registerwerk-Windows-x64 --dir release-files
           test -f release-files/latest.yml
           tag="v$VERSION"
-          if gh release view "$tag" >/dev/null 2>&1; then
+          existing_tags="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[].tag_name')"
+          if grep -Fxq "$tag" <<< "$existing_tags"; then
             echo "Release $tag existiert bereits. Kein neuer Entwurf; fuer einen neuen Release die Versionsnummer erhoehen."
             exit 0
           fi
