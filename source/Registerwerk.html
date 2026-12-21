@@ -86,7 +86,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
 .sequence-steps{display:grid;gap:14px}.sequence-step{border:1px solid var(--line);border-radius:8px;padding:18px;background:var(--paper)}.sequence-step-head{display:flex;align-items:flex-start;gap:12px;margin:0 0 16px}.sequence-step-head>div{flex:1}.sequence-step-head h4{margin:0;color:var(--ink);font-size:14px}.sequence-step-head p{margin:3px 0 0;color:var(--muted);font-size:12px}.sequence-step-number{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:6px;background:var(--teal2);color:var(--teal);font-size:12px;font-weight:700}.sequence-help{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font-size:11px;cursor:help}.sequence-help:focus-visible{outline:2px solid var(--teal)}.sequence-target-input{max-width:320px}.sequence-range{padding:10px 0;margin:6px 0 0;border:0}.sequence-range .two{margin:12px 0 0;max-width:640px}.sequence-step-note{margin:8px 0 0}.sequence-step .tablewrap{min-height:0;max-height:360px}.sequence-step .serial-settings{border:0;padding:0;min-width:0}.sequence-step .serial-settings>.btn{margin-top:12px}.sequence-empty{border:1px dashed var(--line);border-top:0;padding:18px;margin:0;color:var(--muted);font-size:12px}.sequence-step .point-toolbar{padding:0;border:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sequence-arm{display:inline-flex;align-items:center;gap:6px;padding:6px 4px;cursor:pointer}.sequence-explain{margin-top:12px;color:var(--muted);font-size:12px}.sequence-explain summary{cursor:pointer}.sequence-message{margin:10px 0 0;color:var(--ink);font-size:12px}.sequence-message:empty{display:none}.sequence-history{padding:0}.sequence-history>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:16px 18px}.sequence-history>summary::-webkit-details-marker{display:none}.sequence-history>summary:after{content:"▸";margin-left:auto;color:var(--muted)}.sequence-history[open]>summary:after{content:"▾"}.sequence-history-hint{color:var(--muted);font-size:12px}.sequence-history-body{padding:0 18px 18px}.sequence-history-body .point-toolbar{margin-top:12px}
 #writeSequence>summary,#writeOverview>summary{cursor:pointer}#writeSequence>summary::before,#writeOverview>summary::before{content:"▸"}#writeSequence[open]>summary::before,#writeOverview[open]>summary::before{content:"▾"}#sequenceDevice{max-width:300px}.sequence-range{padding:10px 12px;margin:12px 0;border:1px solid var(--line);border-radius:8px}.sequence-range [hidden]{display:none!important}.sequence-range .two{max-width:640px;margin-top:12px}.sequence-range label{font-size:13px}.sequence-panel .point-toolbar{margin-top:14px}.sequence-panel td{vertical-align:top}.sequence-panel td input:not([type=checkbox]),.sequence-panel td select{min-width:110px}.sequence-panel td label{display:block;font-size:12px;margin:4px 0}.sequence-preview{max-height:45vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}.sequence-panel fieldset:disabled{opacity:.65}
 .sequence-range #sequenceRangeFields{max-width:640px;margin-top:12px}.sequence-range #sequenceTargetMode,.sequence-range #sequenceList{width:100%;height:36px;border:1px solid #c9d3da;border-radius:6px;background:var(--paper);color:var(--ink);padding:6px 9px}.sequence-range #sequenceTargetMode:focus,.sequence-range #sequenceList:focus{outline:2px solid #b8ded9;border-color:var(--teal)}.sequence-range #sequenceList[aria-invalid="true"]{border-color:var(--red)}
-.catalog-dialog{max-width:680px;max-height:min(85vh,760px);overflow:auto}.catalog-dialog h4{margin:18px 0 8px}.catalog-list{display:grid;gap:7px;max-height:210px;overflow:auto}.catalog-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 11px;border:1px solid var(--line);border-radius:8px}.catalog-entry span{min-width:0;overflow-wrap:anywhere}.catalog-entry .btn{flex:none}.catalog-empty{padding:10px;color:var(--muted);border:1px dashed var(--line);border-radius:8px}@media(max-width:550px){.catalog-entry{align-items:flex-start;flex-direction:column}}
+.catalog-dialog{max-width:680px;max-height:min(85vh,760px);overflow:auto}.catalog-dialog h4,.catalog-inline h4{margin:18px 0 8px}.catalog-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0}.catalog-toolbar .field{flex:1;min-width:min(100%,240px);max-width:440px}.catalog-inline .catalog-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible}.catalog-inline .catalog-empty{grid-column:1/-1}.catalog-inline #catalogClose{display:none}.catalog-inline #catalogStatus{margin:8px 0;color:var(--muted)}@media(max-width:1100px){.catalog-inline .catalog-list{grid-template-columns:1fr}}.catalog-list{display:grid;gap:7px;max-height:210px;overflow:auto}.catalog-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 11px;border:1px solid var(--line);border-radius:8px}.catalog-entry span{min-width:0;overflow-wrap:anywhere}.catalog-entry .btn{flex:none}.catalog-empty{padding:10px;color:var(--muted);border:1px dashed var(--line);border-radius:8px}@media(max-width:550px){.catalog-entry{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -157,7 +157,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
   </div>
 </main>
 <div class="veil" id="exportDialog"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle"><h3 id="exportTitle">Projektdatei exportieren</h3><p>Dateiname und optionale Gerätehinweise für den Import festlegen.</p><div class="field"><label for="exportFilename">Dateiname</label><input id="exportFilename" type="text" maxlength="100" value="registerwerk-projekt" autocomplete="off"><p class="hint">Die Endung .json wird automatisch ergänzt.</p><p id="exportPreview" class="filename-preview">registerwerk-projekt.json</p></div><div class="field"><label for="projectDeviceName">Gerät / Projekt</label><input id="projectDeviceName" type="text" maxlength="80" placeholder="z. B. Thermokon NOVOS 7 · Anlage Nord"><p class="hint">Hersteller, Typ oder Anlagenbezeichnung.</p></div><div class="field"><label for="projectNotes">Hinweise und Besonderheiten</label><textarea id="projectNotes" maxlength="2000" placeholder="z. B. Slave-ID 7, 19200 Baud, Registeroffset −1. FC 04 verwenden; Sensorwert ist in 0,1 °C."></textarea><p class="hint">Diese Hinweise werden in der Projektdatei gespeichert und beim Import angezeigt. COM-Port-Freigaben werden nicht mitexportiert.</p></div><div id="exportError" class="alert error" hidden></div><div class="dialog-actions"><button id="cancelExport" class="btn" type="button">Abbrechen</button><button id="confirmExport" class="btn primary" type="button">Exportieren</button></div></div></div>
-<div class="veil" id="catalogDialog"><div class="dialog catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalogTitle"><h3 id="catalogTitle">Gerätevorlagen</h3><p>Eine Vorlage ersetzt beim Öffnen die aktuelle Datenpunktliste und die Projekteinstellungen. Vorher die Verbindung trennen. Mitgelieferte Vorlagen starten mit Slave-ID 1 und 9600/8N1; die tatsächliche Gerätekonfiguration vor dem Lesen prüfen.</p><div class="field"><label for="catalogSearch">Vorlage suchen</label><input id="catalogSearch" type="search" placeholder="Hersteller oder Gerätetyp" autocomplete="off"></div><h4>Mitgeliefert</h4><div id="catalogBundled" class="catalog-list"></div><h4>Eigene Projekte</h4><div id="catalogPersonal" class="catalog-list"></div><p class="hint">Eigene JSON-Projekte bleiben bei Updates erhalten. Neue Dateien in den Projektordner kopieren und die Liste aktualisieren.</p><div id="catalogError" class="alert error" hidden role="alert"></div><div class="dialog-actions"><button id="catalogFolder" class="btn" type="button">Projektordner öffnen</button><button id="catalogRefresh" class="btn" type="button">Aktualisieren</button><button id="catalogClose" class="btn primary" type="button">Schließen</button></div></div></div>
+<div class="veil" id="catalogDialog"><div id="catalogPanel" class="dialog catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalogTitle"><h3 id="catalogTitle">Gerätevorlagen</h3><p>Eine Vorlage ersetzt die aktuelle Arbeitsliste und ihre Projekteinstellungen. Mitgelieferte Profile verwenden Slave-ID 1 und 9600/8N1 als neutrale Startwerte. Tatsächliche Geräteparameter vor dem Lesen prüfen.</p><div class="catalog-toolbar"><div class="field"><label for="catalogSearch">Vorlage suchen</label><input id="catalogSearch" type="search" placeholder="Hersteller oder Gerätetyp" autocomplete="off"></div><button id="catalogRefresh" class="btn" type="button" title="Mitgelieferte und eigene Dateien erneut einlesen">Aktualisieren</button><button id="catalogFolder" class="btn" type="button" title="Ordner für eigene JSON-Projekte öffnen">Projektordner öffnen</button></div><p id="catalogStatus" class="hint" role="status">Vorlagen werden beim Öffnen geladen.</p><p id="catalogAvailability" class="hint" hidden></p><div id="catalogError" class="alert error" hidden role="alert"></div><h4>Mitgeliefert <span id="catalogBundledCount"></span></h4><div id="catalogBundled" class="catalog-list"></div><h4>Eigene Projekte <span id="catalogPersonalCount"></span></h4><div id="catalogPersonal" class="catalog-list"></div><p class="hint">Eigene JSON-Projekte bleiben bei Updates erhalten. Neue Dateien in den Projektordner kopieren und die Liste aktualisieren.</p><button id="catalogClose" class="btn" type="button">Schließen</button></div></div>
 <details id="writeSequence" class="card sequence-panel"><summary class="card-head"><strong>Mehrere Schreibbefehle</strong></summary><div class="card-body sequence-steps">
 <section class="sequence-step" aria-labelledby="sequenceTargetHeading"><header class="sequence-step-head"><span class="sequence-step-number">1</span><div><h4 id="sequenceTargetHeading">Zielgeräte wählen</h4><p>Ein Gerät oder eine zusammenhängende Folge von Geräteadressen.</p></div><span class="sequence-help" tabindex="0" title="Die Zielgeräte gelten nur für diesen manuellen Durchlauf. Lesedatenpunkte und Projektvorlage behalten ihre eigenen Geräteadressen." aria-label="Hilfe zu Zielgeräten">?</span></header>
 <div id="sequenceSingleTarget" class="field sequence-target-input"><label for="sequenceDevice">Geräteadresse</label><input id="sequenceDevice" type="number" min="1" max="247" placeholder="Geräteadresse wählen" required title="Eine einzelne Modbus-Geräteadresse. Broadcast 0 ist hier gesperrt."></div>
@@ -251,7 +251,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
           <h3>Projekte laden und sichern</h3>
           <ul>
             <li><strong>Projekt öffnen:</strong> Eine Registerwerk-JSON laden. Die aktuelle Datenpunktliste und die Einstellungen werden durch das Projekt ersetzt. Bis zu 500 Datenpunkte sind im Import zulässig.</li>
-            <li><strong>Gerätevorlagen öffnen (Windows-App):</strong> Mitgelieferte Lesevorlagen nach Hersteller oder Typ suchen. Im Dialog können auch eigene JSON-Projekte aus dem lokalen Projektordner geöffnet werden. „Projektordner öffnen“ zeigt den Ablageort, „Aktualisieren“ liest neue Dateien ein. Eigene Dateien bleiben bei App-Updates erhalten. Die mitgelieferten Vorlagen verwenden Slave-ID 1 und 9600/8N1 als neutrale Startwerte, nicht als gesicherte Werkseinstellungen; die Hinweise nennen bekannte Abweichungen und unklare Varianten. Vorlagen verbinden kein Gerät automatisch und senden keine gespeicherten Schreibbefehle. Vor dem Lesen Gerät, Kommunikation und Funktionscode prüfen.</li>
+            <li><strong>Gerätevorlagen unter „Projekte und Vorlagen“ (Windows-App):</strong> Mitgelieferte Lesevorlagen nach Hersteller oder Typ suchen. Direkt in der Liste können auch eigene JSON-Projekte aus dem lokalen Projektordner geöffnet werden. „Projektordner öffnen“ zeigt den Ablageort, „Aktualisieren“ liest neue Dateien ein. Eigene Dateien bleiben bei App-Updates erhalten. Die mitgelieferten Vorlagen verwenden Slave-ID 1 und 9600/8N1 als neutrale Startwerte, nicht als gesicherte Werkseinstellungen; die Hinweise nennen bekannte Abweichungen und unklare Varianten. Vorlagen verbinden kein Gerät automatisch und senden keine gespeicherten Schreibbefehle. Vor dem Lesen Gerät, Kommunikation und Funktionscode prüfen.</li>
             <li><strong>Projekt exportieren:</strong> Dateinamen sowie optional Gerätebezeichnung und Hinweise eingeben. Gespeichert werden die Datenpunktkonfiguration und Einstellungen, einschließlich der beiden Checkboxen für gemeinsame Geräteadressen und Fehlerbehandlung.</li>
             <li><strong>Lokale Sicherung:</strong> Änderungen werden lokal gesichert. Beim Start kann eine von höchstens fünf Sitzungen oder eine neue Sitzung gewählt werden. Unter Einstellungen kann stattdessen die letzte oder eine neue Sitzung automatisch geladen werden. Unter Projekte lassen sich Sitzungen speichern, benennen und löschen. Dabei wird nie automatisch verbunden.</li>
           </ul>
@@ -3293,22 +3293,37 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
   };
   if (window.registerwerkDesktop?.projectsList) {
     $('#browseProjects').hidden = false;
-    const catalogDialog = $('#catalogDialog'), catalogError = $('#catalogError');
+    const catalogDialog = $('#catalogDialog'), catalogError = $('#catalogError'), status = $('#catalogStatus');
+    let catalogCache = { bundled: [], personal: [] }, catalogOpening = false, catalogLoading = false;
+    const catalogBlocked = () => $('#browseProjects').disabled;
+    const inline = () => !catalogDialog.contains($('#catalogPanel'));
     function catalogMessage(message = '') {
       catalogError.textContent = message;
       catalogError.hidden = !message;
     }
     function closeCatalog() {
+      if (inline()) return;
       catalogDialog.classList.remove('show');
       $('#projectMenuToggle').focus();
     }
-    let catalogCache = { bundled: [], personal: [] };
+    function updateCatalogControls() {
+      const blocked = catalogBlocked();
+      $$('#catalogPanel [data-catalog-open]').forEach(button => button.disabled = blocked || catalogOpening || catalogLoading);
+      $('#catalogRefresh').disabled = catalogLoading || catalogOpening;
+      const hint = $('#catalogAvailability');
+      hint.textContent = blocked ? 'Zum Laden zuerst die Verbindung trennen und laufende Vorgänge beenden.' : '';
+      hint.hidden = !blocked;
+    }
+    function displayName(name) {
+      return name.replace(/^Registerwerkprofil_/i, '').replace(/\.json$/i, '').replaceAll('_', ' · ').replace(/^(E|S)plus(E|S)/, '$1+$2');
+    }
     function renderCatalog() {
-      const catalog = catalogCache;
       const search = $('#catalogSearch').value.trim().toLocaleLowerCase('de');
-      for (const [source, target] of [['bundled', $('#catalogBundled')], ['personal', $('#catalogPersonal')]]) {
+      for (const [source, target, count] of [['bundled', $('#catalogBundled'), $('#catalogBundledCount')], ['personal', $('#catalogPersonal'), $('#catalogPersonalCount')]]) {
         target.replaceChildren();
-        const matches = (catalog[source] || []).filter(item => item.name.toLocaleLowerCase('de').includes(search));
+        const all = catalogCache[source] || [];
+        const matches = all.filter(item => (displayName(item.name)+' '+item.name).toLocaleLowerCase('de').includes(search));
+        count.textContent = search ? `(${matches.length} von ${all.length})` : `(${all.length})`;
         if (!matches.length) {
           const empty = document.createElement('p');
           empty.className = 'catalog-empty';
@@ -3318,36 +3333,59 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
         for (const item of matches) {
           const row = document.createElement('div'), label = document.createElement('span'), button = document.createElement('button');
           row.className = 'catalog-entry';
-          label.textContent = item.name;
+          label.textContent = source === 'bundled' ? displayName(item.name) : item.name.replace(/\.json$/i, '');
+          label.title = item.name;
           button.className = 'btn';
           button.type = 'button';
           button.textContent = 'Öffnen';
-          button.setAttribute('aria-label', `${item.name} öffnen`);
+          button.dataset.catalogOpen = '';
+          button.setAttribute('aria-label', `${label.textContent} öffnen`);
+          button.title = 'Vorlage laden und aktuelle Arbeitsliste ersetzen';
           button.onclick = async () => {
-            button.disabled = true;
+            if (catalogOpening || catalogLoading || catalogBlocked()) return;
+            catalogOpening = true;
             catalogMessage();
+            status.textContent = `Lade ${label.textContent} …`;
+            updateCatalogControls();
             try {
               const content = await window.registerwerkDesktop.projectsRead(source, item.name);
+              if (catalogBlocked()) throw fail('Verbindung und laufende Vorgänge zuerst beenden.');
               applyProject(JSON.parse(content));
+              status.textContent = `Geöffnet: ${label.textContent} · ${app.points.length} Datenpunkte. Keine Verbindung hergestellt.`;
               closeCatalog();
             } catch (error) {
+              status.textContent = 'Vorlage nicht geöffnet.';
               catalogMessage(`„${item.name}“ konnte nicht geöffnet werden: ${error.message}`);
-            } finally { button.disabled = false; }
+            } finally { catalogOpening = false; updateCatalogControls(); }
           };
           row.append(label, button);
           target.append(row);
         }
       }
+      updateCatalogControls();
     }
     async function refreshCatalog() {
+      if (catalogLoading || catalogOpening) return;
+      catalogLoading = true;
       catalogMessage();
+      status.textContent = 'Vorlagen werden geladen …';
+      updateCatalogControls();
       try {
         catalogCache = await window.registerwerkDesktop.projectsList();
         renderCatalog();
-      } catch (error) { catalogMessage(`Vorlagen konnten nicht geladen werden: ${error.message}`); }
+        status.textContent = `${catalogCache.bundled.length} mitgeliefert · ${catalogCache.personal.length} eigene Projekte`;
+      } catch (error) {
+        status.textContent = 'Liste konnte nicht aktualisiert werden.';
+        catalogMessage(`Vorlagen konnten nicht geladen werden: ${error.message}`);
+      } finally { catalogLoading = false; updateCatalogControls(); }
     }
     $('#browseProjects').onclick = () => {
-      if (app.connected || app.connecting || app.running || app.scanning || app.writing || app.blockReading || app.resyncing) return;
+      if (inline()) {
+        window.registerwerkNavigate('projects');
+        $('#catalogSearch').focus();
+        return;
+      }
+      if (catalogBlocked()) return;
       catalogDialog.classList.add('show');
       $('#catalogSearch').value = '';
       $('#catalogSearch').focus();
@@ -3360,6 +3398,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       catch (error) { catalogMessage(error.message); }
     };
     $('#catalogClose').onclick = closeCatalog;
+    window.addEventListener('registerwerk:state', updateCatalogControls);
     catalogDialog.addEventListener('click', event => { if (event.target === catalogDialog) closeCatalog(); });
     catalogDialog.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeCatalog(); } });
   }
