@@ -72,10 +72,24 @@ module.exports=async({window,appUrl,app})=>{
  console.log('PASS Vorlagen-Dropdown: 19 Profile, Auswahl ohne Laden, eigene Projekte, Aktualisieren, keine automatische Verbindung');
  const originalSize=window.getContentSize();
  try {
-   for(const [theme,width] of [['light',1500],['dark',1024]]){
+   for(const [theme,width] of [['light',1500],['dark',1024],['dark',1500],['light',1024]]){
      window.setContentSize(width,850);
      await run(`window.registerwerkNavigate('settings');{const e=document.querySelector('#prefTheme');e.value='${theme}';e.dispatchEvent(new Event('change'));}`);
      await wait(`document.documentElement.dataset.theme==='${theme}'`);
+     // Unlock the write page only in this disconnected test; never send a command.
+     await run("{const e=document.querySelector('#prefReadOnly');e.checked=false;e.dispatchEvent(new Event('change'));}");
+     await wait("!window.registerwerkUI.snapshot().readOnly");
+     for(const name of ['connection','points','scan','registers','writes','diagnostics','monitor','projects','settings','help']){
+       await run(`window.registerwerkNavigate('${name}')`);
+       await wait(`!document.querySelector('#page-${name}').hidden`);
+       await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+       const spacing=await run(`(()=>{const page=document.querySelector('#page-${name}'),r=e=>e.getBoundingClientRect(),visible=es=>[...es].filter(e=>e.getClientRects().length),cards=visible(page.children),gaps=cards.slice(1).map((e,i)=>r(e).top-r(cards[i]).bottom);
+         const nested=visible(page.querySelectorAll('.shell-info-grid,.stats,.sequence-steps,.settings-rows,.help-pair')).map(grid=>{const children=visible(grid.children),pairs=[];for(let i=0;i<children.length;i++){for(let j=i+1;j<children.length;j++){const a=r(children[i]),b=r(children[j]);if(Math.abs(a.top-b.top)<1&&b.left>=a.right-1&&j===i+1)pairs.push(b.left-a.right);if(Math.abs(a.left-b.left)<1&&b.top>=a.bottom-1&&!children.slice(i+1,j).some(e=>Math.abs(r(e).left-a.left)<1))pairs.push(b.top-a.bottom);}}return {selector:grid.className,gap:getComputedStyle(grid).gap,pairs};});
+         return {gaps,nested,overflow:cards.filter(e=>r(e).right>r(page).right+1).map(e=>e.id||e.className)};})()`);
+       assert(spacing.gaps.every(g=>Math.abs(g-18)<1),name+': '+JSON.stringify(spacing));
+       assert.deepEqual(spacing.overflow,[],name+': Karten überschreiten Seitenbreite');
+       for(const grid of spacing.nested){assert.equal(grid.gap,'18px',name+' '+grid.selector);assert(grid.pairs.every(g=>Math.abs(g-18)<1),name+': '+JSON.stringify(grid));}
+     }
      await run("window.registerwerkNavigate('projects')");
      await wait("!document.querySelector('#catalogRefresh').disabled");
      await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
@@ -85,9 +99,19 @@ module.exports=async({window,appUrl,app})=>{
      assert(Math.abs(layout.between-18)<1,JSON.stringify(layout));
      assert.equal(layout.columns,layout.wide?2:1);
      assert.equal(layout.background,layout.other);assert(layout.selectFits);
+     await run("document.querySelector('[data-action=txOpenExport]').click()");
+     await wait("document.querySelector('#txEditor').classList.contains('show')");
+     await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+     const txGaps=await run(`(()=>{const cards=[...document.querySelector('.tx-dialog').children].filter(e=>e.getClientRects().length),r=e=>e.getBoundingClientRect();return cards.slice(1).map((e,i)=>r(e).top-r(cards[i]).bottom);})()`);
+     assert(txGaps.every(g=>Math.abs(g-18)<1),'TX-Dialog: '+JSON.stringify(txGaps));
+     await run("document.querySelector('#txClose').click()");
    }
- } finally {window.setContentSize(...originalSize);}
- console.log('PASS Projektkarten: 18 px Abstand, responsive Spalten, Hell- und Dunkelmodus, Dropdown bleibt in Karte');
+ } finally {
+   window.setContentSize(...originalSize);
+   await run("window.registerwerkNavigate('settings');{const e=document.querySelector('#prefReadOnly');e.checked=true;e.dispatchEvent(new Event('change'));}");
+   await wait("window.registerwerkUI.snapshot().readOnly");
+ }
+ console.log('PASS Alle 10 Arbeitsbereiche und TX-Dialog: 18 px Abstand, Kartenbreite, responsive Spalten und beide Designs');
  await run("window.registerwerkNavigate('settings');{const e=document.querySelector('#prefStartup');e.value='last';e.dispatchEvent(new Event('change'));}");
  await wait("document.querySelector('#prefStartup').value==='last'");
  if(process.env.REGISTERWERK_CAPTURE_DIR){

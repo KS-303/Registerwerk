@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.3 – Einheitliche Arbeitsbereiche
+
+- Gemeinsames Kartenraster mit 18 px Abstand in allen Arbeitsbereichen und im TX-Vorlagendialog; ausgeblendete Elemente erzeugen keine Leerabstände.
+- Einstellungen übersichtlich gruppiert, Karten auf gleichen Außenkanten ausgerichtet.
+
 ## 0.4.2 – Kompakte Vorlagenauswahl
 
 - Gerätevorlagen in einem gruppierten Dropdown mit separater Ladeaktion und Tooltips.
