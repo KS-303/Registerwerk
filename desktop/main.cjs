@@ -54,6 +54,7 @@ function sendPorts(payload) {
 async function createWindow() {
   nativeTheme.themeSource = preferences.value.theme;
   const ses = session.fromPartition('persist:registerwerk');
+  const activeExports = new Set();
   const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
   const assets = new Set(['index.html', 'app.css', 'app.js', 'desktop.css', 'desktop-ui.js', 'shell.js', 'shell.css']);
   ses.protocol.handle('registerwerk', async (request) => {
@@ -118,8 +119,12 @@ async function createWindow() {
     verifyReady: async () => { if (!updater?.installerPath) throw Error('Keine heruntergeladene Update-Datei vorhanden.'); await fs.access(updater.installerPath); },
     version: app.getVersion(), mode,
     notify: (state) => { if (window && !window.isDestroyed()) window.webContents.send('registerwerk:update-state', state); },
-    canInstall: async () => !selection.pending && await window.webContents.executeJavaScript('window.registerwerkUpdateIdle?.() === true'),
-    prepare: async () => !selection.pending && await window.webContents.executeJavaScript('window.registerwerkPrepareUpdate?.() === true'),
+    canInstall: async () => selection.pending ? 'COM-Port-Auswahl beenden.' : activeExports.size ? 'Laufenden Datei-Export abschließen oder abbrechen.' : window.webContents.executeJavaScript("typeof window.registerwerkUpdateBlockReason === 'function' ? (window.registerwerkUpdateBlockReason() || true) : false"),
+    prepare: async () => {
+      if (selection.pending) return 'COM-Port-Auswahl beenden.';
+      if (activeExports.size) return 'Laufenden Datei-Export abschließen oder abbrechen.';
+      return window.webContents.executeJavaScript("window.registerwerkPrepareUpdate?.() === true ? true : (window.registerwerkUpdateBlockReason?.() || 'Lokale Sitzung konnte nicht gesichert werden. Eingaben oder lokalen Speicher prüfen; Projekt bei Bedarf exportieren.')");
+    },
     rollback: () => { if (window && !window.isDestroyed()) window.webContents.executeJavaScript('window.registerwerkCancelUpdate?.()').catch(() => {}); },
     confirm: async (version) => {
       const answer = await dialog.showMessageBox(window, { type: 'question', title: 'Update installieren',
@@ -174,6 +179,8 @@ async function createWindow() {
   ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_details, callback) => callback({ cancel: true }));
   ses.on('will-download', (event, item, contents) => {
     if (!ownContents(contents) || !item.getURL().startsWith('blob:registerwerk://app/')) { event.preventDefault(); return; }
+    activeExports.add(item);
+    item.once('done', () => activeExports.delete(item));
     const isIoopt = path.extname(item.getFilename()).toLowerCase() === '.ioopt';
     if (isIoopt) item.once('done', (_event, result) => { if (result === 'completed' && window && !window.isDestroyed()) window.webContents.send('registerwerk:tx-saved'); });
     item.setSaveDialogOptions({ title: isIoopt ? 'TX Open Punktvorlage speichern' : 'Projektdatei speichern', buttonLabel: 'Speichern',

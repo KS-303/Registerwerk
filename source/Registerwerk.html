@@ -3466,7 +3466,17 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     });
   });
   $$('.scan-fc').forEach((x) => x.addEventListener('change', scheduleLocalSave));
-  window.registerwerkUpdateIdle = () => !(app.connected || app.connecting || app.running || app.scanning || app.writing || app.blockReading || app.resyncing || app.updateInstalling || $('#desktopPortDialog')?.classList.contains('show') || $('#txEditor')?.classList.contains('show') || window.registerwerkTxUnsaved?.());
+  window.registerwerkUpdateBlockReason = () => {
+    if (app.updateInstalling) return 'Eine Update-Installation läuft bereits.';
+    if (app.connecting || $('#desktopPortDialog')?.classList.contains('show')) return 'Verbindungsaufbau oder COM-Port-Auswahl beenden.';
+    if (app.running || app.scanning || app.writing || app.blockReading || app.resyncing) return 'Laufende Abfrage, Schreibfolge, Scan oder Busruhe beenden.';
+    if (app.connected) return 'Geräteverbindung trennen.';
+    if (startupPending) return 'Zuerst die lokale Sitzung auswählen.';
+    if (window.registerwerkTxUnsaved?.()) return 'TXI2.OPEN-Vorlage enthält ungespeicherte Änderungen. Unter Projekte und Vorlagen die Vorlage exportieren oder bewusst verwerfen.';
+    if ($('#txEditor')?.classList.contains('show')) return 'TXI2.OPEN-Vorlagenansicht schließen.';
+    return '';
+  };
+  window.registerwerkUpdateIdle = () => window.registerwerkUpdateBlockReason() === '';
   window.registerwerkPrepareUpdate = () => {
     if (!window.registerwerkUpdateIdle()) return false;
     saveLocalProjectNow();
@@ -3495,7 +3505,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     const veil = document.createElement('div');
     veil.className = 'veil tx-veil'; veil.id = 'txEditor';
     veil.innerHTML = `<div class="dialog tx-dialog" role="dialog" aria-modal="true" aria-labelledby="txTitle">
-      <div class="tx-title"><div><h3 id="txTitle">TXI2.OPEN · Punktvorlage</h3><p id="txStatus">Datenpunkte auswählen und vor dem Export prüfen.</p></div><button id="txClose" class="btn" type="button">Schließen</button></div>
+      <div class="tx-title"><div><h3 id="txTitle">TXI2.OPEN · Punktvorlage</h3><p id="txStatus">Datenpunkte auswählen und vor dem Export prüfen.</p></div><div class="tx-actions"><button id="txDiscard" class="btn danger" type="button" title="Aktuelle TX-Arbeitskopie verwerfen. Projekt und bereits gespeicherte Dateien bleiben erhalten.">Vorlage verwerfen</button><button id="txClose" class="btn" type="button">Schließen</button></div></div>
       <details class="tx-help"><summary>So funktioniert der Export · Hilfe und Hinweise</summary><p>1. Projekt übernehmen oder eine bestehende IOOPT-Datei laden. 2. Gewünschte Datenpunkte auswählen und prüfen. 3. Exportieren und Speicherort wählen. Eine Vorlage gilt für einen Gerätetyp.</p><ul><li><strong>Prüfung erforderlich:</strong> Bei einem Datenpunkt auf Bearbeiten klicken, Hinweis lesen und bei der Projektierung berücksichtigen. Ungespeicherte TX-Änderungen vor dem Beenden als IOOPT exportieren.</li><li><strong>Faktor und Offset:</strong> Registerwerk überträgt sie nicht automatisch. Die passende Skalierung muss im TX-Open-Projekt eingerichtet und geprüft werden.</li><li><strong>Adressen:</strong> Die Protokolladresse ist nullbasiert; die Adressbasis und der Offset aus Registerwerk sind bereits berücksichtigt.</li><li><strong>Bitposition:</strong> TX verwendet 1–16; Registerwerk zählt Bits von 0–15. MappingInfo 4 enthält dann die Bitanzahl statt einer Formatumwandlung.</li><li><strong>Zusätze:</strong> Mehrere Punkte und Zusätze auswählen und anschließend hinzufügen oder entfernen. Einzelne Zusätze sind nur für bestimmte Signaltypen oder Kombinationen zulässig.</li><li><strong>IOOPT prüfen:</strong> Die Datei im TX Open Tool importieren und inklusive Kommunikation, Skalierung und Schreibfunktionen testen. Leere I/O-Namen sind noch nicht durch einen Importtest bestätigt.</li></ul></details><div class="tx-top"><label>Vorlagenname <input id="txFunction" maxlength="80" placeholder="z. B. VSR"></label><label>Gerätebeschreibung <input id="txDeviceDesc" maxlength="160" placeholder="Optional"></label><label>Protokoll-Applikation <input id="txProtocol" value="Modbus_HQ_V6.00"></label><label>TX-Bustyp <select id="txBus"><option value="RS485">RS485 · ohne Abschluss</option><option value="RS485T">RS485T · mit Abschluss</option><option value="RS232">RS232</option><option value="IPv4">IPv4 · Modbus TCP</option></select></label><label>Bus-Kommunikation <input id="txBusComm" placeholder="Im TX Open Tool prüfen"></label><label>Geräte-Kommunikation <input id="txComm" placeholder="Im TX Open Tool prüfen"></label></div>
       <p class="hint">Eine Vorlage beschreibt einen Gerätetyp. Geräteadresse und Verbindungsdaten werden im TX-Open-Projekt geprüft. Die erzeugte IOOPT muss im TX Open Tool importiert und geprüft werden.</p>
       <div class="tx-actions"><button id="txFromProject" class="btn" type="button">Datenpunkte aus Projekt übernehmen</button><button id="txAdd" class="btn" type="button">+ Datenpunkt</button><button id="txSelectAll" class="btn" type="button">Alle auswählen</button><button id="txSelectNone" class="btn" type="button">Auswahl aufheben</button><button id="txRemove" class="btn danger" type="button">Ausgewählte entfernen</button></div>
@@ -3589,7 +3599,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       for (const [key,id] of Object.entries(controls)) r[key] = $('#'+id).value;
     }
     function showEditor() { $('#txEditor').classList.add('show'); error(); listRows(); }
-    function fromProject() {
+    function fromProject(preview = false) {
       if (!app.points.length) { error('Das Projekt enthält keine Datenpunkte.'); return; }
       if (state.rows.length && !confirm('Die bisherige TX-Auswahl durch die aktuelle Datenpunktliste ersetzen?')) return;
       const offset = Number($('#regOffset').value), base = $('#addressBase').value === 'one' ? 1 : 0;
@@ -3607,7 +3617,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
         if (uncertainOrder) warnings.push(`Die Byte-Reihenfolge ${order} aus dem Registerwerk-Projekt ist nicht automatisch zugeordnet. Passende Umwandlung für das Gerät auswählen und prüfen.`);
         return {selected:p.enabled !== false, name:`DP_${String(i+1).padStart(3,'0')}`, desc:p.name, device:String(p.device), resource:kinds[kind][0], systemType:kinds[kind][1], objectTag:kinds[kind][2], unit:'', fc, address:String(Number(p.address)-base+offset), mi3:registerBit?String(Number(p.bit)+1):'0', mi4, signal:registerBit?'UINT16':binary?'BOOL':fmt === 'HEX16'?'UINT16':fmt, def:'0', low:'0', high:binary?'1':'', warning:warnings.join(' '), reviewed:false, original:null};
       });
-      state.source=null; state.current=null; state.loaded=true; markTxDirty(); $('#txDetails').classList.add('hidden');
+      state.source=null; state.current=null; state.loaded=true; if(preview){state.dirty=false;state.revision++;}else markTxDirty(); $('#txDetails').classList.add('hidden');
       resetExportChoices(false);
       $('#txFunction').value = 'Registerwerk'; $('#txDeviceDesc').value = app.projectInfo.deviceName || '';
       $('#txProtocol').value = 'Modbus_HQ_V6.00'; $('#txBus').value = transport === 'tcp' ? 'IPv4' : 'RS485'; $('#txBusComm').value = rawComm; $('#txComm').value = rawComm;
@@ -3776,12 +3786,18 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     $('#txMenuToggle').onclick=()=>{const m=$('#txMenu'),opening=m.hidden;if(opening)closeProjectMenu();m.hidden=!opening;$('#txMenuToggle').setAttribute('aria-expanded',String(opening));if(opening)m.querySelector('[role=menuitem]:not(:disabled)')?.focus();};
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#txMenu').hidden){e.preventDefault();closeTxMenu(true);}});
     document.addEventListener('pointerdown', e=>{if (!menu.contains(e.target)) {$('#txMenu').hidden=true;$('#txMenuToggle').setAttribute('aria-expanded','false');}});
-    $('#txOpenExport').onclick=()=>{ closeTxMenu(); if (!state.loaded && app.points.length) fromProject(); showEditor(); if(state.projectFingerprint && state.projectFingerprint!==JSON.stringify(project())) $('#txStatus').textContent='Das Registerwerk-Projekt wurde geändert. Die TX-Vorlage enthält den vorherigen Stand. Bei Bedarf „Datenpunkte aus Projekt übernehmen“ wählen.'; };
+    $('#txOpenExport').onclick=()=>{ closeTxMenu(); if (!state.loaded && app.points.length) fromProject(true); showEditor(); if(state.projectFingerprint && state.projectFingerprint!==JSON.stringify(project())) $('#txStatus').textContent='Das Registerwerk-Projekt wurde geändert. Die TX-Vorlage enthält den vorherigen Stand. Bei Bedarf „Datenpunkte aus Projekt übernehmen“ wählen.'; };
     $('#txLoadFile').onclick=()=>{ closeTxMenu(); $('#txFile').click(); };
     $('#txFile').onchange=async(e)=>{ try {const file=e.target.files?.[0]; if(!file)return; if(file.size>2_000_000)throw new Error('Die Datei ist größer als 2 MB.'); const parsed=readIoopt(await file.text()); if(state.rows.length && !confirm('Die bisherige TX-Auswahl durch die geladene Vorlage ersetzen?'))return; state.rows=parsed.rows; state.source=parsed.doc; state.projectFingerprint=null; state.loaded=true; state.dirty=false; state.revision++; state.current=null; resetExportChoices(true); $('#txFunction').value=parsed.functionName; $('#txDeviceDesc').value=parsed.description; $('#txProtocol').value=parsed.protocol; const busSelect=$('#txBus');if (![...busSelect.options].some(x=>x.value===parsed.busType)) busSelect.add(new Option(parsed.busType,parsed.busType));busSelect.value=parsed.busType; $('#txBusComm').value=parsed.busComm; $('#txComm').value=parsed.comm; $('#txDetails').classList.add('hidden'); $('#txStatus').textContent='IOOPT geladen · Datenpunkte auswählen und bearbeiten.'; showEditor();}catch(ex){showEditor();error(ex.message);}finally{e.target.value='';}};
     $('#txClose').onclick=()=>{collectDetail();$('#txEditor').classList.remove('show');if(state.dirty)log('TX-Vorlage enthält Änderungen: Zum dauerhaften Sichern IOOPT exportieren.','warn');};
+    $('#txDiscard').onclick=()=>{
+      if(state.dirty && !confirm('Ungespeicherte Änderungen an dieser TX-Vorlage verwerfen? Das Registerwerk-Projekt und gespeicherte IOOPT-Dateien bleiben erhalten.'))return;
+      state.rows=[];state.source=null;state.current=null;state.loaded=false;state.dirty=false;state.revision++;state.submittedRevision=null;state.projectFingerprint=null;
+      $('#txDetails').classList.add('hidden');$('#txEditor').classList.remove('show');error();listRows();
+      log('TX-Arbeitskopie verworfen. Das Registerwerk-Projekt bleibt erhalten.','info');
+    };
     $('#txDetailClose').onclick=()=>{collectDetail();state.current=null;$('#txDetails').classList.add('hidden');listRows();};
-    $('#txFromProject').onclick=fromProject;
+    $('#txFromProject').onclick=()=>fromProject(false);
     $('#txSelectAll').onclick=()=>{state.rows.forEach(r=>r.selected=true);listRows();};
     $('#txSelectNone').onclick=()=>{state.rows.forEach(r=>r.selected=false);listRows();};
     $('#txRemove').onclick=()=>{collectDetail();const count=state.rows.filter(r=>r.selected).length;if(!count){error('Bitte Datenpunkte auswählen.');return;}if(!confirm(`${count} ausgewählte Datenpunkte aus der TX-Vorlage entfernen?`))return;state.rows=state.rows.filter(r=>!r.selected);state.current=null;$('#txDetails').classList.add('hidden');listRows();error();};

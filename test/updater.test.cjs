@@ -68,3 +68,21 @@ test('Download funktioniert ohne Zertifikat nach ausdrücklichem Klick', async()
 test('Fehlende Update-Datei verhindert Installation und hebt UI-Sperre auf',async()=>{
  const {controller,calls}=setup({verifyReady:async()=>{throw Error('Update-Datei fehlt');}});await controller.check();await controller.download();await controller.install();assert.equal(controller.snapshot().phase,'error');assert(calls.includes('rollback'));assert(!calls.some(c=>Array.isArray(c)&&c[0]==='install'));
 });
+
+test('Ungespeicherte TX-Vorlage nennt den Sperrgrund und erlaubt nach Korrektur einen neuen Versuch', async () => {
+  let reason = 'TXI2.OPEN-Vorlage enthält ungespeicherte Änderungen.';
+  const { calls, controller } = setup({ canInstall: async () => reason || true });
+  await controller.check(); await controller.download(); await controller.install();
+  assert.equal(controller.snapshot().phase, 'ready');
+  assert.match(controller.snapshot().message,/TXI2\.OPEN-Vorlage/);
+  assert(!calls.some(c=>Array.isArray(c)&&c[0]==='install'));
+  reason = ''; await controller.install();
+  assert.equal(controller.snapshot().phase,'installing');
+});
+test('Fehler bei der lokalen Sicherung nach Bestätigung wird konkret gemeldet', async () => {
+  const { calls, controller } = setup({ prepare: async () => 'Lokale Sitzung konnte nicht gesichert werden.' });
+  await controller.check(); await controller.download(); await controller.install();
+  assert.equal(controller.snapshot().phase,'ready');
+  assert.match(controller.snapshot().message,/Lokale Sitzung konnte nicht gesichert/);
+  assert(!calls.some(c=>Array.isArray(c)&&c[0]==='install'));
+});
