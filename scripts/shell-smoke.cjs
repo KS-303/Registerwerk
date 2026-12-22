@@ -123,4 +123,11 @@ module.exports=async({window,appUrl,app})=>{
    }
  }
  await run("window.registerwerkNavigate('points')");
+ // Layout tests create an unsaved TX copy from a synthetic project. Discard only
+ // that temporary test copy before reloading; normal app unload protection is
+ // restored by the new renderer and remains covered by the TX smoke tests.
+ assert.equal(await run("window.registerwerkUI.snapshot().connected"),false);
+ await run("window.registerwerkTxUnsaved=()=>false");
+ await window.loadURL(appUrl);
+ await wait('!!window.registerwerkNavigate');
 };
