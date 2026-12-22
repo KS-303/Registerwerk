@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.2 – Kompakte Vorlagenauswahl
+
+- Gerätevorlagen in einem gruppierten Dropdown mit separater Ladeaktion und Tooltips.
+- Einheitliche Abstände zwischen Projektkarten, zweispaltige Anordnung bei breitem Fenster und einspaltig bei schmalem Fenster.
+
 ## 0.4.1 – Sichtbarer Vorlagenkatalog
 
 - Gerätevorlagen direkt unter „Projekte und Vorlagen“ mit Suche, Anzahl, eigenen Profilen und Aktualisierung.

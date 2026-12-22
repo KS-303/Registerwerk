@@ -41,14 +41,17 @@
   $("#writeSequence").open=true;
   pages.writes.append($("#writeOverview"));
   const startHint=make('p','availability');startHint.id='pageAvailability';heading.after(startHint);
-  pages.projects.innerHTML='<div class="project-summary info-card"><span class="eyebrow">AKTUELLE ARBEITSLISTE</span><h3 id="shellProjectName">Ohne Projektname</h3><p id="shellProjectCount"></p><div class="shell-actions"><button class="btn primary" type="button" data-action="loadProject">Projekt öffnen …</button><button class="btn" type="button" data-action="saveProject">Projekt speichern / exportieren …</button><button class="btn danger" type="button" data-action="unloadProject">Projekt entladen</button></div></div><article class="info-card"><h3>Siemens TXI2.OPEN</h3><p>Datenpunkte als IOOPT-Vorlage aufbereiten oder eine vorhandene Vorlage weiterbearbeiten. Namen, Einheiten, Zusätze und Wertebereiche vor dem Export prüfen.</p><div class="shell-actions"><button class="btn" type="button" data-action="txOpenExport">Vorlage exportieren …</button><button class="btn" type="button" data-action="txLoadFile">Vorlage öffnen …</button></div></article>';
+  pages.projects.innerHTML='<div class="project-summary info-card"><span class="eyebrow">AKTUELLE ARBEITSLISTE</span><h3 id="shellProjectName">Ohne Projektname</h3><p id="shellProjectCount"></p><div class="shell-actions"><button class="btn primary" type="button" data-action="loadProject" title="Beliebige Registerwerk-JSON-Datei vom Rechner öffnen. Ersetzt die Arbeitsliste.">Projekt öffnen …</button><button class="btn" type="button" data-action="saveProject" title="Aktuelle Datenpunkte und Projekteinstellungen als JSON speichern.">Projekt speichern / exportieren …</button><button class="btn danger" type="button" data-action="unloadProject" title="Geladenes Projekt aus der Arbeitsliste entfernen. Die Datei bleibt erhalten.">Projekt entladen</button></div></div><article class="info-card"><h3>Siemens TXI2.OPEN</h3><p>Datenpunkte als IOOPT-Vorlage aufbereiten oder eine vorhandene Vorlage weiterbearbeiten. Namen, Einheiten, Zusätze und Wertebereiche vor dem Export prüfen.</p><div class="shell-actions"><button class="btn" type="button" data-action="txOpenExport" title="Datenpunkte für Siemens TXI2.OPEN als IOOPT-Vorlage aufbereiten.">Vorlage exportieren …</button><button class="btn" type="button" data-action="txLoadFile" title="Bestehende IOOPT-Vorlage zur Bearbeitung öffnen.">Vorlage öffnen …</button></div></article>';
   const catalogPanel=$("#catalogPanel");
   if(bridge.projectsList){
     catalogPanel.classList.remove("dialog","catalog-dialog");
     catalogPanel.classList.add("info-card","catalog-inline");
     catalogPanel.removeAttribute("role");catalogPanel.removeAttribute("aria-modal");
     $("#catalogClose").hidden=true;
-    pages.projects.insertBefore(catalogPanel,pages.projects.lastElementChild);
+    const txCard=pages.projects.lastElementChild;
+    const projectGrid=make("div","shell-info-grid two-cards project-card-grid");
+    pages.projects.append(projectGrid);
+    projectGrid.append(catalogPanel,txCard);
   }
   pages.projects.append($('#projectInfoPanel'));
   const backup=make('article','info-card');backup.innerHTML='<h3>Lokale Sitzungssicherung</h3><p>Bis zu fünf Sitzungen werden lokal gesichert. Die letzte gültige Sitzung wird beim Start wiederhergestellt, wenn diese Option aktiviert ist. Projektdateien separat exportieren, um sie auf einen anderen Rechner zu übertragen.</p>';backup.append(saveState);pages.projects.append(backup);

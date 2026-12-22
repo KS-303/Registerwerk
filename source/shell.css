@@ -91,3 +91,13 @@
 :root[data-theme=dark] .desktop-shell .alert.good{background:var(--greenbg);color:var(--green);border-color:var(--line)}
 :root[data-theme=dark] .desktop-shell .help-keys kbd{background:var(--wash);color:var(--ink);border-color:var(--line)}
 :root[data-theme=dark] .desktop-shell .session-error{color:var(--red)}
+
+/* A single spacing rule for project cards; no adjacent card margins. */
+#page-projects{display:grid;gap:18px;align-content:start}
+#page-projects>.info-card,#page-projects>.project-info,#page-projects>.project-card-grid{min-width:0;margin:0}
+#page-projects>.project-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#page-projects .project-card-grid>.info-card{min-width:0}
+#page-projects .catalog-selection{margin-top:12px;margin-bottom:0}
+#page-projects .catalog-actions{margin-top:12px}
+#page-projects #catalogStatus{overflow-wrap:anywhere}
+@media(max-width:1150px){#page-projects>.project-card-grid{grid-template-columns:1fr}}

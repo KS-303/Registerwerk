@@ -35,36 +35,64 @@ module.exports=async({window,appUrl,app})=>{
  assert.equal(await run("window.registerwerkDesktop.savePreferences({filePath:'outside.json'}).then(()=>false,()=>true)"),true);
  assert.equal(await run("typeof require"),'undefined');
  console.log('PASS Manipulierte Projekte bleiben ohne Zustandsänderung; IPC erlaubt keine Dateipfade');
- // The shell must expose the actual catalog, not a second file picker.
+ // The compact dropdown must never load a project just by selecting an option.
  await run("document.querySelector('[data-page=projects]').click()");
- await wait("document.querySelectorAll('#catalogBundled [data-catalog-open]').length===19 && !document.querySelector('#catalogRefresh').disabled");
+ await wait("document.querySelectorAll('#catalogBundled option[data-filename]').length===19 && !document.querySelector('#catalogRefresh').disabled");
  assert.equal(await run("!!document.querySelector('#page-projects #catalogPanel').getClientRects().length"),true);
  assert.equal(await run("document.querySelectorAll('#page-projects [data-action=loadProject]').length"),1);
- const search=async term=>run(`{const e=document.querySelector('#catalogSearch');e.value=${JSON.stringify(term)};e.dispatchEvent(new Event('input'));}`);
- await search('EE072');assert.equal(await run("document.querySelectorAll('#catalogBundled [data-catalog-open]').length"),1);
- await search('nicht-vorhanden-123');assert.equal(await run("document.querySelectorAll('#catalogBundled [data-catalog-open]').length"),0);
- await search('EE072');
+ assert.equal(await run("document.querySelector('#catalogOpen').disabled"),true);
+ const choose=async value=>run(`{const e=document.querySelector('#catalogSelect');e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change'));}`);
+ const initialPoints=await run('window.registerwerkUI.snapshot().points');
+ const bundledKey='bundled:Registerwerkprofil_EplusE_EE072_V1.0.json';
+ await choose(bundledKey);
+ assert.equal(await run('window.registerwerkUI.snapshot().points'),initialPoints);
+ assert.equal(await run("document.querySelector('#catalogOpen').disabled"),false);
+ assert.match(await run("document.querySelector('#catalogOpen').title"),/Ersetzt die aktuelle Arbeitsliste/);
  const profile=JSON.parse(await fs.readFile(path.join(__dirname,'..','vorlagen','Registerwerkprofil_EplusE_EE072_V1.0.json'),'utf8'));
- await run("document.querySelector('#catalogBundled [data-catalog-open]').click()");
+ await run("document.querySelector('#catalogOpen').click()");
  await wait("document.querySelector('#catalogStatus').textContent.startsWith('Geöffnet:')");
  assert.equal(await run('window.registerwerkUI.snapshot().points'),profile.points.length);
  assert.equal(await run('window.registerwerkUI.snapshot().connected'),false);
  const personal=path.join(app.getPath('userData'),'Projekte','Smoke-Eigen.json');
  try {
    await fs.writeFile(personal,JSON.stringify({...profile,metadata:{deviceName:'Smoke Eigen'},points:[{...profile.points[0],name:'Smoke Eigen'}]}));
-   await search('');await run("document.querySelector('#catalogRefresh').click()");
-   await wait("document.querySelectorAll('#catalogPersonal [data-catalog-open]').length===1 && !document.querySelector('#catalogRefresh').disabled");
-   await run("document.querySelector('#catalogPersonal [data-catalog-open]').click()");
+   await run("document.querySelector('#catalogRefresh').click()");
+   await wait("document.querySelectorAll('#catalogPersonal option[data-filename]').length===1 && !document.querySelector('#catalogRefresh').disabled");
+   assert.equal(await run("document.querySelector('#catalogSelect').value"),bundledKey);
+   await choose('personal:Smoke-Eigen.json');
+   await run("document.querySelector('#catalogOpen').click()");
    await wait("document.querySelector('#catalogStatus').textContent.startsWith('Geöffnet: Smoke-Eigen')");
    assert.equal(await run("document.querySelector('.name-input').value"),'Smoke Eigen');
    assert.equal(await run('window.registerwerkUI.snapshot().connected'),false);
  } finally {await fs.rm(personal,{force:true});}
- console.log('PASS Vorlagenkatalog: sichtbar, nur ein Dateidialog, Suche, mitgelieferte und eigene Profile, keine automatische Verbindung');
+ await run("document.querySelector('#catalogRefresh').click()");
+ await wait("document.querySelectorAll('#catalogPersonal option[data-filename]').length===0 && !document.querySelector('#catalogRefresh').disabled");
+ assert.equal(await run("document.querySelector('#catalogSelect').value"),'');
+ assert.equal(await run("document.querySelector('#catalogOpen').disabled"),true);
+ console.log('PASS Vorlagen-Dropdown: 19 Profile, Auswahl ohne Laden, eigene Projekte, Aktualisieren, keine automatische Verbindung');
+ const originalSize=window.getContentSize();
+ try {
+   for(const [theme,width] of [['light',1500],['dark',1024]]){
+     window.setContentSize(width,850);
+     await run(`window.registerwerkNavigate('settings');{const e=document.querySelector('#prefTheme');e.value='${theme}';e.dispatchEvent(new Event('change'));}`);
+     await wait(`document.documentElement.dataset.theme==='${theme}'`);
+     await run("window.registerwerkNavigate('projects')");
+     await wait("!document.querySelector('#catalogRefresh').disabled");
+     await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+     const layout=await run(`(()=>{const page=document.querySelector('#page-projects'),grid=page.querySelector('.project-card-grid'),catalog=grid.firstElementChild,tx=grid.lastElementChild,select=document.querySelector('#catalogSelect'),rect=e=>e.getBoundingClientRect(),cards=[...page.children].filter(e=>e.getClientRects().length),gaps=cards.slice(1).map((e,i)=>rect(e).top-rect(cards[i]).bottom);
+       return {gaps,between:innerWidth>1150?rect(tx).left-rect(catalog).right:rect(tx).top-rect(catalog).bottom,background:getComputedStyle(catalog).backgroundColor,other:getComputedStyle(tx).backgroundColor,selectFits:rect(select).right<=rect(catalog).right&&rect(select).left>=rect(catalog).left,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,wide:innerWidth>1150};})()`);
+     assert(layout.gaps.every(g=>Math.abs(g-18)<1),JSON.stringify(layout));
+     assert(Math.abs(layout.between-18)<1,JSON.stringify(layout));
+     assert.equal(layout.columns,layout.wide?2:1);
+     assert.equal(layout.background,layout.other);assert(layout.selectFits);
+   }
+ } finally {window.setContentSize(...originalSize);}
+ console.log('PASS Projektkarten: 18 px Abstand, responsive Spalten, Hell- und Dunkelmodus, Dropdown bleibt in Karte');
  await run("window.registerwerkNavigate('settings');{const e=document.querySelector('#prefStartup');e.value='last';e.dispatchEvent(new Event('change'));}");
  await wait("document.querySelector('#prefStartup').value==='last'");
  if(process.env.REGISTERWERK_CAPTURE_DIR){
    await fs.mkdir(process.env.REGISTERWERK_CAPTURE_DIR,{recursive:true});window.show();
-   for(const [p,theme,width,height]of [['points','light',1500,1000],['connection','light',1500,1000],['settings','dark',1500,1000],['points','dark',1024,768],['help','dark',1024,768]]){
+   for(const [p,theme,width,height]of [['points','light',1500,1000],['connection','light',1500,1000],['settings','dark',1500,1000],['points','dark',1024,768],['help','dark',1024,768],['projects','light',1500,1000],['projects','dark',1024,768]]){
      window.setSize(width,height);await run(`window.registerwerkNavigate('settings');{const e=document.querySelector('#prefTheme');e.value='${theme}';e.dispatchEvent(new Event('change'));}`);await wait(`document.documentElement.dataset.theme==='${theme}'`);await run(`window.registerwerkNavigate('${p}')`);
      await wait(`document.querySelector('#page-${p}').hidden===false`);await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');await new Promise(r=>setTimeout(r,250));
      await fs.writeFile(path.join(process.env.REGISTERWERK_CAPTURE_DIR,`${p}-${theme}-${width}.png`),(await window.webContents.capturePage()).toPNG());
