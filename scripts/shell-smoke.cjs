@@ -74,6 +74,8 @@ module.exports=async({window,appUrl,app})=>{
  try {
    for(const [theme,width] of [['light',1500],['dark',1024],['dark',1500],['light',1024]]){
      window.setContentSize(width,850);
+     await wait(`Math.abs(innerWidth-${width})<2`);
+     console.log(`Layout-Prüfung: ${theme}, ${width} px`);
      await run(`window.registerwerkNavigate('settings');{const e=document.querySelector('#prefTheme');e.value='${theme}';e.dispatchEvent(new Event('change'));}`);
      await wait(`document.documentElement.dataset.theme==='${theme}'`);
      // Unlock the write page only in this disconnected test; never send a command.
@@ -82,7 +84,7 @@ module.exports=async({window,appUrl,app})=>{
      for(const name of ['connection','points','scan','registers','writes','diagnostics','monitor','projects','settings','help']){
        await run(`window.registerwerkNavigate('${name}')`);
        await wait(`!document.querySelector('#page-${name}').hidden`);
-       await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
+       // getBoundingClientRect forces layout even when the smoke window is hidden.
        const spacing=await run(`(()=>{const page=document.querySelector('#page-${name}'),r=e=>e.getBoundingClientRect(),visible=es=>[...es].filter(e=>e.getClientRects().length),cards=visible(page.children),gaps=cards.slice(1).map((e,i)=>r(e).top-r(cards[i]).bottom);
          const nested=visible(page.querySelectorAll('.shell-info-grid,.stats,.sequence-steps,.settings-rows,.help-pair')).map(grid=>{const children=visible(grid.children),pairs=[];for(let i=0;i<children.length;i++){for(let j=i+1;j<children.length;j++){const a=r(children[i]),b=r(children[j]);if(Math.abs(a.top-b.top)<1&&b.left>=a.right-1&&j===i+1)pairs.push(b.left-a.right);if(Math.abs(a.left-b.left)<1&&b.top>=a.bottom-1&&!children.slice(i+1,j).some(e=>Math.abs(r(e).left-a.left)<1))pairs.push(b.top-a.bottom);}}return {selector:grid.className,gap:getComputedStyle(grid).gap,pairs};});
          return {gaps,nested,overflow:cards.filter(e=>r(e).right>r(page).right+1).map(e=>e.id||e.className)};})()`);
@@ -92,7 +94,6 @@ module.exports=async({window,appUrl,app})=>{
      }
      await run("window.registerwerkNavigate('projects')");
      await wait("!document.querySelector('#catalogRefresh').disabled");
-     await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
      const layout=await run(`(()=>{const page=document.querySelector('#page-projects'),grid=page.querySelector('.project-card-grid'),catalog=grid.firstElementChild,tx=grid.lastElementChild,select=document.querySelector('#catalogSelect'),rect=e=>e.getBoundingClientRect(),cards=[...page.children].filter(e=>e.getClientRects().length),gaps=cards.slice(1).map((e,i)=>rect(e).top-rect(cards[i]).bottom);
        return {gaps,between:innerWidth>1150?rect(tx).left-rect(catalog).right:rect(tx).top-rect(catalog).bottom,background:getComputedStyle(catalog).backgroundColor,other:getComputedStyle(tx).backgroundColor,selectFits:rect(select).right<=rect(catalog).right&&rect(select).left>=rect(catalog).left,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,wide:innerWidth>1150};})()`);
      assert(layout.gaps.every(g=>Math.abs(g-18)<1),JSON.stringify(layout));
@@ -101,7 +102,6 @@ module.exports=async({window,appUrl,app})=>{
      assert.equal(layout.background,layout.other);assert(layout.selectFits);
      await run("document.querySelector('[data-action=txOpenExport]').click()");
      await wait("document.querySelector('#txEditor').classList.contains('show')");
-     await run('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
      const txGaps=await run(`(()=>{const cards=[...document.querySelector('.tx-dialog').children].filter(e=>e.getClientRects().length),r=e=>e.getBoundingClientRect();return cards.slice(1).map((e,i)=>r(e).top-r(cards[i]).bottom);})()`);
      assert(txGaps.every(g=>Math.abs(g-18)<1),'TX-Dialog: '+JSON.stringify(txGaps));
      await run("document.querySelector('#txClose').click()");
