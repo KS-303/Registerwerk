@@ -127,7 +127,7 @@ module.exports=async({window,appUrl,app})=>{
  // that temporary test copy before reloading; normal app unload protection is
  // restored by the new renderer and remains covered by the TX smoke tests.
  assert.equal(await run("window.registerwerkUI.snapshot().connected"),false);
- await run("window.registerwerkTxUnsaved=()=>false");
+ await run("window.registerwerkTxUnsaved=()=>false; true");
  await window.loadURL(appUrl);
  await wait('!!window.registerwerkNavigate');
 };
