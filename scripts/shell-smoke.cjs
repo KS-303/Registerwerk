@@ -104,7 +104,10 @@ module.exports=async({window,appUrl,app})=>{
      await wait("document.querySelector('#txEditor').classList.contains('show')");
      const txGaps=await run(`(()=>{const cards=[...document.querySelector('.tx-dialog').children].filter(e=>e.getClientRects().length),r=e=>e.getBoundingClientRect();return cards.slice(1).map((e,i)=>r(e).top-r(cards[i]).bottom);})()`);
      assert(txGaps.every(g=>Math.abs(g-18)<1),'TX-Dialog: '+JSON.stringify(txGaps));
+     assert.equal(await run("window.registerwerkTxUnsaved()"),false);
+     assert.match(await run("window.registerwerkUpdateBlockReason()"),/Vorlagenansicht schließen/);
      await run("document.querySelector('#txClose').click()");
+     assert.equal(await run("window.registerwerkUpdateIdle()"),true);
    }
  } finally {
    window.setContentSize(...originalSize);
@@ -123,11 +126,19 @@ module.exports=async({window,appUrl,app})=>{
    }
  }
  await run("window.registerwerkNavigate('points')");
- // Layout tests create an unsaved TX copy from a synthetic project. Discard only
- // that temporary test copy before reloading; normal app unload protection is
- // restored by the new renderer and remains covered by the TX smoke tests.
- assert.equal(await run("window.registerwerkUI.snapshot().connected"),false);
- await run("window.registerwerkTxUnsaved=()=>false; true");
+ // Actual edits still block the update even after closing the editor.
+ await run("document.querySelector('#txOpenExport').click(); {const el=document.querySelector('#txFunction');el.value='Teständerung';el.dispatchEvent(new Event('input',{bubbles:true}));} document.querySelector('#txClose').click()");
+ assert.equal(await run("window.registerwerkUpdateIdle()"),false);
+ assert.match(await run("window.registerwerkUpdateBlockReason()"),/ungespeicherte Änderungen/);
+ const pointsBeforeDiscard=await run("window.registerwerkUI.snapshot().points");
+ await run("document.querySelector('#txOpenExport').click(); {const original=window.confirm;window.confirm=()=>false;try{document.querySelector('#txDiscard').click();}finally{window.confirm=original;}}");
+ assert.equal(await run("window.registerwerkTxUnsaved()"),true);
+ assert.equal(await run("document.querySelector('#txFunction').value"),'Teständerung');
+ await run("{const original=window.confirm;window.confirm=()=>true;try{document.querySelector('#txDiscard').click();}finally{window.confirm=original;}}");
+ assert.equal(await run("window.registerwerkTxUnsaved()"),false);
+ assert.equal(await run("window.registerwerkUpdateIdle()"),true);
+ assert.equal(await run("window.registerwerkUI.snapshot().points"),pointsBeforeDiscard);
+ console.log('PASS Update-Freigabe: TX-Vorschau ohne Änderung, echter Entwurf gesperrt, Verwerfen mit Bestätigung');
  await window.loadURL(appUrl);
  await wait('!!window.registerwerkNavigate');
 };

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.4 – Verständliche Update-Freigabe
+
+- Update-Dialog nennt den tatsächlichen Sperrgrund statt pauschal eine Geräteverbindung zu melden.
+- Unbearbeitete TX-Vorschau blockiert nach dem Schließen kein Update. Bearbeitete TX-Vorlagen können exportiert oder bewusst verworfen werden.
+
 ## 0.4.3 – Einheitliche Arbeitsbereiche
 
 - Gemeinsames Kartenraster mit 18 px Abstand in allen Arbeitsbereichen und im TX-Vorlagendialog; ausgeblendete Elemente erzeugen keine Leerabstände.

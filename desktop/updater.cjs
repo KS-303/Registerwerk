@@ -48,13 +48,15 @@ class UpdateController {
     this.installPending = true;
     try {
       await this.verifyReady();
-      if (!(await this.canInstall())) {
-        this.set({ message: 'Installation gesperrt: Abfragen beenden und Geräteverbindung trennen.' });
+      const readiness = await this.canInstall();
+      if (readiness !== true) {
+        this.set({ message: 'Installation gesperrt: ' + (typeof readiness === 'string' && readiness ? readiness : 'Aktuellen Arbeitszustand prüfen und laufende Vorgänge beenden.') });
       } else if (await this.confirm(this.state.availableVersion)) {
         await this.verifyReady();
         // Check again after the native confirmation; communication may have started meanwhile.
-        if (!(await this.prepare())) {
-          this.set({ message: 'Installation gesperrt. Geräteverbindung trennen und offene Projekteingaben prüfen oder exportieren.' });
+        const prepared = await this.prepare();
+        if (prepared !== true) {
+          this.set({ message: 'Installation gesperrt: ' + (typeof prepared === 'string' && prepared ? prepared : 'Arbeitszustand oder lokale Sicherung prüfen.') });
         } else {
           this.set({ phase: 'installing', message: 'Registerwerk wird geschlossen und das Update installiert …' });
           this.schedule(() => { try { this.updater.quitAndInstall(false, true); } catch (error) { this.failed(error); } });

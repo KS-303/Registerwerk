@@ -1,4 +1,4 @@
-# Registerwerk 0.4.3
+# Registerwerk 0.4.4
 
 Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, Geräte suchen und gezielte Schreibbefehle ausführen. Unterstützt **Modbus RTU**, **Modbus TCP** und transparente **Ethernet-RTU-Brücken**, beispielsweise Waveshare RS485 TO ETH.
 
@@ -8,7 +8,7 @@ Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, 
 2. Setup ausführen.
 3. Registerwerk über Startmenü oder Desktopverknüpfung starten.
 
-Die installierte App kann beim Start im Hintergrund nach Updates suchen. **Download und Installation benötigen jeweils deine Zustimmung**; es gibt keinen ungefragten Neustart. Vor der Installation Verbindungen trennen und ungesicherte Vorlagen exportieren. Unter Einstellungen ist die automatische Updateprüfung abschaltbar.
+Die installierte App kann beim Start im Hintergrund nach Updates suchen. **Download und Installation benötigen jeweils deine Zustimmung**; es gibt keinen ungefragten Neustart. Vor der Installation Verbindungen trennen und bearbeitete TX-Vorlagen exportieren oder bewusst über „Vorlage verwerfen“ schließen. Der Update-Dialog nennt den konkreten Sperrgrund; eine geschlossene, unbearbeitete TX-Vorschau blockiert kein Update. Unter Einstellungen ist die automatische Updateprüfung abschaltbar.
 
 Versionen bis einschließlich 0.2.3 benötigen einmal ein aktuelles Setup, weil sie noch die frühere Signatursperre enthalten. Projektdateien vor einem Update als JSON sichern. Das Setup ist unsigniert; Windows kann warnen. Weitere Hinweise: [Sicherheit](SECURITY.md).
 
