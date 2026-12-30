@@ -1,6 +1,8 @@
 # Registerwerk
 
-**Entwicklungsstand auf Basis von 0.4.4** · Die folgenden Erweiterungen sind noch nicht veröffentlicht.
+**Windows-Testversion 0.5.0-test.1** · Kein reguläres Release.
+
+Das GitHub-Actions-Artefakt **Registerwerk-Windows-Ordner** vollständig entpacken und **Registerwerk Test.exe** starten. Der Test verwendet ein eigenes Windows-Profil unter `%APPDATA%\Registerwerk Test` und holt keine automatischen Updates. Die vorhandene Installation bleibt erhalten. Für einen Test mit eigenen Daten eine Projektkopie öffnen.
 
 Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, Geräte suchen und gezielte Schreibbefehle ausführen. Unterstützt **Modbus RTU**, **Modbus TCP** und transparente **Ethernet-RTU-Brücken**, beispielsweise Waveshare RS485 TO ETH.
 
@@ -101,7 +103,7 @@ Unter **Geräte und Daten → Projekte und Vorlagen** sind 26 Profile und die ei
 | VAV-Compact und NMV-D3 | Modbus-Variante und Sollwertquelle prüfen. Der Sollwert ist keine Stellungsrückmeldung. |
 | NovoCon S | Wortfolge und Einheit prüfen. Den FLOAT-Sollwert nur nach Abgleich der Variante manuell vorbereiten. |
 | Vaisala DMP7 und DMT340 | Prozessdruck und Normaldruck unterscheiden. Modbus-Option, Wortfolge, Adresse und verfügbare Messgrößen abgleichen. |
-| Atlas Copco | Fünf neutrale Statusbeispiele für Optimizer, Kompressor, Trockner, Stickstoffgenerator und Vakuum. Alle Abfragen sind anfangs deaktiviert. Zuordnung im lokalen Gateway-Export prüfen, passende Punkte einzeln aktivieren. |
+| Atlas Copco | Fünf neutrale Statusbeispiele für Optimizer, Kompressor, Trockner, Stickstoffgenerator und Vakuum. Die 51 Lesepunkte sind vorausgewählt. Vor der ersten Abfrage die Zuordnung mit dem lokalen Gateway-Export abgleichen. |
 
 Alle Profile beginnen mit Adresse 1. Die Kommunikationsparameter sind Startwerte. Die Geräteeinstellungen und den passenden Stand der Herstellerunterlagen vor der Verbindung prüfen.
 

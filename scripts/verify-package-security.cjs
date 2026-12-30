@@ -12,9 +12,10 @@ const { NtExecutable, NtExecutableResource } = builderRequire('resedit');
 const asar = builderRequire('@electron/asar');
 
 async function verifyPackage(directory) {
-  const exe = path.join(directory, 'Registerwerk.exe');
+  const testBuild = require('../package.json').version.includes('-test.');
+  const exe = path.join(directory, testBuild ? 'Registerwerk Test.exe' : 'Registerwerk.exe');
   const archive = path.join(directory, 'resources', 'app.asar');
-  assert.ok(fs.existsSync(exe), 'Registerwerk.exe fehlt. Zuerst Windows-App bauen.');
+  assert.ok(fs.existsSync(exe), path.basename(exe)+' fehlt. Zuerst Windows-App bauen.');
   assert.ok(fs.existsSync(archive), 'resources/app.asar fehlt.');
   const actual = await getCurrentFuseWire(exe);
   const expected = {

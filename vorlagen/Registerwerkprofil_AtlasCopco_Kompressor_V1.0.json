@@ -2,8 +2,8 @@
   "format": "registerwerk-modbus-rtu",
   "version": 3,
   "metadata": {
-    "deviceName": "AtlasCopco Kompressor",
-    "notes": "Neutrales Beispiel für Modbus TCP. Keine allgemeingültige Registerkarte. Startwerte und jeden Status mit dem lokalen Gateway-Export abgleichen. Erst danach passende Punkte aktivieren. Keine Schaltbefehle hinterlegt."
+    "deviceName": "Atlas Copco · Kompressor",
+    "notes": "Modbus TCP · Statuspunkte sind zum Lesen ausgewählt. Startwerte, Adressen und Funktionen vor der ersten Abfrage mit dem lokalen Gateway-Export abgleichen. Keine Schaltbefehle hinterlegt."
   },
   "settings": {
     "transport": "tcp",
@@ -30,7 +30,7 @@
   },
   "points": [
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Kommunikation OK",
       "device": 1,
       "func": "02",
@@ -44,7 +44,7 @@
       "usage": "core"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Abfrage abgeschlossen",
       "device": 1,
       "func": "02",
@@ -58,7 +58,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Zustand unbekannt",
       "device": 1,
       "func": "02",
@@ -72,7 +72,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Nicht verfügbar",
       "device": 1,
       "func": "02",
@@ -86,7 +86,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Gestoppt",
       "device": 1,
       "func": "02",
@@ -100,7 +100,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Leerlauf",
       "device": 1,
       "func": "02",
@@ -114,7 +114,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Lastbetrieb",
       "device": 1,
       "func": "02",
@@ -128,7 +128,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Vorwarnung",
       "device": 1,
       "func": "02",
@@ -142,7 +142,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Warnung",
       "device": 1,
       "func": "02",
@@ -156,7 +156,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Abschaltwarnung",
       "device": 1,
       "func": "02",
@@ -170,7 +170,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Abschaltung",
       "device": 1,
       "func": "02",
@@ -184,7 +184,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Wartung",
       "device": 1,
       "func": "02",
@@ -198,7 +198,7 @@
       "usage": "optional"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Startfehler",
       "device": 1,
       "func": "02",

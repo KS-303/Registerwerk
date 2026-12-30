@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, master]
+    branches: [main, master, 'feature/0.5.0-tx-open']
     tags: ['v*']
   pull_request:
 
@@ -71,7 +71,7 @@ jobs:
 
   release:
     needs: windows
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && inputs.release)
+    if: ${{ !contains(needs.windows.outputs.version, '-test.') && ((github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))) || (github.event_name == 'workflow_dispatch' && inputs.release)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

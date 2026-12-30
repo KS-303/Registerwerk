@@ -17,10 +17,13 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'registerwerk', privileges: {
 
 // Only developer source runs may enter the smoke test. Packaged builds cannot.
 const smoke = !app.isPackaged && process.argv.includes('--smoke-test');
-app.setName('Registerwerk');
-app.setPath('userData', path.join(app.getPath('appData'), 'Registerwerk'));
+const testBuild = app.getVersion().includes('-test.');
+const profile = testBuild ? 'Registerwerk Test' : 'Registerwerk';
+app.setName(profile);
+app.setPath('userData', path.join(app.getPath('appData'), profile));
 if (smoke && process.env.REGISTERWERK_SMOKE_DATA) app.setPath('userData', process.env.REGISTERWERK_SMOKE_DATA);
-app.setAppUserModelId('de.kevinschmidt.registerwerk');
+app.setPath('sessionData', app.getPath('userData'));
+app.setAppUserModelId(testBuild ? 'de.registerwerk.test' : 'de.kevinschmidt.registerwerk');
 const { localProtection, userKey } = require('./local-protection.cjs');
 let preferences;
 const projectCatalog = catalogPaths(app.getPath('userData'), process.resourcesPath, app.isPackaged);
@@ -128,7 +131,7 @@ async function createWindow() {
   });
   Menu.setApplicationMenu(null);
   selection = new PortSelection(sendPorts);
-  const mode = !app.isPackaged ? 'development' : process.platform !== 'win32' ? 'unsupported' :
+  const mode = !app.isPackaged ? 'development' : testBuild ? 'folder' : process.platform !== 'win32' ? 'unsupported' :
     process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' :
       fsSync.existsSync(path.join(path.dirname(process.execPath), 'Uninstall Registerwerk.exe')) ? 'installed' : 'folder';
   const updater = mode === 'installed' ? require('electron-updater').autoUpdater : null;

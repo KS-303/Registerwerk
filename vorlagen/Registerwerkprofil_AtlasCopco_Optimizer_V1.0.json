@@ -2,8 +2,8 @@
   "format": "registerwerk-modbus-rtu",
   "version": 3,
   "metadata": {
-    "deviceName": "AtlasCopco Optimizer",
-    "notes": "Neutrales Beispiel für Modbus TCP. Keine allgemeingültige Registerkarte. Startwerte und jeden Status mit dem lokalen Gateway-Export abgleichen. Erst danach passende Punkte aktivieren. Keine Schaltbefehle hinterlegt."
+    "deviceName": "Atlas Copco · Optimizer",
+    "notes": "Modbus TCP · Statuspunkte sind zum Lesen ausgewählt. Startwerte, Adressen und Funktionen vor der ersten Abfrage mit dem lokalen Gateway-Export abgleichen. Keine Schaltbefehle hinterlegt."
   },
   "settings": {
     "transport": "tcp",
@@ -30,7 +30,7 @@
   },
   "points": [
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Alarmabschaltung",
       "device": 1,
       "func": "02",
@@ -44,7 +44,7 @@
       "usage": "core"
     },
     {
-      "enabled": false,
+      "enabled": true,
       "name": "Reserve freigegeben",
       "device": 1,
       "func": "02",

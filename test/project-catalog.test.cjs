@@ -61,7 +61,7 @@ test('Ausgelieferte Vorlagen enthalten nur passive Profile ohne private Konfigur
     assert.equal(project.settings.parity,'none');
     assert(project.points.every(p=>Object.hasOwn(require('../source/profile-guide.js').labels,p.access)));
     assert(project.points.every(p=>['core','optional'].includes(p.usage)));
-    if(atlas)assert(project.points.every(p=>!p.enabled && p.func==='02'));
+    if(atlas)assert(project.points.every(p=>p.enabled===true && p.func==='02' && p.access==='read'));
     assert(!project.settings.tcpHost);
     assert.equal(project.settings.pollDelay,250);
     assert.equal(project.settings.sameDeviceAddress,true);
