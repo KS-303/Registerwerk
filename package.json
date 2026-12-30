@@ -1,7 +1,7 @@
 {
   "name": "registerwerk",
   "productName": "Registerwerk",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "description": "Modbus RTU- und TCP-Pruefwerkzeug fuer Windows",
   "author": "Kevin Schmidt",
   "private": true,
@@ -33,13 +33,55 @@
       "buildResources": "build"
     },
     "files": [
-      "desktop/**/*",
-      "renderer/**/*",
+      "desktop/local-protection.cjs",
+      "desktop/main.cjs",
+      "desktop/modbus-transport.cjs",
+      "desktop/port-selection.cjs",
+      "desktop/preload.cjs",
+      "desktop/project-catalog.cjs",
+      "desktop/settings.cjs",
+      "desktop/updater.cjs",
+      "renderer/app.css",
+      "renderer/app.js",
+      "renderer/desktop-ui.js",
+      "renderer/desktop.css",
+      "renderer/index.html",
+      "renderer/profile-guide.js",
+      "renderer/shell.css",
+      "renderer/shell.js",
+      "renderer/tx-rules.js",
       "build/icon.png",
       "package.json"
     ],
     "extraResources": [
-      { "from": "vorlagen", "to": "vorlagen", "filter": ["*.json"] }
+      { "from": "vorlagen", "to": "vorlagen", "filter": [
+        "Registerwerkprofil_ADL_TMK_V1.0.json",
+        "Registerwerkprofil_AtlasCopco_Kompressor_V1.0.json",
+        "Registerwerkprofil_AtlasCopco_Optimizer_V1.0.json",
+        "Registerwerkprofil_AtlasCopco_Stickstoffgenerator_V1.0.json",
+        "Registerwerkprofil_AtlasCopco_Trockner_V1.0.json",
+        "Registerwerkprofil_AtlasCopco_Vakuum_V1.0.json",
+        "Registerwerkprofil_Belimo_VAV-Compact_V1.0.json",
+        "Registerwerkprofil_Danfoss_NovoCon-S-AB-QM-DN10-32_V1.0.json",
+        "Registerwerkprofil_Danfoss_NovoCon-S-Basis_V1.0.json",
+        "Registerwerkprofil_EplusE_EE072_V1.0.json",
+        "Registerwerkprofil_Kampmann_KaControl-C1_V1.0.json",
+        "Registerwerkprofil_Kampmann_KaControl-MC1-MC2_V1.0.json",
+        "Registerwerkprofil_LOYTEC_L-STAT_V1.0.json",
+        "Registerwerkprofil_REMKO_WLT-EC_V1.0.json",
+        "Registerwerkprofil_Siemens_RDQ411MB_V1.0.json",
+        "Registerwerkprofil_SplusS_RTM1-RFTF-KFTF_V1.0.json",
+        "Registerwerkprofil_SplusS_THERMASGARD-RFTF1_V1.0.json",
+        "Registerwerkprofil_SplusS_THERMASGARD-TM65-T3_V1.0.json",
+        "Registerwerkprofil_TROX_NMV-D3_V1.0.json",
+        "Registerwerkprofil_Thermo-Tec_SP3-BMS-SP3_V1.0.json",
+        "Registerwerkprofil_Thermokon_NOVOS3-CO2-VOC-Temp-rH_V1.0.json",
+        "Registerwerkprofil_Thermokon_NOVOS7-Basis_V1.0.json",
+        "Registerwerkprofil_Thermokon_NOVOS7-CO2-Temp-rH_V1.0.json",
+        "Registerwerkprofil_Vaisala_DMP7_V1.0.json",
+        "Registerwerkprofil_Vaisala_DMT340_V1.0.json",
+        "Registerwerkprofil_WAREMA_6M230_V1.0.json"
+      ] }
     ],
     "win": {
       "icon": "build/icon.ico",
@@ -82,6 +124,11 @@
     "electron-updater": "6.8.11"
   },
   "overrides": {
-    "minimatch@>=7.0.0 <11.0.1": "11.0.1"
+    "minimatch@>=7.0.0 <11.0.25": "11.0.31",
+    "semver@7": "7.8.6",
+    "semver@6": "6.3.2",
+    "semver@5": "5.7.3",
+    "cross-spawn@7": "7.1.2",
+    "tar@7": "8.2.3"
   }
 }

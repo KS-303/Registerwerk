@@ -15,7 +15,7 @@ module.exports = async ({window, ses, app, appUrl}) => {
   };
   const readFixture = async (envName, fallback) => process.env[envName]
     ? fs.readFile(process.env[envName], 'utf8') : fallback;
-  const wrap = (points) => `<?xml version="1.0"?><TxOpen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="0103"><DocumentHeader Version="0201"><DocumentSummary><DocumentCompany>Test</DocumentCompany><DocumentCreated User="private"/></DocumentSummary><DocumentDelivery><DocumentSourceIdentifier>private-path</DocumentSourceIdentifier></DocumentDelivery></DocumentHeader><DocumentBody><ModuleCfg><SupportedItfs><Itf CLTag="STF" ItfVersion="01.10"/></SupportedItfs></ModuleCfg><ThirdBus BusType="RS485" ProtAppName="Modbus_HQ_V6.00" ProtAppRevision="000"><ThirdDevice FunctionName="Test" DevDesc="Test" DevCommSettings="9600,N,8,1,RS485T,0,0,RTU">${points}</ThirdDevice></ThirdBus></DocumentBody></TxOpen>`;
+  const wrap = (points) => `<?xml version="1.0"?><TxOpen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" Version="0103"><DocumentHeader Version="0201"><DocumentSummary><!--omit-marker--><DocumentCompany>Test</DocumentCompany><DocumentCreated User="private"/></DocumentSummary><DocumentDelivery><DocumentSourceIdentifier>private-path</DocumentSourceIdentifier></DocumentDelivery></DocumentHeader><DocumentBody><ModuleCfg><SupportedItfs><Itf CLTag="STF" ItfVersion="01.10"/></SupportedItfs></ModuleCfg><ThirdBus BusType="RS485" ProtAppName="Modbus_HQ_V6.00" ProtAppRevision="000"><ThirdDevice DevAddr="omit-marker" IBusChannelNr="omit-marker" FunctionName="Test" DevDesc="Test" DevCommSettings="9600,N,8,1,RS485T,0,0,RTU">${points}</ThirdDevice></ThirdBus></DocumentBody></TxOpen>`;
   const point = (name, resource, sys, tag, signal, set) => `<ThirdIo IoName="${name}" IoDesc="Test" IoResourceType="${resource}" IoSignalType="${sys}" IoUnit="" ObjectTag="${tag}" ThirdSignalType="${signal}" ThirdDefaultValue="0" ThirdRangeLow="0" ThirdRangeHigh="1" ThirdConversionSet="${set}"><ThirdIoParams><ThirdIoPar P1Name="NameRef" P2Val="10.0"/></ThirdIoParams></ThirdIo>`;
   const a = await readFixture('REGISTERWERK_TX_SAMPLE_A', wrap(point('A','4','90','8','UINT16','5;1;0;0')+point('B','2','93','3','UINT16','3;65;0;0')+point('C','4','90','8','UINT16','1;3;0;0')+point('D','4','90','8','UINT16','1;8;0;0')+point('E','3','90','6','BOOL','2;32;0;0')));
   const b = await readFixture('REGISTERWERK_TX_SAMPLE_B', wrap(point('Sp','2','93','3','UINT16/R15','16;0;0;0')+point('DovrMod','2','93','3','UINT16/R15','16;1;0;0')+point('PrVfl','1','93','1','UINT16/R15','3;7;0;0')+point('Err','1','93','1','UINT16','4;104;0;0')+point('VMin','2','93','3','UINT16/R15','16;105;0;0')+point('VMax','2','93','3','UINT16/R15','16;106;0;0')));
@@ -46,6 +46,21 @@ module.exports = async ({window, ses, app, appUrl}) => {
   const parse = (xml) => run(`(()=>{const d=new DOMParser().parseFromString(${JSON.stringify(xml)},'application/xml');const b=d.getElementsByTagName('ThirdBus')[0],dev=d.getElementsByTagName('ThirdDevice')[0];return {error:!!d.querySelector('parsererror'),busType:b?.getAttribute('BusType'),busComm:b?.getAttribute('BusCommSettings'),deviceComm:dev?.getAttribute('DevCommSettings'),protocol:b?.getAttribute('ProtAppName'),points:[...d.getElementsByTagName('ThirdIo')].map(x=>({name:x.getAttribute('IoName'),set:x.getAttribute('ThirdConversionSet'),signal:x.getAttribute('ThirdSignalType'),resource:x.getAttribute('IoResourceType'),attrs:Object.fromEntries([...x.attributes].map(a=>[a.name,a.value])),params:[...x.getElementsByTagName('ThirdIoPar')].map(p=>Object.fromEntries([...p.attributes].map(a=>[a.name,a.value])))})),source:[...d.getElementsByTagName('DocumentSourceIdentifier')].map(x=>x.textContent),user:[...d.querySelectorAll('DocumentCreated,DocumentLastModified')].map(x=>x.getAttribute('User')),header:[...d.querySelector('DocumentSummary').children].map(x=>x.localName)};})()`);
   await window.loadURL(appUrl);
   await wait("!!document.querySelector('#txFile')");
+  await wait("document.querySelectorAll('#txPreset option').length===27");
+  await run("window.confirm=()=>true;document.querySelector('#txOpenExport').click();document.querySelector('#txPreset').value='Registerwerkprofil_Thermo-Tec_SP3-BMS-SP3_V1.0.json';document.querySelector('#txPreset').dispatchEvent(new Event('change'));document.querySelector('#txPresetLoad').click()");
+  await wait("document.querySelector('#txFunction').value==='ArcSp3'");
+  await run("document.querySelector('#txControl').click();document.querySelector('#txModule').value='40';document.querySelector('#txUsed').value='30';document.querySelector('#txCheck').click()");
+  assert.match(await run("document.querySelector('#txError').textContent"),/Modulbelegung/);
+  await run("document.querySelector('#txUsed').value='29'");
+  const sp=await parse(await save('guided.ioopt'));
+  assert.equal(sp.points.length,11);
+  assert.deepEqual(sp.points.slice(-8).map(x=>x.set),Array.from({length:8},(_,i)=>'16;'+(1096+i)+';0;0'));
+  assert.equal(sp.busType,'RS485');
+  assert.equal(sp.busComm,'9600,N,8,1,RS485T,0,0,RTU');
+  assert.equal(sp.deviceComm,'9600,N,8,2,RS485T,0,0,RTU');
+  await run("document.querySelector('#txDiscard').click()");
+  await window.loadURL(appUrl);await wait("!!document.querySelector('#txFile')");
+  console.log('PASS SP3-Kompaktprofil direkt im TX-Editor, 11 Punkte mit Kapazitätskontrolle');
   await upload(a);
   assert.equal(await run("document.querySelectorAll('#txRows tr').length"),5);
   await run("document.querySelector('#txSelectNone').click();document.querySelectorAll('.tx-check')[0].click();document.querySelectorAll('.tx-check')[1].click();document.querySelector('#txBulkOptions input[value=\"/R15\"]').checked=true;document.querySelector('#txBulkOptions input[value=\"/S\"]').checked=true;document.querySelector('#txApplyOption').click();document.querySelector('#txAllowMismatch').checked=true");
@@ -56,7 +71,7 @@ module.exports = async ({window, ses, app, appUrl}) => {
   assert.equal(parsedA.error,false);assert.equal(parsedA.points.length,2);
   assert(parsedA.points.every(x=>/\/R15/.test(x.signal)&&/\/S/.test(x.signal)));
   assert.deepEqual(parsedA.source,['Registerwerk']);assert(parsedA.user.every(x=>x==='Registerwerk'));assert(parsedA.header.includes('DocumentCreated'));assert(parsedA.header.includes('DocumentLastModified'));
-  assert(!savedA.includes('private-path'));assert(!savedA.includes('User=\"private\"'));
+  assert(!savedA.includes('omit-marker'));assert(!savedA.includes('private-path'));assert(!savedA.includes('User=\"private\"'));
   await window.loadURL(appUrl);await wait("!!document.querySelector('#txFile')");await upload(savedA);
   assert.equal(await run("document.querySelectorAll('#txRows tr').length"),2);
   console.log('PASS IOOPT laden, Mehrfachauswahl, kombinierte Zusätze, Export und Wiederladen');
@@ -69,11 +84,11 @@ module.exports = async ({window, ses, app, appUrl}) => {
   }
   const savedB=await save('tx-b.ioopt'), parsedB=await parse(savedB), originalB=await parse(b);
   assert.deepEqual(parsedB.points,originalB.points);
-  assert.deepEqual([parsedB.busType,parsedB.busComm,parsedB.deviceComm,parsedB.protocol], [originalB.busType,originalB.busComm,originalB.deviceComm,originalB.protocol]);
+  assert.deepEqual([parsedB.busType,parsedB.busComm,parsedB.deviceComm,parsedB.protocol], [originalB.busType,originalB.busComm||originalB.deviceComm,originalB.deviceComm,originalB.protocol]);
   console.log('PASS Zweite IOOPT-Vorlage: alle sechs Konversionsdaten bleiben erhalten');
-  await run("window.confirm=()=>true;document.querySelector('#txNames').value='blank';document.querySelector('#txDescriptions').checked=false;document.querySelector('#txUnits').checked=false;document.querySelector('#txRanges').checked=false");
+  await run("window.confirm=()=>true;document.querySelector('#txNames').value='blank';document.querySelector('#txDescriptions').checked=false;document.querySelector('#txUnits').checked=false;document.querySelector('#txAllowMismatch').checked=true;document.querySelector('#txRanges').checked=false");
   const blank = await parse(await save('tx-blank.ioopt'));
-  assert(blank.points.every(p=>p.name==='' && p.attrs.IoDesc==='' && p.attrs.IoUnit==='' && !('ThirdRangeLow' in p.attrs)));
+  assert(blank.points.every(p=>p.name==='' && p.attrs.IoDesc==='' && p.attrs.IoUnit==='---' && !('ThirdRangeLow' in p.attrs)));
   console.log('PASS Optionale Namen, Beschreibungen, Einheiten und Wertebereiche');
   await window.loadURL(appUrl);await wait("!!document.querySelector('#txFile')");
   const convTypes=['UINT16','UINT32','UINT16','UINT16','UINT32','UINT32','UINT32','UINT32','SINT32','UINT16'];
@@ -145,14 +160,16 @@ module.exports = async ({window, ses, app, appUrl}) => {
 
 
   await window.loadURL(appUrl);await wait("!!document.querySelector('#projectFile')");
-  await run(`{const p={format:'registerwerk-modbus-rtu',version:3,settings:{transport:'tcp',tcpHost:'192.0.2.10',tcpPort:502},points:[{name:'TCP',device:1,func:'04',address:1,format:'UINT16'}]};const t=new DataTransfer();t.items.add(new File([JSON.stringify(p)],'test.json',{type:'application/json'}));const f=document.querySelector('#projectFile');f.files=t.files;f.dispatchEvent(new Event('change'));}`);
+  await run(`{const p={format:'registerwerk-modbus-rtu',version:3,settings:{transport:'tcp',tcpHost:'gateway.example',tcpPort:502},points:[{name:'TCP',device:1,func:'04',address:1,format:'UINT16'}]};const t=new DataTransfer();t.items.add(new File([JSON.stringify(p)],'test.json',{type:'application/json'}));const f=document.querySelector('#projectFile');f.files=t.files;f.dispatchEvent(new Event('change'));}`);
   await wait("document.querySelector('.name-input')?.value === 'TCP'");
   await run("document.querySelector('#txOpenExport').click()");
   assert.equal(await run("document.querySelector('#txBus').value"),'IPv4');
-  assert.equal(await run("document.querySelector('#txComm').value"),'');
+  assert.equal(await run("document.querySelector('#txComm').value"),',,,,IPv4,,,TCP/SD=1000');
   const tcpXml = await save('tx-tcp.ioopt'), tcpParsed = await parse(tcpXml);
   assert.equal(tcpParsed.error,false,tcpXml.slice(0,600));
-  assert.equal(tcpParsed.busType,'IPv4');
+  assert.equal(tcpParsed.busType,'RS485');
+  assert.equal(tcpParsed.busComm,',,,,IPv4,,,TCP');
+  assert.equal(tcpParsed.deviceComm,',,,,IPv4,,,TCP/SD=1000');
   assert.deepEqual(tcpParsed.header,['DocumentCompany','DocumentApplication','DocumentCreated','DocumentLastModified','DocumentVersion','DocumentRevision']);
   assert.deepEqual(tcpParsed.source,['Registerwerk']);assert.deepEqual(tcpParsed.user,['Registerwerk','Registerwerk']);
   console.log('PASS TCP-Projekt erhält keine erfundene serielle TX-Kommunikation');

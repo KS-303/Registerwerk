@@ -3,7 +3,7 @@
   "version": 3,
   "metadata": {
     "deviceName": "TROX NMV-D3 · VAV-Regler",
-    "notes": "Lesende Klappenposition über FC03 an Protokolladresse 4 mit Faktor 0,01. Keine Stellbefehle enthalten. Gerätevariante und Skalierung am Gerät prüfen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+    "notes": "Lesende Klappenposition über FC03 an Protokolladresse 4 mit Faktor 0,01. Gerätevariante und Skalierung am Gerät prüfen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Das Laden sendet keine Befehle. Zugriffshinweise am Datenpunkt beachten. Sollwert nur für bestätigte MOD-Variante mit passender Registerliste verwenden."
   },
   "settings": {
     "transport": "rtu",
@@ -38,7 +38,10 @@
       "scale": 0.01,
       "offset": 0,
       "decimals": 1,
-      "bit": 0
+      "bit": 0,
+      "access": "command",
+      "guide": "vav",
+      "usage": "optional"
     }
   ]
 }

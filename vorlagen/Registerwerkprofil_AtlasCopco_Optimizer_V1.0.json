@@ -1,0 +1,61 @@
+{
+  "format": "registerwerk-modbus-rtu",
+  "version": 3,
+  "metadata": {
+    "deviceName": "Atlas Copco · Optimizer",
+    "notes": "Modbus TCP · Statuspunkte sind zum Lesen ausgewählt. Startwerte, Adressen und Funktionen vor der ersten Abfrage mit dem lokalen Gateway-Export abgleichen. Keine Schaltbefehle hinterlegt."
+  },
+  "settings": {
+    "transport": "tcp",
+    "baud": 9600,
+    "parity": "none",
+    "dataBits": 8,
+    "stopBits": 1,
+    "timeout": 1200,
+    "guard": 180,
+    "pollDelay": 250,
+    "roundDelay": 1000,
+    "regOffset": 0,
+    "addressBase": "zero",
+    "scanFrom": 1,
+    "scanTo": 247,
+    "scanFunctions": [
+      "02"
+    ],
+    "scanAddress": 0,
+    "scanTimeout": 250,
+    "skipErrors": true,
+    "sameDeviceAddress": true,
+    "tcpPort": 502
+  },
+  "points": [
+    {
+      "enabled": true,
+      "name": "Alarmabschaltung",
+      "device": 1,
+      "func": "02",
+      "address": 0,
+      "format": "BOOL",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0,
+      "access": "read",
+      "usage": "core"
+    },
+    {
+      "enabled": true,
+      "name": "Reserve freigegeben",
+      "device": 1,
+      "func": "02",
+      "address": 1,
+      "format": "BOOL",
+      "scale": 1,
+      "offset": 0,
+      "decimals": 0,
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
+    }
+  ]
+}

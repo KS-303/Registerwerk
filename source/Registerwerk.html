@@ -87,6 +87,22 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
 #writeSequence>summary,#writeOverview>summary{cursor:pointer}#writeSequence>summary::before,#writeOverview>summary::before{content:"▸"}#writeSequence[open]>summary::before,#writeOverview[open]>summary::before{content:"▾"}#sequenceDevice{max-width:300px}.sequence-range{padding:10px 12px;margin:12px 0;border:1px solid var(--line);border-radius:8px}.sequence-range [hidden]{display:none!important}.sequence-range .two{max-width:640px;margin-top:12px}.sequence-range label{font-size:13px}.sequence-panel .point-toolbar{margin-top:14px}.sequence-panel td{vertical-align:top}.sequence-panel td input:not([type=checkbox]),.sequence-panel td select{min-width:110px}.sequence-panel td label{display:block;font-size:12px;margin:4px 0}.sequence-preview{max-height:45vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}.sequence-panel fieldset:disabled{opacity:.65}
 .sequence-range #sequenceRangeFields{max-width:640px;margin-top:12px}.sequence-range #sequenceTargetMode,.sequence-range #sequenceList{width:100%;height:36px;border:1px solid #c9d3da;border-radius:6px;background:var(--paper);color:var(--ink);padding:6px 9px}.sequence-range #sequenceTargetMode:focus,.sequence-range #sequenceList:focus{outline:2px solid #b8ded9;border-color:var(--teal)}.sequence-range #sequenceList[aria-invalid="true"]{border-color:var(--red)}
 .catalog-dialog{max-width:680px;max-height:min(85vh,760px);overflow:auto}.catalog-selection{display:flex;align-items:end;gap:8px;flex-wrap:wrap;margin:12px 0}.catalog-selection .field{flex:1 1 220px;min-width:0;margin:0}.catalog-selection select{width:100%;min-width:0;max-width:100%;height:38px;overflow:hidden;text-overflow:ellipsis}.catalog-selection .btn{min-height:38px}.catalog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.catalog-inline #catalogClose{display:none}.catalog-inline #catalogStatus{margin:8px 0 0}.catalog-inline #catalogAvailability{margin:8px 0 0}
+.rw-access{display:block;width:fit-content;max-width:100%;margin:3px 0 0;padding:2px 6px;border:0;border-radius:4px;background:var(--wash);color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+.rw-access:hover,.rw-access:focus-visible{text-decoration:underline}
+.rw-access:is(.rw-direct,.rw-block,.rw-command){color:#07594d;background:#d7f4ed}
+.rw-access:is(.rw-service,.rw-config,.rw-floatPair){color:#784205;background:#ffedc8}
+.rw-access.rw-unknown{color:#4d4983;background:#eae7fb}
+dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:var(--paper);color:var(--ink)}
+.rw-review p{line-height:1.55}.rw-review output{display:block;margin:10px 0;font-weight:600}
+.rw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rw-review label{display:grid;gap:4px}.rw-review :is(input,select){width:100%;min-height:32px}
+.rw-review button[hidden]{display:none}
+.rw-role{display:block;color:var(--muted);font-size:10px}
+.tx-dialog #txUnit[hidden],.tx-dialog #txControl[hidden]{display:none}
+.tx-dialog #txUnitHelp{white-space:normal}
+.tx-dialog .rw-steps,.tx-dialog .tx-actions{align-items:center;gap:8px;flex-wrap:wrap}
+.tx-dialog .tx-help[open] .tx-options{margin:12px 0}
+.tx-dialog #txPreset{width:min(310px,100%);height:34px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--paper)}
 </style>
 </head>
 <body>
@@ -105,7 +121,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
         <div class="card-head"><span class="step">1</span><h3>Verbindung</h3></div>
         <div class="card-body">
           <div class="field"><label for="transport">Verbindungsart</label><select id="transport"><option value="rtu" selected>RTU · USB-RS485</option><option value="tcp">Modbus TCP · direkt zum Gerät</option><option value="ethRtu">Ethernet-RTU-Brücke · z. B. Waveshare</option></select></div>
-          <div id="tcpSettings" class="two hidden"><div class="field"><label for="tcpHost">IP-Adresse / Hostname</label><input id="tcpHost" type="text" placeholder="192.168.0.10" autocomplete="off"></div><div class="field"><label for="tcpPort">TCP-Port</label><input id="tcpPort" type="number" min="1" max="65535" value="502"></div></div>
+          <div id="tcpSettings" class="two hidden"><div class="field"><label for="tcpHost">IP-Adresse / Hostname</label><input id="tcpHost" type="text" placeholder="gateway.example" autocomplete="off"></div><div class="field"><label for="tcpPort">TCP-Port</label><input id="tcpPort" type="number" min="1" max="65535" value="502"></div></div>
           <fieldset id="serialSettings" class="serial-settings"><div class="two"><div class="field"><label for="baud">Baudrate</label><select id="baud"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div><div class="field"><label for="parity">Parität</label><select id="parity"><option value="none" selected>Keine (N)</option><option value="even">Gerade (E)</option><option value="odd">Ungerade (O)</option></select></div></div>
           <div class="two"><div class="field"><label for="dataBits">Datenbits</label><select id="dataBits"><option selected>8</option></select></div><div class="field"><label for="stopBits">Stopbits</label><select id="stopBits"><option selected>1</option><option>2</option></select></div></div></fieldset>
           <details class="advanced"><summary>Erweiterte Verbindungseinstellungen</summary><div class="two"><div class="field"><label for="timeout">Antwort-Timeout</label><input id="timeout" type="number" min="100" max="30000" value="1200"><p class="hint">Millisekunden</p></div><div class="field"><label for="guard">Sicherheitsabstand</label><input id="guard" type="number" min="50" max="5000" value="180"><p class="hint">Pause nach Fehlern</p></div></div></details><p id="transportHint" class="hint">RTU verwendet 8 Datenbits. Für RS485 bitte einen Adapter mit automatischer Senderichtungsumschaltung nutzen; die App steuert RTS nicht.</p>
@@ -128,7 +144,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       <section class="card">
         <div class="card-head"><span class="step">3</span><h3>Datenpunkte und Messwerte</h3></div>
         <div class="card-body work-head"><div class="point-toolbar"><button id="addPoint" class="btn">＋ Datenpunkt hinzufügen</button><button id="clearPoints" class="btn danger" type="button" title="Entfernt nach Bestätigung alle Datenpunkte aus der Liste.">Datenpunktliste leeren</button><button id="openDiagnostics" class="btn" type="button" title="Kommunikationsstatistik, Trend und Adressprüfung öffnen">Statistik / Trend</button><button id="openScan" class="btn" disabled>Bus Scan</button><button id="openBlock" class="btn" disabled>Registerbereich lesen</button><button id="openWrite" class="btn" disabled>Schreibbefehl</button></div><div class="field" style="margin:0"><label class="checkbox-option"><input id="sameDeviceAddress" type="checkbox" aria-describedby="sameDeviceAddressHint"><span>Alle Geräteadressen gleich</span></label><p id="sameDeviceAddressHint" class="hint">Übernimmt die Geräteadresse aus der ersten Zeile (Spalte „Gerät“, 1–247) für alle Datenpunkte, auch neu hinzugefügte.</p></div><div class="read-toolbar"><span class="subhead">Leseabfragen</span><button id="readOnce" class="btn" disabled>Einmal abfragen</button><button id="start" class="btn primary" disabled>Messlauf starten</button><button id="stop" class="btn stop hidden">Messlauf stoppen</button><button id="releaseBus" class="btn" type="button" disabled title="Busruhe abwarten (mindestens Timeout oder 250 ms, höchstens dreifache Wartezeit). Abbrechen ist jederzeit möglich. Es wird kein Telegramm gesendet.">Bus freigeben</button><button id="cancelReleaseBus" class="btn danger hidden" type="button" title="Warten auf Busruhe abbrechen; COM-Verbindung bleibt geöffnet.">Freigabe abbrechen</button><span id="recoveryState" class="hint" role="status" aria-live="polite"></span></div></div>
-        <details class="point-tools-panel"><summary>Suche und Mehrfachbearbeitung</summary><div class="point-tools" aria-label="Datenpunkte suchen und bearbeiten"><label>Suche <input id="pointSearch" type="search" placeholder="Name, Gerät oder Adresse"></label><label>Anzeige <select id="pointFilter"><option value="all">Alle</option><option value="active">Aktiv</option><option value="error">Mit Fehler</option></select></label><label>Mehrfachaktion <select id="bulkAction"><option value="">Auswählen …</option><option value="enable">Aktivieren</option><option value="disable">Deaktivieren</option><option value="device">Geräteadresse ändern</option><option value="function">Funktion ändern</option></select></label><button type="button" class="btn" id="bulkApply">Auf Auswahl anwenden</button><span id="bulkStatus" class="hint" role="status">Zeilen rechts auswählen.</span></div></details><div class="tablewrap"><table><thead><tr><th title="Legt fest, ob der Datenpunkt abgefragt wird.">Ein</th><th title="Frei wählbarer Name des Datenpunkts.">Bezeichnung</th><th title="RTU: Slave-ID 1–247. Modbus TCP: Unit-ID 0–255 gemäß Gerätehandbuch.">Gerät</th><th title="Funktionscode und Registerbereich.">Bereich</th><th title="Startadresse; Basis und Offset werden anschließend berücksichtigt.">Adresse</th><th title="Datentyp sowie gegebenenfalls Byte-Reihenfolge.">Format</th><th title="Bitnummer eines Registerworts; für Coils nicht nötig.">Bit</th><th title="Skalierungsfaktor des Registers. Beispiel: Rohwert 216 entspricht bei Faktor 0,1 dem Gerätewert 21,6.">Faktor</th><th title="Wird nach Faktor und Rohwert addiert.">Offset</th><th title="Anzahl der angezeigten Nachkommastellen.">Stellen</th><th title="Skalierter und formatierter Messwert.">Wert</th><th title="Unskalierter Rohwert aus dem Register, hexadezimal dargestellt.">Rohwert</th><th>Status</th><th></th></tr></thead><tbody id="pointRows"></tbody></table><div id="empty" class="blank"><strong>Hier beginnt deine Registerliste</strong>Lege einen Datenpunkt an, zum Beispiel Holding Register 1000, Gerät 1.</div></div>
+        <details class="point-tools-panel"><summary>Suche und Mehrfachbearbeitung</summary><div class="point-tools" aria-label="Datenpunkte suchen und bearbeiten"><label>Suche <input id="pointSearch" type="search" placeholder="Name, Gerät oder Adresse"></label><label>Anzeige <select id="pointFilter"><option value="all">Alle</option><option value="active">Aktiv</option><option value="error">Mit Fehler</option><option value="write">Schreibweg</option><option value="service">Konfiguration / Service</option><option value="unknown">Zugriff offen</option><option value="pending">Praxisprüfung offen</option><option value="deviation">Abweichung</option></select></label><button type="button" id="reviewSummary" class="btn" title="Nur Summen ohne Namen, Adressen oder Messwerte exportieren">Prüfstand</button><label>Mehrfachaktion <select id="bulkAction"><option value="">Auswählen …</option><option value="enable">Aktivieren</option><option value="disable">Deaktivieren</option><option value="device">Geräteadresse ändern</option><option value="function">Funktion ändern</option></select></label><button type="button" class="btn" id="bulkApply">Auf Auswahl anwenden</button><span id="bulkStatus" class="hint" role="status">Zeilen rechts auswählen.</span></div></details><div class="tablewrap"><table><thead><tr><th title="Legt fest, ob der Datenpunkt abgefragt wird.">Ein</th><th title="Frei wählbarer Name des Datenpunkts.">Bezeichnung</th><th title="RTU: Slave-ID 1–247. Modbus TCP: Unit-ID 0–255 gemäß Gerätehandbuch.">Gerät</th><th title="Funktionscode und Registerbereich.">Bereich</th><th title="Startadresse; Basis und Offset werden anschließend berücksichtigt.">Adresse</th><th title="Datentyp sowie gegebenenfalls Byte-Reihenfolge.">Format</th><th title="Bitnummer eines Registerworts; für Coils nicht nötig.">Bit</th><th title="Skalierungsfaktor des Registers. Beispiel: Rohwert 216 entspricht bei Faktor 0,1 dem Gerätewert 21,6.">Faktor</th><th title="Wird nach Faktor und Rohwert addiert.">Offset</th><th title="Anzahl der angezeigten Nachkommastellen.">Stellen</th><th title="Skalierter und formatierter Messwert.">Wert</th><th title="Unskalierter Rohwert aus dem Register, hexadezimal dargestellt.">Rohwert</th><th>Status</th><th></th></tr></thead><tbody id="pointRows"></tbody></table><div id="empty" class="blank"><strong>Hier beginnt deine Registerliste</strong>Lege einen Datenpunkt an, zum Beispiel Holding Register 1000, Gerät 1.</div></div>
         <div class="table-foot"><span id="portSummary">RTU · kein Port ausgewählt</span><span class="spacer"></span><span id="addressBaseSummary">Datenpunkt-Adressen: 0-basiert</span><span id="pointCount">0 Datenpunkte</span></div>
       </section>
       <section class="card diag-panel hidden" id="diagnosticsPanel" aria-label="Statistik und Trend"><div class="card-head"><span class="step">↗</span><h3>Statistik, Trend und Adressen</h3><span class="grow"></span><button id="closeDiagnostics" class="btn subtle" type="button">Schließen</button></div><div class="card-body">
@@ -156,9 +172,9 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     </section>
   </div>
 </main>
-<div class="veil" id="exportDialog"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle"><h3 id="exportTitle">Projektdatei exportieren</h3><p>Dateiname und optionale Gerätehinweise für den Import festlegen.</p><div class="field"><label for="exportFilename">Dateiname</label><input id="exportFilename" type="text" maxlength="100" value="registerwerk-projekt" autocomplete="off"><p class="hint">Die Endung .json wird automatisch ergänzt.</p><p id="exportPreview" class="filename-preview">registerwerk-projekt.json</p></div><div class="field"><label for="projectDeviceName">Gerät / Projekt</label><input id="projectDeviceName" type="text" maxlength="80" placeholder="z. B. Thermokon NOVOS 7 · Anlage Nord"><p class="hint">Hersteller, Typ oder Anlagenbezeichnung.</p></div><div class="field"><label for="projectNotes">Hinweise und Besonderheiten</label><textarea id="projectNotes" maxlength="2000" placeholder="z. B. Slave-ID 7, 19200 Baud, Registeroffset −1. FC 04 verwenden; Sensorwert ist in 0,1 °C."></textarea><p class="hint">Diese Hinweise werden in der Projektdatei gespeichert und beim Import angezeigt. COM-Port-Freigaben werden nicht mitexportiert.</p></div><div id="exportError" class="alert error" hidden></div><div class="dialog-actions"><button id="cancelExport" class="btn" type="button">Abbrechen</button><button id="confirmExport" class="btn primary" type="button">Exportieren</button></div></div></div>
+<div class="veil" id="exportDialog"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle"><h3 id="exportTitle">Projektdatei exportieren</h3><p>Dateiname und optionale Gerätehinweise für den Import festlegen.</p><div class="field"><label for="exportFilename">Dateiname</label><input id="exportFilename" type="text" maxlength="100" value="registerwerk-projekt" autocomplete="off"><p class="hint">Die Endung .json wird automatisch ergänzt.</p><p id="exportPreview" class="filename-preview">registerwerk-projekt.json</p></div><div class="field"><label for="projectDeviceName">Gerät / Projekt</label><input id="projectDeviceName" type="text" maxlength="80" placeholder="z. B. Thermokon NOVOS 7 · Anlage Nord"><p class="hint">Hersteller, Typ oder Anlagenbezeichnung.</p></div><div class="field"><label for="projectNotes">Hinweise und Besonderheiten</label><textarea id="projectNotes" maxlength="2000" placeholder="z. B. Slave-ID 7, 19200 Baud, Registeroffset −1. FC 04 verwenden; Sensorwert ist in 0,1 °C."></textarea><p class="hint">Die JSON-Datei enthält Hinweise, Zieladressen und konfigurierte Schreibwerte im Klartext. Keine Zugangsdaten eintragen. Vor Weitergabe prüfen.</p></div><div id="exportError" class="alert error" hidden></div><div class="dialog-actions"><button id="cancelExport" class="btn" type="button">Abbrechen</button><button id="confirmExport" class="btn primary" type="button">Exportieren</button></div></div></div>
 <div class="veil" id="catalogDialog"><div id="catalogPanel" class="dialog catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalogTitle"><h3 id="catalogTitle">Gerätevorlagen</h3><p>Mitgelieferte oder eigene Geräteprofile auswählen und in die Arbeitsliste laden.</p><div class="catalog-selection"><div class="field"><label for="catalogSelect" title="Mitgelieferte und eigene JSON-Profile. Mit der Tastatur nach dem Namensanfang springen.">Profil auswählen</label><select id="catalogSelect" aria-describedby="catalogStatus" title="Geräteprofil auswählen. Erst mit Öffnen wird die Arbeitsliste ersetzt."><option value="">Vorlage auswählen …</option></select></div><button id="catalogOpen" class="btn" type="button" disabled title="Eine Vorlage auswählen, um sie zu öffnen">Öffnen</button></div><div class="catalog-actions"><button id="catalogFolder" class="btn" type="button" title="Lokalen Ordner für eigene JSON-Projekte öffnen. Eigene Dateien bleiben bei Updates erhalten.">Projektordner öffnen</button><button id="catalogRefresh" class="btn" type="button" title="Mitgelieferte und eigene Dateien erneut einlesen, beispielsweise nach dem Hinzufügen einer JSON-Datei.">Aktualisieren</button><button id="catalogClose" class="btn" type="button" title="Vorlagenauswahl schließen, ohne ein Profil zu laden">Schließen</button></div><p id="catalogStatus" class="hint" role="status">Vorlagen werden beim Öffnen geladen.</p><p id="catalogAvailability" class="hint" hidden></p><div id="catalogError" class="alert error" hidden role="alert"></div></div></div>
-<details id="writeSequence" class="card sequence-panel"><summary class="card-head"><strong>Mehrere Schreibbefehle</strong></summary><div class="card-body sequence-steps">
+<details id="writeSequence" class="card sequence-panel"><summary class="card-head"><strong>Befehlssequenzen</strong></summary><div class="card-body sequence-steps">
 <section class="sequence-step" aria-labelledby="sequenceTargetHeading"><header class="sequence-step-head"><span class="sequence-step-number">1</span><div><h4 id="sequenceTargetHeading">Zielgeräte wählen</h4><p>Ein Gerät oder eine zusammenhängende Folge von Geräteadressen.</p></div><span class="sequence-help" tabindex="0" title="Die Zielgeräte gelten nur für diesen manuellen Durchlauf. Lesedatenpunkte und Projektvorlage behalten ihre eigenen Geräteadressen." aria-label="Hilfe zu Zielgeräten">?</span></header>
 <div id="sequenceSingleTarget" class="field sequence-target-input"><label for="sequenceDevice">Geräteadresse</label><input id="sequenceDevice" type="number" min="1" max="247" placeholder="Geräteadresse wählen" required title="Eine einzelne Modbus-Geräteadresse. Broadcast 0 ist hier gesperrt."></div>
 <div class="sequence-range"><label class="checkbox-option" title="Nur bei eingeschalteter Option werden mehrere Geräte bearbeitet. Jedes Gerät erhält die vollständige Befehlsliste in der angegebenen Reihenfolge."><input id="sequenceRangeEnabled" type="checkbox"><span>Mehrere Geräte nacheinander</span></label><div id="sequenceRangeFields" hidden><div class="field"><label for="sequenceTargetMode">Auswahl</label><select id="sequenceTargetMode" title="Zusammenhängender Bereich oder einzelne Geräteadressen in genau der eingegebenen Reihenfolge."><option value="range">Bereich von–bis</option><option value="list">Einzeladressen</option></select></div><div id="sequenceFromTo" class="two"><div class="field"><label for="sequenceFrom">Von</label><input id="sequenceFrom" type="number" min="1" max="247" title="Erste Geräteadresse der Folge, einschließlich dieser Adresse."></div><div class="field"><label for="sequenceTo">Bis</label><input id="sequenceTo" type="number" min="1" max="247" title="Letzte Geräteadresse der Folge, einschließlich dieser Adresse. Höchstens 100 Geräte."></div></div><div id="sequenceListField" class="field" hidden><label for="sequenceList">Geräteadressen</label><input id="sequenceList" type="text" placeholder="1;3;20;64" title="Bis zu 100 eindeutige Geräteadressen mit Semikolon trennen. Die Eingabereihenfolge bestimmt die Sendereihenfolge."><p class="hint">Mit Semikolon trennen, z. B. 1;3;20;64. Jede Adresse nur einmal.</p></div></div></div>
@@ -172,8 +188,8 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
 </div></details>
 <details id="writeOverview" class="card" hidden><summary>Schreibvorlagen</summary><div class="tablewrap"><table><tbody id="sequenceOverviewRows"></tbody></table></div></details>
 <div class="veil" id="sequenceConfirm"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sequenceConfirmTitle"><h3 id="sequenceConfirmTitle">Schreibfolge bestätigen</h3><p id="sequenceConfirmTarget"></p><div id="sequencePreview" class="sequence-preview"></div><p>Jeder Befehl wird einmal gesendet. Bei einem Fehler stoppt die Folge. Bereits ausgeführte Befehle werden nicht zurückgesetzt.</p><div class="dialog-actions"><button id="sequenceCancel" type="button" class="btn">Abbrechen</button><button id="sequenceExecute" type="button" class="btn primary">Jetzt einmal ausführen</button></div></div></div>
-<div class="veil" id="writeComposer"><div class="dialog"><h3>Schreibbefehl vorbereiten</h3><p>Der Befehl wird genau einmal gesendet. Prüfe die Gerätehandbuch-Adresse und den Wertebereich.</p><div class="write-grid"><div class="field"><label for="writeDevice">Geräteadresse (1–247)</label><input id="writeDevice" type="number" min="1" max="247" placeholder="z. B. 1" required></div><div class="field"><label for="writeFunction">Schreibfunktion</label><select id="writeFunction"><option value="06">06 · Einzelnes Register</option><option value="05">05 · Einzelnes Coil</option><option value="16">16 · Mehrere Register</option><option value="15">15 · Mehrere Coils</option></select></div><div class="field"><label for="writeAddress">Startadresse</label><input id="writeAddress" type="number" min="0" max="65535" placeholder="Registeradresse" required></div><div class="field" id="writeFormatField"><label for="writeFormat">Registerformat</label><select id="writeFormat"><option>UINT16</option><option>INT16</option><option>UINT32 ABCD</option><option>UINT32 BADC</option><option>UINT32 CDAB</option><option>UINT32 DCBA</option><option>INT32 ABCD</option><option>INT32 BADC</option><option>INT32 CDAB</option><option>INT32 DCBA</option><option>FLOAT32 ABCD</option><option>FLOAT32 BADC</option><option>FLOAT32 CDAB</option><option>FLOAT32 DCBA</option></select></div><div class="field"><label for="writeValues">Wert(e)</label><input id="writeValues" placeholder="Werte eingeben" required></div></div><p id="writeHint" class="hint">Ein Registerwert von 0 bis 65535.</p><div class="write-note">Schreibzugriffe können Anlagenzustände ändern. Nach der Bestätigung erfolgt keine automatische Wiederholung. Nach positiver Quittung wird der geschriebene Bereich zurückgelesen.</div><div class="dialog-actions" style="margin-top:16px"><button id="cancelCompose" class="btn">Abbrechen</button><button id="previewWrite" class="btn primary">Prüfen und fortfahren</button></div></div></div>
-<div class="veil" id="confirmWrite"><div class="dialog"><h3>Schreibbefehl bestätigen</h3><p id="confirmText">Prüfe Gerät, Adresse und Wert.</p><div class="dialog-actions"><button id="cancelWrite" class="btn">Abbrechen</button><button id="doWrite" class="btn primary">Schreibbefehl senden</button></div></div></div>
+<div class="veil" id="writeComposer"><div class="dialog"><h3>Schreibbefehl vorbereiten</h3><p>Prüfe Geräteadresse, Register und Wertebereich. Die Vorschau sendet nichts.</p><div class="write-grid"><div class="field"><label for="writeDevice">Geräteadresse (1–247)</label><input id="writeDevice" type="number" min="1" max="247" placeholder="z. B. 1" required></div><div class="field"><label for="writeFunction">Schreibfunktion</label><select id="writeFunction"><option value="06">06 · Einzelnes Register</option><option value="05">05 · Einzelnes Coil</option><option value="16">16 · Mehrere Register</option><option value="15">15 · Mehrere Coils</option></select></div><div class="field"><label for="writeAddress">Startadresse</label><input id="writeAddress" type="number" min="0" max="65535" placeholder="Registeradresse" required></div><div class="field" id="writeFormatField"><label for="writeFormat">Registerformat</label><select id="writeFormat"><option>UINT16</option><option>INT16</option><option>UINT32 ABCD</option><option>UINT32 BADC</option><option>UINT32 CDAB</option><option>UINT32 DCBA</option><option>INT32 ABCD</option><option>INT32 BADC</option><option>INT32 CDAB</option><option>INT32 DCBA</option><option>FLOAT32 ABCD</option><option>FLOAT32 BADC</option><option>FLOAT32 CDAB</option><option>FLOAT32 DCBA</option></select></div><div class="field"><label for="writeValues">Wert(e)</label><input id="writeValues" placeholder="Werte eingeben" required></div></div><p id="writeHint" class="hint">Ein Registerwert von 0 bis 65535.</p><div class="write-note">Schreibzugriffe können Anlagenzustände ändern. Nach der Bestätigung erfolgt keine automatische Wiederholung. Nach positiver Quittung wird der geschriebene Bereich zurückgelesen.</div><div class="dialog-actions" style="margin-top:16px"><button id="cancelCompose" class="btn">Abbrechen</button><button id="previewWrite" class="btn primary">Prüfen und fortfahren</button></div></div></div>
+<div class="veil" id="confirmWrite"><div class="dialog"><h3>Schreibbefehl bestätigen</h3><p id="confirmText">Prüfe Gerät, Adresse und Wert.</p><p id="confirmLock" role="status"></p><div class="dialog-actions"><button id="cancelWrite" class="btn">Abbrechen</button><button id="doWrite" class="btn primary">Schreibbefehl senden</button></div></div></div>
 <div class="veil" id="helpDialog">
   <div class="dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-describedby="helpSubtitle">
     <div class="help-header">
@@ -251,13 +267,14 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
           <h3>Projekte laden und sichern</h3>
           <ul>
             <li><strong>Projekt öffnen:</strong> Eine Registerwerk-JSON laden. Die aktuelle Datenpunktliste und die Einstellungen werden durch das Projekt ersetzt. Bis zu 500 Datenpunkte sind im Import zulässig.</li>
-            <li><strong>Gerätevorlagen unter „Projekte und Vorlagen“ (Windows-App):</strong> Im Dropdown sind mitgelieferte und eigene JSON-Profile getrennt gruppiert. Mit der Tastatur nach dem Namensanfang springen. Erst „Öffnen“ ersetzt die Arbeitsliste und ihre Projekteinstellungen. „Projektordner öffnen“ zeigt den Ablageort, „Aktualisieren“ liest neue Dateien ein. Eigene Dateien bleiben bei App-Updates erhalten. Die mitgelieferten Vorlagen verwenden Slave-ID 1 und 9600/8N1 als neutrale Startwerte, nicht als gesicherte Werkseinstellungen; die Hinweise nennen bekannte Abweichungen und unklare Varianten. Vorlagen verbinden kein Gerät automatisch und senden keine gespeicherten Schreibbefehle. Vor dem Lesen Gerät, Kommunikation und Funktionscode prüfen.</li>
+            <li><strong>Gerätevorlagen unter „Projekte und Vorlagen“ (Windows-App):</strong> Im Dropdown sind mitgelieferte und eigene JSON-Profile getrennt gruppiert. Mit der Tastatur nach dem Namensanfang springen. Erst „Öffnen“ ersetzt die Arbeitsliste und ihre Projekteinstellungen. „Projektordner öffnen“ zeigt den Ablageort, „Aktualisieren“ liest neue Dateien ein. Eigene Dateien bleiben bei App-Updates erhalten. Mitgelieferte Vorlagen nutzen als Startwert Adresse 1. Kommunikationsparameter und Gerätevariante vor dem Verbinden abgleichen. Vorlagen verbinden kein Gerät automatisch und senden keine gespeicherten Schreibbefehle. Vor dem Lesen Gerät, Kommunikation und Funktionscode prüfen.</li>
             <li><strong>Projekt exportieren:</strong> Dateinamen sowie optional Gerätebezeichnung und Hinweise eingeben. Gespeichert werden die Datenpunktkonfiguration und Einstellungen, einschließlich der beiden Checkboxen für gemeinsame Geräteadressen und Fehlerbehandlung.</li>
             <li><strong>Lokale Sicherung:</strong> Änderungen werden lokal gesichert. Beim Start kann eine von höchstens fünf Sitzungen oder eine neue Sitzung gewählt werden. Unter Einstellungen kann stattdessen die letzte oder eine neue Sitzung automatisch geladen werden. Unter Projekte lassen sich Sitzungen speichern, benennen und löschen. Dabei wird nie automatisch verbunden.</li>
           </ul>
           <div class="help-note"><p>Für einen anderen Rechner oder als verlässliche Arbeitskopie die JSON exportieren. Die lokale Sicherung hängt vom Browserspeicher ab. COM-Port und Browserfreigabe müssen am Zielrechner neu ausgewählt werden.</p></div>
           <details id="help-trend"><summary>Kommunikationsstatistik, Trend und Adressprüfung</summary><p>Öffne <strong>Statistik / Trend</strong> bei den Datenpunkten. Die Statistik zählt Leseversuche ab Übergabe an den Transport, nicht Scans oder manuelle Schreibbefehle. Erfolg, Timeout, Geräteausnahme, sonstige Fehler und Abbrüche werden getrennt aufgeführt. Eine Geräteausnahme bedeutet, dass das Gerät geantwortet, die Anfrage aber abgelehnt hat.</p><p><strong>Erfolg %</strong> berücksichtigt abgeschlossene erfolgreiche und fehlgeschlagene Versuche; Abbrüche und noch laufende Versuche zählen nicht. Die durchschnittliche Antwortzeit bezieht sich nur auf erfolgreiche Abfragen und umfasst auch die Übergabe zwischen Oberfläche und Transport.</p><p>Im <strong>Werteverlauf</strong> bis zu acht Punkte auswählen. Analoge Werte teilen sich eine automatische Skala; bei stark unterschiedlichen Einheiten oder Größenordnungen einzelne Kurven getrennt betrachten. Digitale Zustände erscheinen in eigenen Ein/Aus-Zeilen. Zeitraum und sichtbare Kurven können ausgewählt werden. Fehler erzeugen im Trend eine Lücke; der letzte gültige Tabellenwert bleibt als veraltet mit Uhrzeit stehen. Pro Punkt bleiben bis zu 600 Messungen im Arbeitsspeicher. Die Werte sind nicht dauerhaft gespeichert; Zurücksetzen löscht Statistik und Trend.</p><p><strong>Adressen prüfen</strong> zeigt nach Umrechnung von Adressbasis und Offset Überschneidungen. Unterschiedliche Bits im selben Register können beabsichtigt sein. Unterschiedliche Geräte oder Funktionsbereiche werden getrennt betrachtet. Die Prüfung ist ein Hinweis, kein Beweis, dass eine Geräteadresse korrekt ist.</p></details>
-          <details><summary>TXI2.OPEN-Punktvorlage erstellen und weiterbearbeiten</summary><p>Über <strong>Export → TXI2.OPEN - Vorlage exportieren</strong> Datenpunkte aus dem geöffneten Registerwerk-Projekt übernehmen. Mehrere Punkte auswählen, einzeln bearbeiten und Zusätze für die Auswahl hinzufügen oder entfernen. Bei <strong>IOOPT exportieren</strong> den Dateinamen und Speicherort wählen. Eine vorhandene Vorlage lässt sich über <strong>Export → TXI2.OPEN - Vorlage öffnen</strong> öffnen.</p><p>TX-Name, Beschreibung, Einheit, Funktionscode, Protokolladresse, Fremd-Signaltyp und Konversionsangaben vor dem Export prüfen. Beim Übernehmen werden Registerwerk-Bits 0–15 in TX-Bitpositionen 1–16 umgerechnet. Faktor und Offset werden nicht automatisch in IOOPT übernommen. Byte-Reihenfolgen ohne eindeutige Zuordnung müssen manuell geprüft werden.</p><p><strong>Hinweise und Fehler:</strong> Faktor und Offset werden nicht automatisch übertragen und müssen bei Bedarf im TX-Projekt eingerichtet werden. Fehlerhafte Eingaben werden beim Export in der Datenpunktübersicht und im jeweiligen Feld rot markiert. Über den Button in einer Fehlermeldung lässt sich der betroffene Datenpunkt direkt öffnen.</p><p><strong>Zusätze:</strong> Mehrere Datenpunkte und Zusätze auswählen, dann hinzufügen oder entfernen. Nicht jede Kombination ist zulässig; die Meldung erklärt, was geändert werden muss. TX-Typ, Modbus-Funktion und Datentyp müssen zusammenpassen.</p><p>Die erzeugte Datei im TX Open Tool importieren und prüfen. Insbesondere leere I/O-Namen, neue Vorlagen ohne Wertebereiche und die Funktionen der gewählten Protokollversion benötigen einen Praxistest.</p></details>
+          <details><summary>Zugriff und Praxisprüfung</summary><p>Unter der Bezeichnung zeigt jeder Punkt seinen Zugriff. Anklicken öffnet Hinweise und, falls vorhanden, die geführte Schreibvorbereitung. Bei „Offen“ fehlt eine eindeutige Schreibzuordnung. Konfiguration und Service getrennt prüfen.</p><p>Grün kennzeichnet einen vorbereitbaren Befehl. „Nur-Lesen“ bleibt aktiv. Eine Vorschau ist auch offline möglich. Senden erfordert eine Verbindung, Freigabe in den Einstellungen und Bestätigung. Erfolgreiches Rücklesen bestätigt den Registerinhalt. Die Wirkung am Gerät separat prüfen.</p><p>Die manuelle Bewertung gehört zum Projekt. Automatische Lese- und Rückleseprüfungen gelten für diese Sitzung. Unter „Suche und Mehrfachbearbeitung“ exportiert „Prüfstand“ ausschließlich Zähler. Im vertraulichen Modus sind neue lokale Sicherungen gesperrt.</p></details>
+          <details><summary>TXI2.OPEN-Punktvorlage erstellen und weiterbearbeiten</summary><p>Über <strong>Export → TXI2.OPEN - Vorlage exportieren</strong> Datenpunkte aus dem geöffneten Registerwerk-Projekt übernehmen. Mehrere Punkte auswählen, einzeln bearbeiten und Zusätze für die Auswahl hinzufügen oder entfernen. Bei <strong>IOOPT exportieren</strong> den Dateinamen und Speicherort wählen. Eine vorhandene Vorlage lässt sich über <strong>Export → TXI2.OPEN - Vorlage öffnen</strong> öffnen.</p><p>TX-Name, Beschreibung, Einheit, Funktionscode, Protokolladresse, Fremd-Signaltyp und Konversionsangaben vor dem Export prüfen. Als Grundlage sind ein Projekt, ein mitgeliefertes Profil, eine bestehende IOOPT oder ein manueller Einstieg möglich. „Mit Steuerung“ wählt vorbereitete Ausgänge und die Rückmeldungen. Alle Gruppenwörter gehören zusammen. „Struktur prüfen“ kontrolliert auch die Modulbelegung. Beim Übernehmen werden Registerwerk-Bits 0–15 in TX-Bitpositionen 1–16 umgerechnet. Faktor und Offset werden nicht automatisch in IOOPT übernommen. Byte-Reihenfolgen ohne eindeutige Zuordnung müssen manuell geprüft werden.</p><p><strong>Hinweise und Fehler:</strong> Faktor und Offset werden nicht automatisch übertragen und müssen bei Bedarf im TX-Projekt eingerichtet werden. Fehlerhafte Eingaben werden beim Export in der Datenpunktübersicht und im jeweiligen Feld rot markiert. Über den Button in einer Fehlermeldung lässt sich der betroffene Datenpunkt direkt öffnen.</p><p><strong>Zusätze:</strong> Mehrere Datenpunkte und Zusätze auswählen, dann hinzufügen oder entfernen. Nicht jede Kombination ist zulässig; die Meldung erklärt, was geändert werden muss. TX-Typ, Modbus-Funktion und Datentyp müssen zusammenpassen.</p><p>Die erzeugte Datei im TX Open Tool importieren und prüfen. Insbesondere leere I/O-Namen, neue Vorlagen ohne Wertebereiche und die Funktionen der gewählten Protokollversion benötigen einen Praxistest.</p></details>
         </section>
         <section class="help-section" id="help-run" tabindex="-1">
           <h3>Messlauf und Busruhe</h3>
@@ -280,7 +297,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
           <p>Liest 1 bis 125 zusammenhängende Holding- oder Input-Register. Die eingestellte Adressbasis und der Registeroffset gelten auch hier. Zuerst wird eine Sammelanfrage gesendet. Scheitert sie, prüft Registerwerk jedes Register einzeln. Alle angeforderten Adressen bleiben sichtbar: Ein Rohwert 0 wird als 0 angezeigt, eine Modbus-Ausnahme oder ein Timeout ohne erfundenen Messwert. Bei vielen Timeouts kann das dauern; „Nach aktueller Anfrage stoppen“ beendet die Prüfung kontrolliert. Nicht geprüfte Adressen sind gekennzeichnet.</p>
         </section>
         <section class="help-section" id="help-write" tabindex="-1">
-          <h3>Schreibbefehle vorbereiten</h3><p>Solange „Nur-Lesen“ unter Einstellungen aktiv ist, bleibt die Seite Schreibbefehle in der Seitenleiste gesperrt. Zum Öffnen die Sperre bewusst ausschalten; eine Verbindung und die Bestätigung vor dem Senden sind zusätzlich erforderlich.</p><p>Die Seite gliedert sich in Zielgeräte, Befehle, Prüfen und Ausführen sowie Ergebnisse. Fragezeichen und Feld-Tooltips erklären einzelne Eingaben. Bei leerer Befehlsliste mit „+ Schreibbefehl hinzufügen“ beginnen. Für mehrere Geräte die Checkbox aktivieren und entweder einen Bereich von–bis oder eine Semikolonliste wie 1;3;20;64 wählen. Die Reihenfolge einer Liste wird beibehalten, doppelte Adressen sind gesperrt. Unter Geräte und Daten → Schreibbefehle lassen sich bis zu 100 Befehle vorbereiten, sortieren und in der Projektvorlage speichern. Zieladresse bewusst eingeben, Eingaben prüfen, manuell freigeben und die vollständige Vorschau bestätigen. Die Folge arbeitet seriell und stoppt bei Fehlern. Keine automatischen Schreibwiederholungen. Bei einem Timeout ist die Ausführung unklar: Zustand prüfen, bevor erneut gestartet wird. Nach jedem Start erlischt die Freigabe. Beim Laden werden Zieladresse, Freigabe und Ergebnisse zurückgesetzt.</p><p>„Rücklesen“ prüft den Wert unabhängig nach positiver Quittung. Nur bei dokumentierten reinen Schreibregistern ausschalten; dann bleibt die Ausführung ungeprüft. RTU FC05/06 kann bei abgeschaltetem Rücklesen nicht von einem Adapter-Echo unterschieden werden, deshalb stoppt die Folge. Änderungen an Kommunikationsparametern als „Verbindung ändern“ markieren und zuletzt ausführen. Die Schreibvorlagen stehen unter Schreibbefehle; ihre Sollwerte sind keine Messwerte. Mehrere Zielgeräte werden erst durch die Checkbox aktiv (1–247 bei RTU, 1–255 bei direktem TCP; höchstens 100 eindeutige Geräte). Die Vorschau nennt die tatsächlichen Ziele und die Gesamtzahl. Je Gerät werden alle Befehle in Listenreihenfolge gesendet, bei Fehler stoppt die gesamte Folge. Eine Verbindungsänderung ist innerhalb einer Range gesperrt. Ergebnisse mit Soll- und unabhängig gelesenen Istwerten sind je Befehl und Geräteadresse sichtbar und als CSV exportierbar. Ohne Rücklesen erscheint kein Istwert. Andere Lesedatenpunkte werden während der Schreibfolge nicht automatisch abgefragt. Projektdateien mit Schreibvorlagen benötigen Registerwerk ab 0.3.2.</p><p>„Nur-Lesen“ erlaubt ausschließlich FC 01–04. Für Schreibbefehle die Sperre bewusst in den Einstellungen ausschalten. Bei Netzwerkverbindungen prüft auch der Hauptprozess die Freigabe. Web Serial wird unmittelbar vor dem Senden im Renderer geprüft; das ist keine hardwareseitige Schreibsperre.</p>
+          <h3>Schreibbefehle vorbereiten</h3><p>Öffne unter „Projekte und Vorlagen“ ein Profil. Unter „Schreibbefehle“ stehen die zugeordneten Befehle je Gerät. Die Adresse des Befehls kann von der Rückmeldung abweichen. „Nur-Lesen“ erlaubt die Vorbereitung und Vorschau. Zum Senden das Gerät verbinden, die Sperre in den Einstellungen ausschalten und den Befehl bestätigen. Bei Gruppen immer alle Werte prüfen. „In Folge kopieren“ erzeugt einen inaktiven manuellen Entwurf mit eigenen Zielgeräten.</p><p>Unter „Befehlssequenzen“ stehen Zielgeräte, Befehle, Prüfung und Ergebnisse. Fragezeichen und Feld-Tooltips erklären einzelne Eingaben. Bei leerer Befehlsliste mit „+ Schreibbefehl hinzufügen“ beginnen. Für mehrere Geräte die Checkbox aktivieren und entweder einen Bereich von–bis oder eine Semikolonliste wie 1;3;20;64 wählen. Die Reihenfolge einer Liste wird beibehalten, doppelte Adressen sind gesperrt. Unter Geräte und Daten → Schreibbefehle lassen sich bis zu 100 Befehle vorbereiten, sortieren und in der Projektvorlage speichern. Zieladresse bewusst eingeben, Eingaben prüfen, manuell freigeben und die vollständige Vorschau bestätigen. Die Folge arbeitet seriell und stoppt bei Fehlern. Keine automatischen Schreibwiederholungen. Bei einem Timeout ist die Ausführung unklar: Zustand prüfen, bevor erneut gestartet wird. Nach jedem Start erlischt die Freigabe. Beim Laden werden Zieladresse, Freigabe und Ergebnisse zurückgesetzt.</p><p>„Rücklesen“ prüft den Wert unabhängig nach positiver Quittung. Nur bei dokumentierten reinen Schreibregistern ausschalten; dann bleibt die Ausführung ungeprüft. RTU FC05/06 kann bei abgeschaltetem Rücklesen nicht von einem Adapter-Echo unterschieden werden, deshalb stoppt die Folge. Änderungen an Kommunikationsparametern als „Verbindung ändern“ markieren und zuletzt ausführen. Die Schreibvorlagen stehen unter Schreibbefehle; ihre Sollwerte sind keine Messwerte. Mehrere Zielgeräte werden erst durch die Checkbox aktiv (1–247 bei RTU, 1–255 bei direktem TCP; höchstens 100 eindeutige Geräte). Die Vorschau nennt die tatsächlichen Ziele und die Gesamtzahl. Je Gerät werden alle Befehle in Listenreihenfolge gesendet, bei Fehler stoppt die gesamte Folge. Eine Verbindungsänderung ist innerhalb einer Range gesperrt. Ergebnisse mit Soll- und unabhängig gelesenen Istwerten sind je Befehl und Geräteadresse sichtbar und als CSV exportierbar. Ohne Rücklesen erscheint kein Istwert. Andere Lesedatenpunkte werden während der Schreibfolge nicht automatisch abgefragt. Projektdateien mit Schreibvorlagen benötigen Registerwerk ab 0.3.2.</p><p>„Nur-Lesen“ erlaubt ausschließlich FC 01–04. Für Schreibbefehle die Sperre bewusst in den Einstellungen ausschalten. Bei Netzwerkverbindungen prüft auch der Hauptprozess die Freigabe. Web Serial wird unmittelbar vor dem Senden im Renderer geprüft; das ist keine hardwareseitige Schreibsperre.</p>
           <p>Über „Schreibbefehl“ Geräteadresse, Funktion, Startadresse, Format und Wert eingeben. Die Vorschau zeigt die umgerechnete Protokolladresse, Klartextwerte und Registeranzahl. Erst „Schreibbefehl senden“ löst die Übertragung aus.</p>
           <ul>
             <li><strong>FC 05 / 06:</strong> Ein Coil bzw. ein 16-Bit-Register schreiben. <strong>FC 15 / 16:</strong> Mehrere Coils bzw. Register schreiben.</li>
@@ -311,6 +328,8 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
   </div>
 </div>
 
+<script src="tx-rules.js"></script>
+<script src="profile-guide.js"></script>
 <script>
 
 (() => {
@@ -577,16 +596,31 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     scheduleLocalSave();
   }
 
+  let confidential = !!window.registerwerkDesktop?.preferences?.confidential;
+  function saveProtected(key, data) {
+    if (confidential) throw Error('Sitzungsspeicherung ist deaktiviert.');
+    const text = JSON.stringify(data), bridge = window.registerwerkDesktop;
+    const value = bridge ? bridge.protectSession?.(text) : text;
+    if (!value || (bridge && !value.startsWith('rw1:'))) throw Error('Speicherschutz nicht verfügbar.');
+    localStorage.setItem(key, value);
+  }
   function snapshotEntries() {
     const entries = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (key !== LEGACY_KEY && !key.startsWith(LOCAL_PREFIX)) continue;
       try {
-        const data = JSON.parse(localStorage.getItem(key));
+        const value = localStorage.getItem(key), protectedEntry = value.startsWith('rw1:');
+        const text = protectedEntry ? window.registerwerkDesktop?.restoreSession?.(value) : value;
+        if(!text) throw Error('Sitzung gesperrt.');
+        const data = JSON.parse(text);
+        if(!protectedEntry && window.registerwerkDesktop && !confidential) {
+          try { saveProtected(key,data); }
+          catch { $('#localSaveState').textContent='Alte Sitzung noch ungeschützt. Windows-Konto und Speicherplatz prüfen.'; }
+        }
         entries.push({ key, data, time: Date.parse(data.savedAt) || 0 });
       } catch {
-        entries.push({ key, data: null, time: 0 });
+        $('#localSaveState').textContent='Sitzung nicht lesbar. Windows-Konto prüfen. Eintrag bleibt erhalten.';
       }
     }
     return entries.sort(
@@ -595,14 +629,19 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
   }
 
   function saveLocalProjectNow() {
+    if (confidential) {
+      app.saveDirty=false;
+      $('#localSaveState').textContent='Vertraulich · Sitzung wird nicht gespeichert';
+      return;
+    }
     if (!app.saveDirty || startupPending) return;
     clearTimeout(app.saveTimer);
     try {
       const snapshot = project();
       validateProject(snapshot);
-      localStorage.setItem(
+      saveProtected(
         LOCAL_KEY,
-        JSON.stringify({ savedAt: new Date().toISOString(), name: sessionName, portName: $('#transport').value==='rtu' ? $('#portSummary').textContent : '', project: snapshot }),
+        ({ savedAt: new Date().toISOString(), name: sessionName, portName: $('#transport').value==='rtu' ? $('#portSummary').textContent : '', project: snapshot }),
       );
       try {
         sessionStorage.setItem('registerwerk-last-snapshot', LOCAL_KEY);
@@ -616,7 +655,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       $('#localSaveState').textContent =
         e.name === 'QuotaExceededError'
           ? 'Lokale Sicherung voll · Export verwenden'
-          : 'Sicherung pausiert · Eingaben oder Browserspeicher prüfen';
+          : 'Sicherung pausiert · Eingaben, Speicherschutz und Speicherplatz prüfen';
     }
   }
 
@@ -1105,7 +1144,12 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     $('#scanOpenBlock').disabled = !c || busy;
     $('#readBlock').disabled = !c || busy;
     $('#stopBlock').classList.toggle('hidden', !app.blockReading);
-    $('#openWrite').disabled = !c || busy || app.readOnly;
+    $('#openWrite').disabled = busy;
+    if(!c || busy || app.readOnly){
+      app.writeSpec=null;
+      $('#doWrite').disabled=true;
+      if($('#confirmWrite').classList.contains('show'))$('#confirmLock').textContent=writeLock();
+    }
     configureSequenceControls(busy);
     $('#clearPoints').disabled = !app.points.length || busy;
     $('#startScan').disabled = !c || busy;
@@ -1173,8 +1217,221 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     dialog.querySelector('h3').textContent=title;const field=dialog.querySelector('input');field.value=value;field.maxLength=maxLength;document.body.append(dialog);
     let result=null;dialog.querySelector('[data-cancel]').addEventListener('click',()=>dialog.close());dialog.querySelector('form').addEventListener('submit',()=>{result=field.value;});dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});dialog.showModal();field.focus();field.select();
   });
+  const observations = new WeakMap();
+  const verdicts = {pending:'Offen', verified:'Vor Ort bestätigt', deviation:'Abweichung'};
+  const addressOf = p => Number(p.address) - ($('#addressBase').value==='one'?1:0) + Number($('#regOffset').value);
+  const guidance = p => ProfileGuide.point(p,addressOf(p));
+  function identity(p){
+    return JSON.stringify([p.device,ProfileGuide.binding(p,addressOf(p)),$('#transport').value,
+      $('#tcpHost').value.trim(),$('#tcpPort').value,$('#baud').value,$('#parity').value,$('#stopBits').value]);
+  }
+  function evidence(p){
+    const key=identity(p), old=observations.get(p);
+    if(!old || key!==old.key) observations.set(p,{key,verdict:'pending'});
+    return observations.get(p);
+  }
+  function refreshBadges(){
+    for(const [i,button] of $$('#pointRows .rw-access').entries())if(app.points[i])accessBadge(app.points[i],button);
+  }
+  function accessBadge(p,button){
+    const guide=guidance(p), verdict=evidence(p).verdict;
+    button.className='rw-access rw-'+guide.access;
+    button.textContent=guide.label+(verdict==='pending'?'':verdict==='verified'?' ✓':' ⚠');
+    button.title=guide.hint+' Details und Praxisprüfung öffnen.';
+  }
+  function renderCommands(){
+    const root=$('#profileCommands');
+    if(!root)return;
+    const {items,notes,unknown}=ProfileGuide.commands(app.points,addressOf);
+    root.replaceChildren();
+    if(!items.length){
+      root.append(el('p',{},app.points.length
+        ? 'Keine geführten Schreibbefehle für diese Arbeitsliste hinterlegt.'
+        : 'Öffne eine Gerätevorlage oder bereite unten einen manuellen Befehl vor.'));
+    }
+    for(const {p,guide,start,end,sources} of items){
+      const pair=guide.access==='floatPair';
+      const row=el('section',{class:'command-row'});
+      const title=guide.group?'BMS-SP3 · Steuerblock':pair?'Durchfluss-Sollwert':guide.fields[0].desc;
+      const location=el('div',{class:'command-location'});
+      location.append(el('strong',{},title),el('span',{},'Gerät '+p.device+' · FC'+String(guide.fc).padStart(2,'0')+
+        ' · '+start+(end===start?'':'–'+end)));
+      const source=el('span',{title:sources.map(x=>x.address+' · '+x.p.name).join('\n')},
+        'Lesen · FC'+p.func+' · '+[...new Set(sources.map(x=>x.address))].join(', '));
+      location.append(source);
+      const fields=el('div',{class:'command-fields'});
+      if(pair){
+        fields.append(el('strong',{},'FLOAT32 · zwei Register'),el('span',{},guide.hint));
+      }else{
+        for(const f of guide.fields){
+          if(f.min===f.max)continue;
+          const line=el('div',{class:'command-line'});
+          const values=f.options?f.options.join(' / '):guide.group?'°C · Schritt 0,1 · Gerätegrenzen prüfen':
+            [f.min,f.max].map(n=>(n*f.factor).toLocaleString('de-DE')).join('–')+' '+f.unit;
+          if(guide.group)line.append(el('span',{},f.address+' · '+f.desc));
+          line.append(el('span',{title:f.options?f.options.map((name,i)=>(i+f.min)+' = '+name).join(' · '):
+            'Faktor '+f.factor.toLocaleString('de-DE')+' pro Rohwertschritt'},values));
+          fields.append(line);
+        }
+        if(guide.group)fields.append(el('small',{},'Alle acht Register zusammen. 1100 und 1101 bleiben 0.'));
+      }
+      const open=el('button',{type:'button',class:'btn command-open',title:guide.hint},
+        pair?'Wortfolge prüfen …':guide.group?'Block vorbereiten …':'Vorbereiten …');
+      open.setAttribute('aria-label',title+' für Gerät '+p.device+' vorbereiten');
+      open.onclick=()=>reviewPoint(p);
+      row.append(location,fields,open);
+      root.append(row);
+    }
+    if(notes.length){
+      const details=el('details',{class:'command-notes'});
+      details.append(el('summary',{},'Konfiguration und Service · '+notes.length+' Hinweise'));
+      for(const {p,address,guide} of notes){
+        const note=el('div');
+        note.append(el('strong',{},'Gerät '+p.device+' · '+address+' · '+p.name),el('span',{},guide.hint));
+        details.append(note);
+      }
+      root.append(details);
+    }
+    if(unknown)root.append(el('p',{},'Ungeklärter Zugriff bei '+unknown+' Datenpunkt(en). Modell und Registerliste vor manueller Eingabe prüfen.'));
+  }
+  function reviewPoint(p,button){
+    const guide=guidance(p), proof=evidence(p);
+    const dialog=el('dialog',{class:'rw-input-dialog rw-review'});
+    dialog.innerHTML='<form><h3></h3><div class="rw-brief"></div><p></p><div class="rw-grid"></div><output></output><p class="hint"></p><label>Praxisprüfung durch Bediener<select></select></label><div class="rw-input-actions"><button type="button" class="btn">Schließen</button><button type="submit" class="btn primary">Zum Schreibdialog</button></div></form>';
+    const get=s=>dialog.querySelector(s);
+    get('h3').textContent=p.name;
+    get('.rw-brief').textContent=guide.label+' · Gerät '+p.device+' · FC'+p.func+' · Protokoll '+addressOf(p);
+    get('p').textContent=guide.hint+(guide.group?' Sollwert innerhalb der vor Ort eingestellten Grenzen wählen.':'');
+    const verdict=get('select');
+    for(const [v,label] of Object.entries(verdicts))verdict.add(new Option(label,v));
+    verdict.value=proof.verdict;
+    verdict.onchange=()=>{proof.verdict=verdict.value;if(button)accessBadge(p,button);else refreshBadges();scheduleLocalSave();filterPoints();};
+    const controls=guide.fields.map(f=>{
+      const label=el('label',{},f.address+' · '+f.desc+(f.unit==='---'?'':' ('+f.unit+')'));
+      const control=f.options?select(f.options.map((name,i)=>[i+f.min,name]),f.def,''):input(f.def*f.factor,'','number');
+      if(!f.options){
+        control.min=f.min*f.factor;control.max=f.max*f.factor;control.step=f.factor;
+        if(f.min===f.max)control.readOnly=true;
+      }
+      label.append(control);get('.rw-grid').append(label);return control;
+    });
+    const pair=guide.access==='floatPair';
+    const hasCommand=pair || controls.length>0;
+    const target=pair?33280:guide.fields[0]?.address;
+    const name=guide.group?'BMS-SP3 · Steuerblock':pair?'Durchfluss-Sollwert':guide.fields[0]?.desc;
+    if(hasCommand){
+      get('h3').textContent=name;
+      verdict.parentNode.firstChild.textContent='Praxisprüfung für den Lesepunkt „'+p.name+'“';
+      get('.rw-brief').textContent='Gerät '+p.device+' · Lesepunkt '+p.name+' (FC'+p.func+' · '+addressOf(p)+')';
+      if(guide.group)get('p').textContent='Beispielwerte für alle acht Register. Vor dem Senden jede Vorgabe und die örtlichen Sollwertgrenzen prüfen. Nach Busausfall GLT-Freigaben kontrollieren.';
+    }
+    let order,flow,ack;
+    if(pair){
+      order=select([['','Wählen …'],...['ABCD','BADC','CDAB','DCBA'].map(x=>[x,x])],'','');
+      flow=input('','','text');
+      flow.placeholder='Wert in Geräteeinheit';
+      for(const [caption,control] of [['Wort-/Bytefolge',order],['Durchfluss-Sollwert',flow]]){
+        const label=el('label',{},caption);
+        control.required=true;label.append(control);get('.rw-grid').append(label);
+      }
+      ack=el('input',{type:'checkbox',required:true});
+      const label=el('label',{class:'rw-ack'},'Gerätevariante, Einheit, Grenzen und Wortfolge geprüft');
+      label.prepend(ack);get('output').before(label);
+    }
+    const prepare=get('button[type=submit]');
+    const add=el('button',{class:'btn command-copy',type:'button',
+      title:'Als inaktive, frei bearbeitbare Kopie ohne Zielgerät übernehmen. Ziele und Werte vor der Freigabe prüfen.'},'In Folge kopieren');
+    prepare.before(add);
+    prepare.hidden=add.hidden=!hasCommand;
+    get('.hint').textContent=(proof.read?'Leseantwort erhalten. ':'Noch keine Leseantwort in dieser Sitzung. ')+
+      (proof.back?'Befehlsregister zurückgelesen. ':'')+'Die Wirkung separat prüfen. '+(hasCommand?writeLock():'');
+    function preview(){
+      if(!hasCommand)return;
+      prepare.disabled=add.disabled=true;
+      try{
+        if(!app.points.includes(p)||identity(p)!==proof.key)throw fail('Datenpunkt geändert. Erneut öffnen.');
+        const address=target+($('#addressBase').value==='one'?1:0)-Number($('#regOffset').value);
+        const command={name,address,fc:guide.fc,format:'UINT16',enabled:false,readback:true,connectionChange:false};
+        if(pair){
+          if(!order.value||!flow.value.trim())throw fail('FC16 · 33280–33281 · Wortfolge und genau einen Sollwert eingeben.');
+          command.format='FLOAT32 '+order.value;
+          command.values=flow.value.trim();
+        }else{
+          command.values=guide.fields.map((f,i)=>ProfileGuide.encode(f,controls[i].value)).join('; ');
+        }
+        const spec=commandSpec(command,p.device);
+        if(spec.address!==target || (pair && spec.values.length!==2))throw fail('Vorgabe und Adressierung prüfen. Nur ein FLOAT32-Wert ist zulässig.');
+        get('output').textContent='FC'+String(guide.fc).padStart(2,'0')+' ab '+target+' · Rohwerte '+spec.values.join(' · ');
+        if($('#openWrite').disabled || (pair && !ack.checked))return;
+        prepare.disabled=false;
+        add.disabled=app.writeCommands.length>=100;
+        if(add.disabled)add.title='Die Schreibfolge enthält bereits 100 Befehle.';
+        return {command,spec};
+      }catch(e){get('output').textContent=e.message;}
+    }
+    preview();get('form').oninput=preview;
+    add.onclick=()=>{
+      const draft=preview();
+      if(!draft || add.disabled)return;
+      app.writeCommands.push(draft.command);
+      sequenceEdited();renderSequence();
+      dialog.close();window.registerwerkNavigate?.('writes');
+      $('#writeSequence').open=true;
+      $('#sequenceMessage').textContent='Inaktive Kopie hinzugefügt. Zielgeräte und Rohwerte prüfen, dann den Befehl aktivieren.';
+      $('#sequenceRows tr:last-child [data-field="enabled"]').focus();
+    };
+    get('form').onsubmit=e=>{
+      e.preventDefault();
+      const draft=preview();
+      if(!draft)return;
+      const {command,spec}=draft;
+      dialog.close();dialog.remove();
+      $('#openWrite').click();
+      $('#writeDevice').value=p.device;$('#writeFunction').value=String(command.fc).padStart(2,'0');
+      $('#writeAddress').value=command.address;$('#writeFormat').value=command.format;$('#writeValues').value=command.values;
+      updateWriteHint();
+      guidedWrite={p,proof,spec};
+      $('#writeHint').textContent=name+' · Geführte Eingabe. Für Änderungen den Punkt erneut öffnen.';
+    };
+    get('button').onclick=()=>dialog.close();
+    dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+  }
+  let guidedWrite=null;
+  $('#pointRows').addEventListener('click',event=>{
+    const button=event.target.closest('.rw-access');
+    if(!button)return;
+    const p=app.points.find(x=>x.id===button.closest('tr').dataset.id);
+    if(p)reviewPoint(p,button);
+  });
+  $('#reviewSummary').onclick=()=>{
+    const result={format:'registerwerk-check-1',total:app.points.length,read:0,back:0,pending:0,verified:0,deviation:0};
+    for(const p of app.points){
+      const record=evidence(p);
+      if(record.read)result.read++;
+      if(record.back)result.back++;
+      result[record.verdict]++;
+    }
+    const text=JSON.stringify(result,null,2);
+    if(!confirm('Nur Zähler exportieren? Enthalten sind Gesamtzahl, Leseantworten, Rückleseprüfungen und manuelle Bewertungen.\n\n'+text))return;
+    const link=el('a',{download:'Registerwerk-Pruefstand.json',href:URL.createObjectURL(new Blob([text],{type:'application/json'}))});
+    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  };
+  function persistPoint(source){
+    const {id,value,raw,status,statusType,lastReadAt,...point}=source;
+    const proof=evidence(source);
+    if(proof.verdict!=='pending')point.review=proof.verdict;
+    if(point.binding!==ProfileGuide.binding(point,addressOf(point))){
+      delete point.guide;delete point.binding;delete point.access;delete point.usage;
+    }
+    return point;
+  }
+
   const selectedPoints=new Set();
-  function filterPoints(){const query=$('#pointSearch').value.trim().toLocaleLowerCase('de-DE'), mode=$('#pointFilter').value;for(const row of $$('#pointRows tr')){const p=app.points.find(x=>x.id===row.dataset.id);row.hidden=!p||!(p.name+' '+p.device+' '+p.address).toLocaleLowerCase('de-DE').includes(query)||(mode==='active'&&!p.enabled)||(mode==='error'&&p.statusType!=='fail');}$('#bulkStatus').textContent=selectedPoints.size+' ausgewählt';}
+  function filterPoints(){const query=$('#pointSearch').value.trim().toLocaleLowerCase('de-DE'), mode=$('#pointFilter').value;for(const row of $$('#pointRows tr')){const p=app.points.find(x=>x.id===row.dataset.id);row.hidden=!p||!(p.name+' '+p.device+' '+p.address).toLocaleLowerCase('de-DE').includes(query)||(mode==='active'&&!p.enabled)||(mode==='error'&&p.statusType!=='fail')||
+      (mode==='write'&&!['direct','command','block','floatPair'].includes(guidance(p).access))||
+      (mode==='unknown'&&guidance(p).access!=='unknown')||
+      (mode==='service'&&!['config','service'].includes(guidance(p).access))||
+      (['pending','deviation'].includes(mode)&&evidence(p).verdict!==mode);}$('#bulkStatus').textContent=selectedPoints.size+' ausgewählt';}
   function render() {
     const body = $('#pointRows');
     body.replaceChildren();
@@ -1191,7 +1448,9 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       const nameInput = input(p.name, 'name-input');
       nameInput.required = true;
       nameInput.title = 'Freier Name zur Wiedererkennung in Tabelle und Fehlermeldungen.';
-      nameTd.appendChild(nameInput);
+      const badge=el('button',{type:'button'});
+      accessBadge(p,badge);
+      nameTd.append(nameInput,badge);
       tr.append(nameTd);
       const devTd = el('td');
       const dev = input(p.device, 'device-input', 'number');
@@ -1268,6 +1527,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       body.appendChild(tr);
     }
     for(const id of selectedPoints)if(!app.points.some(p=>p.id===id))selectedPoints.delete(id);filterPoints();
+    if($('#page-writes')?.hidden===false)renderCommands();
     updateCount();
   }
   function sync(tr) {
@@ -1285,6 +1545,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     p.scale = n('.scale-input');
     p.offset = n('.offset-input');
     p.decimals = n('.decimals-input');
+    accessBadge(p,tr.querySelector('.rw-access'));
     if ($('#sameDeviceAddress').checked && p === app.points[0]) syncSharedDeviceAddress();
   }
   function syncSharedDeviceAddress() {
@@ -1292,6 +1553,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     const device = app.points[0].device;
     if (!validDevice(device)) return;
     for (const p of app.points) p.device = device;
+    refreshBadges();
     $$('#pointRows .device-input').forEach((input) => {
       if (input.value !== String(device)) input.value = String(device);
     });
@@ -1329,6 +1591,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     p.value = result.value;
     p.raw = result.raw;
     p.lastReadAt = Date.now();
+    evidence(p).read=true;
     p.status = 'OK';
     p.statusType = 'ok';
     const tr = $(`#pointRows tr[data-id="${CSS.escape(p.id)}"]`);
@@ -2339,7 +2602,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
         skipErrors: $('#skipErrors').checked,
         sameDeviceAddress: $('#sameDeviceAddress').checked,
       },
-      points: app.points.map(({ id, value, raw, status, statusType, lastReadAt, ...p }) => p),
+      points: app.points.map(persistPoint),
     };
   }
   function validateProject(o) {
@@ -2443,6 +2706,14 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       } catch (e) {
         throw fail('Datenpunkt ' + (i + 1) + ' (' + q.name + '): ' + e.message);
       }
+      if(typeof p.access==='string' && Object.hasOwn(ProfileGuide.labels,p.access)){
+        const orig=ProfileGuide.binding(q,q.address-(s.addressBase==='one'?1:0)+Number(s.regOffset||0));
+        if(!p.binding || p.binding===orig){
+          q.access=p.access;q.binding=orig;
+          if(['sp3','vav','rdq'].includes(p.guide))q.guide=p.guide;
+          q.usage=p.usage==='core'?'core':'optional';
+        }
+      }
       return q;
     });
     const writeCommands = validateWriteCommands(o.writeCommands ?? [], s);
@@ -2479,6 +2750,10 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     app.transportMode = $('#transport').value;
     $$('.scan-fc').forEach((x) => (x.checked = selected.includes(x.value)));
     app.points = points;
+    points.forEach((p,i)=>{
+      const verdict=o.points[i].review;
+      if(['verified','deviation'].includes(verdict))evidence(p).verdict=verdict;
+    });
     app.writeCommands = writeCommands;
     resetSequence();
     resetDiagnostics();
@@ -2553,6 +2828,10 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     });
   }
   function resetSequence() {
+    $('#writeSequence').open=app.writeCommands.length>0;
+    for(const field of $$('#writeComposer input'))field.value='';
+    app.writeSpec=null;
+    guidedWrite=null;
     app.sequencePlan = null;
     $('#sequenceDevice').value = '';
     $('#sequenceRangeEnabled').checked=false;
@@ -2576,12 +2855,12 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     scheduleLocalSave();
   }
   function configureSequenceControls(busy) {
-    if(!app.connected){app.sequencePlan=null;$("#sequenceArmed").checked=false;$("#sequenceConfirm").classList.remove("show");}
+    if(!app.connected || app.readOnly){app.sequencePlan=null;$("#sequenceArmed").checked=false;$("#sequenceConfirm").classList.remove("show");}
     $('#sequenceEditor').disabled = busy;
     $('#sequenceDevice').disabled = busy || $('#sequenceRangeEnabled').checked;
     $('#sequenceRangeEnabled').disabled=busy;
     $('#sequenceFrom').disabled=busy;$('#sequenceTo').disabled=busy;$('#sequenceTargetMode').disabled=busy;$('#sequenceList').disabled=busy;
-    $('#sequenceArmed').disabled = busy;
+    $('#sequenceArmed').disabled = busy || !app.connected || app.readOnly;
     $('#sequenceCheck').disabled = busy;
     $('#sequenceStart').disabled = busy || !app.connected || app.readOnly;
     $('#sequenceStop').hidden = !app.sequenceRunning;
@@ -2770,7 +3049,12 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     $('#sequenceList').addEventListener('input',sequenceEdited);
     $('#sequenceClearResults').onclick=()=>{app.sequenceResults=[];renderSequenceResults();};
     $('#sequenceExportResults').onclick=()=>{
-      const quote=value=>'"'+String(value).replaceAll('"','""')+'"';
+      if (!confirm('Die CSV enthält Adressen, Zeiten, Befehlsnamen und Soll-/Istwerte im Klartext. Lokal speichern?')) return;
+      const quote=value=>{
+        const text=String(value);
+        const plain=/^[\s\uFEFF]*[=+@-]/.test(text) && !/^[+-]?\d+(?:[.,]\d+)?$/.test(text) ? "'"+text : text;
+        return '"'+plain.replaceAll('"','""')+'"';
+      };
       const rows=[['Gerät','Zeit','Befehl','FC','Protokolladresse','Soll (Rohwerte)','Ist (Rücklesen)','Ergebnis'],...app.sequenceResults.flatMap(r=>(r.commands||[]).map(c=>[r.device,r.time,c.name,c.fc,c.address,c.expected,c.actual??'',c.status]))];
       const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(quote).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
       const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='registerwerk-schreibergebnisse.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -2963,6 +3247,11 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     }
     return actual;
   }
+  function writeLock(){
+    if(app.readOnly)return 'Nur Vorschau. Zum Senden unter Einstellungen „Nur-Lesen“ ausschalten.';
+    if(!app.connected)return 'Nur Vorschau. Zum Senden zuerst das Gerät verbinden.';
+    return $('#openWrite').disabled?'Laufenden Vorgang zuerst beenden.':'';
+  }
   async function performWrite() {
     const spec = app.writeSpec;
     if (app.readOnly) { showTopError('Nur-Lesen ist aktiv. Schreibzugriff in den Einstellungen freigeben.'); return; }
@@ -2979,6 +3268,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       log((ambiguousEcho ? 'Antwort empfangen (bei Adapter-Echo auch eigenes Telegramm möglich)' : 'Schreibquittung') + ' · ' + hex(response), ambiguousEcho ? 'warn' : 'ok');
       try {
         await verifyWrite(spec);
+        if(spec.proof)spec.proof.back=true;
         log('Rückleseprüfung erfolgreich · ' + spec.values.length + ' Wert(e) stimmen überein.', 'ok');
         clearTopError();
       } catch (e) {
@@ -2998,7 +3288,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       log('Schreibbefehl fehlgeschlagen: ' + msg, 'error');
       showTopError('Schreibbefehl nicht bestätigt: ' + msg);
     } finally {
-      $('#doWrite').disabled = false;
+      $('#doWrite').disabled = true;
       app.writeSpec = null;
       app.writing = false;
       configureControls();
@@ -3019,6 +3309,13 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     $('#writeValues').placeholder = coil ? '0; 1; 0' : 'z. B. 23,5; -12; 1.25';
   }
   $('#openWrite').onclick = () => {
+    if(guidedWrite){
+      for(const field of $$('#writeComposer input'))field.value='';
+      $('#writeFunction').value='06';
+      $('#writeFormat').value='UINT16';
+    }
+    guidedWrite=null;
+    app.writeSpec=null;
     $('#writeComposer').classList.add('show');
     updateWriteHint();
   };
@@ -3030,7 +3327,18 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     try {
       if (!validateFields([...$('#writeComposer').querySelectorAll('input'), $('#regOffset')])) return;
       const spec = parseWriteSpec();
-      app.writeSpec = spec;
+      if(guidedWrite){
+        const {p,proof,spec:expected}=guidedWrite;
+        if(!app.points.includes(p)||identity(p)!==proof.key || spec.device!==p.device || spec.fc!==expected.fc ||
+           spec.address!==expected.address || spec.format!==expected.format || String(spec.values)!==String(expected.values))
+          throw fail('Geführter Befehl verändert. Punkt erneut öffnen oder den manuellen Schreibdialog neu starten.');
+        spec.proof=proof;
+      }
+      const lock=writeLock();
+      app.writeSpec=lock?null:spec;
+      $('#confirmLock').textContent=lock;
+      $('#confirmWrite h3').textContent=lock?'Schreibvorschau':'Schreibbefehl bestätigen';
+      $('#doWrite').disabled=!!lock;
       const range =
         'Eingabe ' +
         spec.enteredAddress +
@@ -3059,7 +3367,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       $('#writeComposer').classList.remove('show');
       $('#confirmWrite').classList.add('show');
     } catch (e) {
-      showTopError(e.message);
+      $('#writeHint').textContent=e.message;
       log(`Schreibbefehl nicht vorbereitet: ${e.message}`, 'error');
     }
   };
@@ -3420,8 +3728,9 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
   });
   initSequence();
   const personal = window.registerwerkDesktop?.preferences;
-  startupPending = !!personal && (personal.startupMode || (personal.restoreSession === false ? 'new' : 'last')) === 'ask';
-  if (!(!startupPending && (personal?.startupMode ? personal.startupMode !== 'new' : personal?.restoreSession !== false) && restoreLocalProject())) {
+  if(confidential)saveLocalProjectNow();
+  startupPending = !confidential && !!personal && (personal.startupMode || (personal.restoreSession === false ? 'new' : 'last')) === 'ask';
+  if (!(!confidential && !startupPending && (personal?.startupMode ? personal.startupMode !== 'new' : personal?.restoreSession !== false) && restoreLocalProject())) {
     for(const [key,value] of Object.entries(personal?.connection || {})) { const field=document.getElementById(key);if(field)field.value=String(value); }
     app.transportMode=$('#transport').value;
     newPoint();
@@ -3435,13 +3744,20 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       busy:app.running||app.scanning||app.writing||app.blockReading||app.resyncing||app.connecting||app.updateInstalling}),
     setReadOnly: value => {app.readOnly=value===true;configureControls();},
     refresh: configureControls,
+    renderCommands,
     diagnostics: renderDiagnostics,
+    setConfidential: enabled => {
+      if(enabled===confidential)return;
+      confidential=enabled;
+      if(enabled){clearTimeout(app.saveTimer);saveLocalProjectNow();}
+      else scheduleLocalSave();
+    },
     sessionPending: () => startupPending,
     sessions: () => snapshotEntries().filter(e=>e.data?.project).slice(0,5).map(e=>({key:e.key, time:e.time, name:String(e.data.name||'').slice(0,80), portName:String(e.data.portName||'').slice(0,200), settings:e.data.project.settings||{}})),
     selectSession: key => { if(!startupPending)throw Error('Sitzungsauswahl ist bereits abgeschlossen.'); if(key){const e=snapshotEntries().find(x=>x.key===key);if(!e?.data?.project)throw Error('Sitzung nicht gefunden.');applyProject(e.data.project,{recovery:true});sessionName=String(e.data.name||'').slice(0,80);} startupPending=false;app.saveDirty=true;scheduleLocalSave();window.dispatchEvent(new Event('registerwerk:state')); },
-    saveSession: name => {try{const snapshot=project();validateProject(snapshot);sessionName=String(name||'').trim().slice(0,80);const key=LOCAL_PREFIX+makeId();localStorage.setItem(key,JSON.stringify({savedAt:new Date().toISOString(),name:sessionName,portName:$('#transport').value==='rtu'?$('#portSummary').textContent:'',project:snapshot}));for(const item of snapshotEntries().slice(5))localStorage.removeItem(item.key);return true;}catch{return false;}},
+    saveSession: name => {try{const snapshot=project();validateProject(snapshot);sessionName=String(name||'').trim().slice(0,80);const key=LOCAL_PREFIX+makeId();saveProtected(key,({savedAt:new Date().toISOString(),name:sessionName,portName:$('#transport').value==='rtu'?$('#portSummary').textContent:'',project:snapshot}));for(const item of snapshotEntries().slice(5))localStorage.removeItem(item.key);return true;}catch{return false;}},
     deleteSession: key => {if(!snapshotEntries().some(e=>e.key===key))throw Error('Sitzung nicht gefunden.');localStorage.removeItem(key);},
-    renameSession: (key,name) => {const e=snapshotEntries().find(x=>x.key===key);if(!e?.data)throw Error('Sitzung nicht gefunden.');e.data.name=String(name||'').trim().slice(0,80);localStorage.setItem(key,JSON.stringify(e.data));if(key===LOCAL_KEY)sessionName=e.data.name;},
+    renameSession: (key,name) => {const e=snapshotEntries().find(x=>x.key===key);if(!e?.data)throw Error('Sitzung nicht gefunden.');e.data.name=String(name||'').trim().slice(0,80);saveProtected(key,e.data);if(key===LOCAL_KEY)sessionName=e.data.name;},
     activeSession: () => sessionName,
 
     connectionSettings: () => {const s=project().settings;return Object.fromEntries(['transport','tcpHost','tcpPort','baud','parity','dataBits','stopBits','timeout','guard','pollDelay','roundDelay'].map(k=>[k,s[k]]));}
@@ -3459,6 +3775,8 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     '#tcpHost,#tcpPort,#baud,#parity,#dataBits,#stopBits,#timeout,#guard,#pollDelay,#roundDelay,#regOffset,#addressBase,#scanFrom,#scanTo,#scanAddress,#scanTimeout',
   ).forEach((x) => {
     x.addEventListener('change', () => {
+      if (['addressBase','regOffset'].includes(x.id))render();
+      else refreshBadges();
       if (x.id === 'addressBase')
         $('#addressBaseSummary').textContent =
           `Datenpunkt-Adressen: ${x.value === 'one' ? '1-basiert' : '0-basiert'}`;
@@ -3506,24 +3824,25 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     veil.className = 'veil tx-veil'; veil.id = 'txEditor';
     veil.innerHTML = `<div class="dialog tx-dialog" role="dialog" aria-modal="true" aria-labelledby="txTitle">
       <div class="tx-title"><div><h3 id="txTitle">TXI2.OPEN · Punktvorlage</h3><p id="txStatus">Datenpunkte auswählen und vor dem Export prüfen.</p></div><div class="tx-actions"><button id="txDiscard" class="btn danger" type="button" title="Aktuelle TX-Arbeitskopie verwerfen. Projekt und bereits gespeicherte Dateien bleiben erhalten.">Vorlage verwerfen</button><button id="txClose" class="btn" type="button">Schließen</button></div></div>
-      <details class="tx-help"><summary>So funktioniert der Export · Hilfe und Hinweise</summary><p>1. Projekt übernehmen oder eine bestehende IOOPT-Datei laden. 2. Gewünschte Datenpunkte auswählen und prüfen. 3. Exportieren und Speicherort wählen. Eine Vorlage gilt für einen Gerätetyp.</p><ul><li><strong>Prüfung erforderlich:</strong> Bei einem Datenpunkt auf Bearbeiten klicken, Hinweis lesen und bei der Projektierung berücksichtigen. Ungespeicherte TX-Änderungen vor dem Beenden als IOOPT exportieren.</li><li><strong>Faktor und Offset:</strong> Registerwerk überträgt sie nicht automatisch. Die passende Skalierung muss im TX-Open-Projekt eingerichtet und geprüft werden.</li><li><strong>Adressen:</strong> Die Protokolladresse ist nullbasiert; die Adressbasis und der Offset aus Registerwerk sind bereits berücksichtigt.</li><li><strong>Bitposition:</strong> TX verwendet 1–16; Registerwerk zählt Bits von 0–15. MappingInfo 4 enthält dann die Bitanzahl statt einer Formatumwandlung.</li><li><strong>Zusätze:</strong> Mehrere Punkte und Zusätze auswählen und anschließend hinzufügen oder entfernen. Einzelne Zusätze sind nur für bestimmte Signaltypen oder Kombinationen zulässig.</li><li><strong>IOOPT prüfen:</strong> Die Datei im TX Open Tool importieren und inklusive Kommunikation, Skalierung und Schreibfunktionen testen. Leere I/O-Namen sind noch nicht durch einen Importtest bestätigt.</li></ul></details><div class="tx-top"><label>Vorlagenname <input id="txFunction" maxlength="80" placeholder="z. B. VSR"></label><label>Gerätebeschreibung <input id="txDeviceDesc" maxlength="160" placeholder="Optional"></label><label>Protokoll-Applikation <input id="txProtocol" value="Modbus_HQ_V6.00"></label><label>TX-Bustyp <select id="txBus"><option value="RS485">RS485 · ohne Abschluss</option><option value="RS485T">RS485T · mit Abschluss</option><option value="RS232">RS232</option><option value="IPv4">IPv4 · Modbus TCP</option></select></label><label>Bus-Kommunikation <input id="txBusComm" placeholder="Im TX Open Tool prüfen"></label><label>Geräte-Kommunikation <input id="txComm" placeholder="Im TX Open Tool prüfen"></label></div>
-      <p class="hint">Eine Vorlage beschreibt einen Gerätetyp. Geräteadresse und Verbindungsdaten werden im TX-Open-Projekt geprüft. Die erzeugte IOOPT muss im TX Open Tool importiert und geprüft werden.</p>
-      <div class="tx-actions"><button id="txFromProject" class="btn" type="button">Datenpunkte aus Projekt übernehmen</button><button id="txAdd" class="btn" type="button">+ Datenpunkt</button><button id="txSelectAll" class="btn" type="button">Alle auswählen</button><button id="txSelectNone" class="btn" type="button">Auswahl aufheben</button><button id="txRemove" class="btn danger" type="button">Ausgewählte entfernen</button></div>
-      <div class="tx-options"><label>I/O-Namen beim Export <select id="txNames"><option value="keep">Wie bearbeitet übernehmen</option><option value="blank">Leer lassen</option><option value="neutral">Neutral: DP_001 …</option></select></label><label class="checkbox-option"><input id="txDescriptions" type="checkbox" checked> Beschreibungen übernehmen</label><label class="checkbox-option"><input id="txUnits" type="checkbox" checked> Einheiten übernehmen</label><label class="checkbox-option"><input id="txRanges" type="checkbox" checked> Standardwerte und Wertebereiche übernehmen</label><label class="checkbox-option"><input id="txAnonymize" type="checkbox" checked> Pfad / Benutzer neutralisieren, Gerätekennung ersetzen</label><label class="checkbox-option"><input id="txAllowMismatch" type="checkbox"> Abweichende Konfiguration nach Prüfung übernehmen</label></div>
-      <div class="tx-bulk"><strong>Zusätze für ausgewählte Datenpunkte</strong><div id="txBulkOptions" class="tx-bulk-options"><label><input type="checkbox" value="/R15"> /R15 · Alarme unterdrücken</label><label><input type="checkbox" value="/S"> /S · einzeln übertragen</label><label><input type="checkbox" value="/F"> /F · Feedback</label><label><input type="checkbox" value="/R1"> /R1 · 1 Minute</label><label><input type="checkbox" value="/R2"> /R2 · 1 Stunde</label><label><input type="checkbox" value="/R3"> /R3 · 10 Stunden</label><label><input type="checkbox" value="/R4"> /R4 · 24 Stunden</label><label><input type="checkbox" value="/GN"> /GN · Gruppenstart</label><label><input type="checkbox" value="/G"> /G · Gruppe</label><label><input type="checkbox" value="/D="> /D= <input id="txBulkD" type="text" inputmode="decimal" aria-label="Divisor für D" placeholder="Wert"></label><label><input type="checkbox" value="/M="> /M= <input id="txBulkM" type="text" inputmode="decimal" aria-label="Korrekturwert für M" placeholder="Wert"></label></div><button id="txApplyOption" class="btn" type="button">Zusätze hinzufügen</button><button id="txRemoveOption" class="btn" type="button">Zusätze entfernen</button></div>
+      <div class="tx-actions rw-steps"><strong>1 · Grundlage</strong><select id="txPreset" aria-label="Mitgelieferte Vorlage" title="Profil direkt im TX-Editor verwenden. Das aktuelle Projekt bleibt erhalten."><option value="">Gerätevorlage wählen …</option></select><button class="btn" type="button" disabled id="txPresetLoad">Übernehmen</button><button class="btn" type="button" id="txManual" title="Mit einer neuen leeren Vorlage beginnen">Manuell</button><button class="btn" type="button" id="txUseFile">IOOPT öffnen</button></div>
+      <details class="tx-help"><summary>So funktioniert der Export · Hilfe und Hinweise</summary><p>1. Projekt übernehmen oder eine bestehende IOOPT-Datei laden. 2. Gewünschte Datenpunkte auswählen und prüfen. 3. Exportieren und Speicherort wählen. Eine Vorlage gilt für einen Gerätetyp.</p><ul><li><strong>Prüfung erforderlich:</strong> Bei einem Datenpunkt auf Bearbeiten klicken, Hinweis lesen und bei der Projektierung berücksichtigen. Ungespeicherte TX-Änderungen vor dem Beenden als IOOPT exportieren.</li><li><strong>Faktor und Offset:</strong> Registerwerk überträgt sie nicht automatisch. Die passende Skalierung muss im TX-Open-Projekt eingerichtet und geprüft werden.</li><li><strong>Adressen:</strong> Die Protokolladresse ist nullbasiert; die Adressbasis und der Offset aus Registerwerk sind bereits berücksichtigt.</li><li><strong>Bitposition:</strong> TX verwendet 1–16; Registerwerk zählt Bits von 0–15. MappingInfo 4 enthält dann die Bitanzahl statt einer Formatumwandlung.</li><li><strong>Zusätze:</strong> Mehrere Punkte und Zusätze auswählen und anschließend hinzufügen oder entfernen. Einzelne Zusätze sind nur für bestimmte Signaltypen oder Kombinationen zulässig.</li><li><strong>IOOPT prüfen:</strong> Die Datei im TX Open Tool importieren und inklusive Kommunikation, Skalierung und Schreibfunktionen testen. Leere I/O-Namen sind noch nicht durch einen Importtest bestätigt.</li></ul></details><div class="tx-top"><label>Zielmodul<select id="txModule" title="Datenpunktgrenze pro Modul"><option value="160">TXI2.OPEN · 160 DP</option><option value="40">TXI2-S.OPEN · 40 DP</option></select></label><label>Bereits belegt<input id="txUsed" type="number" value="0" min="0" max="160" title="Punkte weiterer Geräte am Modul mitzählen"></label><label>Vorlagenname <input id="txFunction" maxlength="80" placeholder="z. B. VSR"></label><label>Gerätebeschreibung <input id="txDeviceDesc" maxlength="160" placeholder="Optional"></label><label>Protokoll-Applikation <input id="txProtocol" value="Modbus_HQ_V6.00"></label><label>TX-Bustyp <select id="txBus"><option value="RS485">RS485 · ohne Abschluss</option><option value="RS485T">RS485T · mit Abschluss</option><option value="IPv4">IPv4 · Modbus TCP</option></select></label><label>Bus-Kommunikation <input id="txBusComm" placeholder="Im TX Open Tool prüfen"></label><label>Geräte-Kommunikation <input id="txComm" placeholder="Im TX Open Tool prüfen"></label></div>
+      <p class="hint" id="txBusHelp">Eine Vorlage beschreibt einen Gerätetyp. Geräteadresse und Verbindungsdaten werden im TX-Open-Projekt geprüft. Die erzeugte IOOPT muss im TX Open Tool importiert und geprüft werden.</p>
+      <div class="tx-actions"><strong>2 · Umfang</strong><button class="btn" id="txCore" type="button" title="Kernpunkte oder voreingestellte Lesepunkte wählen">Nur Messung</button><button class="btn" id="txControl" type="button" title="Vorgaben und zugehörige Rückmeldungen projektieren">Mit Steuerung</button><button id="txFromProject" class="btn" type="button">Datenpunkte aus Projekt übernehmen</button><button id="txAdd" class="btn" type="button">+ Datenpunkt</button><button id="txSelectAll" class="btn" type="button">Alle auswählen</button><button id="txSelectNone" class="btn" type="button">Auswahl aufheben</button><button id="txRemove" class="btn danger" type="button">Ausgewählte entfernen</button></div>
+      <details class="tx-help"><summary>Exportoptionen und technische Zusätze</summary><label>Eigene IOOPT als Referenz für Einheiten und Namen laden <input type="file" id="txLearn" accept=".ioopt,.xml"></label><div class="tx-options"><label>I/O-Namen beim Export <select id="txNames"><option value="keep">Wie bearbeitet übernehmen</option><option value="blank">Leer lassen</option><option value="neutral">Neutral: DP_001 …</option></select></label><label class="checkbox-option"><input id="txDescriptions" type="checkbox" checked> Beschreibungen übernehmen</label><label class="checkbox-option"><input id="txUnits" type="checkbox" checked> Einheiten übernehmen</label><label class="checkbox-option"><input id="txRanges" type="checkbox" checked> Standardwerte und Wertebereiche übernehmen</label><label class="checkbox-option"><input id="txAnonymize" type="checkbox" checked> Neutrale Struktur ohne Zieladresse und Zusatzfelder. Namen und Texte selbst prüfen.</label><label class="checkbox-option"><input id="txAllowMismatch" type="checkbox"> Abweichende Konfiguration nach Prüfung übernehmen</label></div>
+      <div class="tx-bulk"><strong>Zusätze für ausgewählte Datenpunkte</strong><div id="txBulkOptions" class="tx-bulk-options"><label><input type="checkbox" value="/R15"> /R15 · Alarme unterdrücken</label><label><input type="checkbox" value="/S"> /S · einzeln übertragen</label><label><input type="checkbox" value="/F"> /F · Feedback</label><label><input type="checkbox" value="/R1"> /R1 · 1 Minute</label><label><input type="checkbox" value="/R2"> /R2 · 1 Stunde</label><label><input type="checkbox" value="/R3"> /R3 · 10 Stunden</label><label><input type="checkbox" value="/R4"> /R4 · 24 Stunden</label><label><input type="checkbox" value="/GN"> /GN · Gruppenstart</label><label><input type="checkbox" value="/G"> /G · Gruppe</label><label><input type="checkbox" value="/D="> /D= <input id="txBulkD" type="text" inputmode="decimal" aria-label="Divisor für D" placeholder="Wert"></label><label><input type="checkbox" value="/M="> /M= <input id="txBulkM" type="text" inputmode="decimal" aria-label="Korrekturwert für M" placeholder="Wert"></label></div><button id="txApplyOption" class="btn" type="button">Zusätze hinzufügen</button><button id="txRemoveOption" class="btn" type="button">Zusätze entfernen</button></div></details>
       <div class="tx-table-wrap"><table class="tx-table"><thead><tr><th>Auswahl</th><th>I/O-Name</th><th>Beschreibung</th><th>Gerät</th><th>TX-Typ</th><th>Konversions-Set</th><th>Fremd-Signaltyp / Zusätze</th><th></th></tr></thead><tbody id="txRows"></tbody></table><div id="txEmpty" class="blank">Noch keine Datenpunkte. Übernimm ein Projekt oder lade eine IOOPT-Datei.</div></div>
       <div id="txDetails" class="tx-details hidden"><div class="tx-title"><strong id="txDetailTitle">Datenpunkt bearbeiten</strong><button id="txDetailClose" class="btn subtle" type="button">Fertig</button></div><div class="tx-fields"><section class="tx-field-group"><h4>Allgemeine Angaben</h4><p>Bezeichnung und Art des Datenpunkts festlegen.</p><div class="tx-field-grid">
-        <label>I/O-Name <input id="txName" maxlength="120"></label><label>Beschreibung <input id="txDesc" maxlength="240"></label><label>TX-Typ <select id="txKind"><option value="AI">AI · analog lesen</option><option value="AO">AO · analog schreiben</option><option value="BI">BI · binär lesen</option><option value="BO">BO · binär schreiben</option><option value="custom">Weitere · Kennungen beibehalten</option></select></label><label>Einheit <input id="txUnit" maxlength="100"></label>
+        <label>I/O-Name <input id="txName" maxlength="120" list="txLocalNames"><datalist id="txLocalNames"></datalist></label><label>Beschreibung <input id="txDesc" maxlength="240"></label><label>TX-Typ <select id="txKind"><option value="AI">AI · analog lesen</option><option value="AO">AO · analog schreiben</option><option value="BI">BI · binär lesen</option><option value="BO">BO · binär schreiben</option><option value="custom">Weitere · Kennungen beibehalten</option></select></label><label>Einheit <select id="txUnitChoice" aria-label="Einheit oder Zustandstexte"></select><input id="txUnit" maxlength="100" aria-label="Benutzerdefinierte Einheit"><small id="txUnitHelp" class="hint"></small></label>
         </div></section><section class="tx-field-group"><h4>Modbus und Umwandlung</h4><p>Adresse, Registerfunktion und Datenformat mit dem Gerätehandbuch abgleichen.</p><div class="tx-field-grid"><label>Funktionscode <select id="txFc"><option value="1">01 · Coil lesen</option><option value="2">02 · Eingang lesen</option><option value="3">03 · Holding lesen</option><option value="4">04 · Input lesen</option><option value="5">05 · Coil schreiben</option><option value="6">06 · Register schreiben</option><option value="15">15 · Coils schreiben</option><option value="16">16 · Register schreiben</option></select></label><label>Protokolladresse <input id="txAddress" type="number" min="0" max="65535"></label><label>MappingInfo 3 · Bitposition <input id="txMi3" type="number" min="0" max="16"><span class="hint">0 = kein Bit; 1–16 = Bitposition im TX</span></label><label>MappingInfo 4 · Umwandlung <select id="txMi4"><option value="">Bitte auswählen</option><option value="0">0 · keine</option><option value="1">1 · Register tauschen</option><option value="2">2 · BCD16A</option><option value="3">3 · BCD16B</option><option value="4">4 · BCD32A</option><option value="5">5 · BCD32B</option><option value="6">6 · ACM16</option><option value="7">7 · U32BITMOD10000</option><option value="8">8 · S32BITMOD10000</option><option value="9">9 · Bytes tauschen</option><option value="10">10 · Bitanzahl</option><option value="11">11 · Bitanzahl</option><option value="12">12 · Bitanzahl</option><option value="13">13 · Bitanzahl</option><option value="14">14 · Bitanzahl</option><option value="15">15 · Bitanzahl</option><option value="16">16 · Bitanzahl</option></select><span class="hint">Bei Bitposition 1–16: Anzahl der Bits; sonst Format 0–9.</span></label>
         <label>Fremd-Signaltyp <input id="txSignal" list="txSignalTypes"><datalist id="txSignalTypes"><option value="BOOL"><option value="UINT16"><option value="SINT16"><option value="UINT32"><option value="SINT32"><option value="FLOAT"><option value="DOUBLE"><option value="FLOAT16"><option value="UINT48"><option value="SINT48"><option value="UINT64"><option value="SINT64"></datalist><span class="hint">Zusätze sind kombinierbar, z. B. UINT16/R15 /S.</span></label>
         </div></section><section class="tx-field-group"><h4>Werte und Grenzen</h4><p>Diese Angaben werden nur bei aktivierter Exportoption übernommen.</p><div class="tx-field-grid"><label>Standardwert <input id="txDefault"></label><label>Bereich unten <input id="txLow"></label><label>Bereich oben <input id="txHigh"></label></div></section><section class="tx-field-group"><h4>Erweiterte TX-Kennungen</h4><p>Werden durch den TX-Typ vorbelegt. Nur bei Bedarf und mit Kenntnis der Zielvorlage ändern.</p><div class="tx-field-grid"><label>IoResourceType <input id="txResource"></label><label>IoSignalType <input id="txSystemType"></label><label>ObjectTag <input id="txObjectTag"></label></div></section></div>
         <p id="txRowWarning" class="alert warn" hidden></p>
       </div>
-      <div id="txError" class="alert error" role="alert" hidden></div><div class="tx-bottom"><span id="txCount" class="hint"></span><button id="txExport" class="btn primary" type="button">IOOPT exportieren …</button></div>
+      <div id="txError" class="alert error" role="alert" hidden></div><div class="tx-bottom"><strong>3 · Ausgabe</strong><button id="txCheck" class="btn" type="button">Struktur prüfen</button><span id="txCount" class="hint"></span><button id="txExport" class="btn primary" type="button">IOOPT exportieren …</button></div>
       <p class="hint">Optional: weitere dokumentierte Zusätze wie /D= oder /M= direkt im Fremd-Signaltyp eintragen. Nur bekannte Kombinationen einsetzen; eine Prüfung im TX Open Tool bleibt erforderlich.</p>
     </div>`;
     document.body.appendChild(veil);
-    const txTips = {"txFunction": "Name der Vorlage für den Gerätetyp. Wird auch als Dateiname vorgeschlagen.", "txDeviceDesc": "Optionale Beschreibung des Gerätetyps in der Vorlage.", "txProtocol": "Bezeichnung der im TX Open Tool verwendeten Protokoll-Applikation. Passende Version prüfen.", "txBus": "Schnittstelle des TX-Moduls; RS485T bezeichnet RS485 mit Abschluss. Gemäß tatsächlichem Aufbau wählen.", "txBusComm": "Kommunikationsparameter der TX-Busschnittstelle. Angaben im TX Open Tool prüfen.", "txComm": "Kommunikationsparameter des Geräts. Einstellungen im TX Open Tool überprüfen.", "txNames": "Legt fest, welche I/O-Namen die Datei erhält. Leere Namen sind im TX Open Tool noch nicht verifiziert.", "txName": "I/O-Name dieses Datenpunkts. Die Exportoption kann diesen Namen durch neutrale Namen oder ein leeres Feld ersetzen.", "txDesc": "Frei bearbeitbare Beschreibung des Datenpunkts.", "txKind": "AI/BI lesen analoge bzw. binäre Werte; AO/BO schreiben. Funktionscode passend wählen.", "txUnit": "Einheit des Datenpunkts. Sie wird nur übernommen, wenn die Exportoption aktiviert ist.", "txFc": "Modbus-Funktionscode. Lese- und Schreibfunktion müssen zu Gerät und TX-Typ passen.", "txAddress": "Nullbasierte Modbus-Protokolladresse. Registerwerk berücksichtigt beim Übernehmen Adressbasis und Offset.", "txMi3": "0 bedeutet kein einzelnes Bit; 1 bis 16 bezeichnen die TX-Bitposition. Registerwerk Bit 0 entspricht TX-Position 1.", "txMi4": "Ohne Bitposition: Formatumwandlung 0–9. Bei Bitposition 1–16: Anzahl der zu verarbeitenden Bits.", "txSignal": "Datentyp des Fremdgeräts, zum Beispiel SINT16. Zusätze können mit einem Schrägstrich ergänzt werden.", "txDefault": "Vorgabewert der TX-Vorlage. Wird nur bei aktivierter Option für Standardwerte und Bereiche exportiert.", "txLow": "Untere Grenze der TX-Vorlage; nur bei aktivierter Exportoption übernommen.", "txHigh": "Obere Grenze der TX-Vorlage; nur bei aktivierter Exportoption übernommen.", "txResource": "Technische TX-Kennung. Bei Auswahl eines üblichen TX-Typs vorbelegt.", "txSystemType": "Technische Signaltyp-Kennung für TX. Bei Auswahl eines üblichen TX-Typs vorbelegt.", "txObjectTag": "Technische Objektkennung für TX. Bei Auswahl eines üblichen TX-Typs vorbelegt.", "txAllowMismatch": "Nur nach Prüfung aktivieren, wenn eine abweichende Kombination bewusst für diese TX-Vorlage benötigt wird.", "txAnonymize": "Ersetzt Benutzer- und Quellpfadangaben im Dokumentkopf durch Registerwerk und ersetzt die Gerätekennung. Beschreibungen und andere Inhalte können weiterhin persönliche Daten enthalten.", "txDescriptions": "Übernimmt die Beschreibungen der ausgewählten Datenpunkte.", "txUnits": "Übernimmt die eingetragenen Einheiten.", "txRanges": "Übernimmt Standardwerte sowie untere und obere Wertebereiche.", "txSelectAll": "Alle Punkte für den Export und für Sammelaktionen auswählen.", "txSelectNone": "Die Auswahl aller Datenpunkte aufheben.", "txRemove": "Ausgewählte Punkte aus der TX-Vorlage entfernen; das Registerwerk-Projekt bleibt erhalten.", "txFromProject": "Die aktuelle Registerliste übernehmen. Eine bestehende TX-Auswahl wird nach Rückfrage ersetzt.", "txApplyOption": "Gewählte Zusätze zu allen ausgewählten Datenpunkten hinzufügen.", "txRemoveOption": "Gewählte Zusätze bei allen ausgewählten Datenpunkten entfernen."};
+    const txTips = {"txFunction": "Name der Vorlage für den Gerätetyp. Wird auch als Dateiname vorgeschlagen.", "txDeviceDesc": "Optionale Beschreibung des Gerätetyps in der Vorlage.", "txProtocol": "Bezeichnung der im TX Open Tool verwendeten Protokoll-Applikation. Passende Version prüfen.", "txBus": "Schnittstelle des TX-Moduls; RS485T bezeichnet RS485 mit Abschluss. Gemäß tatsächlichem Aufbau wählen.", "txBusComm": "Kommunikationsparameter der TX-Busschnittstelle. Angaben im TX Open Tool prüfen.", "txComm": "Kommunikationsparameter des Geräts. Einstellungen im TX Open Tool überprüfen.", "txNames": "Legt fest, welche I/O-Namen die Datei erhält. Leere Namen sind im TX Open Tool noch nicht verifiziert.", "txName": "I/O-Name dieses Datenpunkts. Die Exportoption kann diesen Namen durch neutrale Namen oder ein leeres Feld ersetzen.", "txDesc": "Frei bearbeitbare Beschreibung des Datenpunkts.", "txKind": "AI/BI lesen analoge bzw. binäre Werte; AO/BO schreiben. Funktionscode passend wählen.", "txUnit": "Einheit des Datenpunkts. Sie wird nur übernommen, wenn die Exportoption aktiviert ist.", "txFc": "Modbus-Funktionscode. Lese- und Schreibfunktion müssen zu Gerät und TX-Typ passen.", "txAddress": "Nullbasierte Modbus-Protokolladresse. Registerwerk berücksichtigt beim Übernehmen Adressbasis und Offset.", "txMi3": "0 bedeutet kein einzelnes Bit; 1 bis 16 bezeichnen die TX-Bitposition. Registerwerk Bit 0 entspricht TX-Position 1.", "txMi4": "Ohne Bitposition: Formatumwandlung 0–9. Bei Bitposition 1–16: Anzahl der zu verarbeitenden Bits.", "txSignal": "Datentyp des Fremdgeräts, zum Beispiel SINT16. Zusätze können mit einem Schrägstrich ergänzt werden.", "txDefault": "Vorgabewert der TX-Vorlage. Wird nur bei aktivierter Option für Standardwerte und Bereiche exportiert.", "txLow": "Untere Grenze der TX-Vorlage; nur bei aktivierter Exportoption übernommen.", "txHigh": "Obere Grenze der TX-Vorlage; nur bei aktivierter Exportoption übernommen.", "txResource": "Technische TX-Kennung. Bei Auswahl eines üblichen TX-Typs vorbelegt.", "txSystemType": "Technische Signaltyp-Kennung für TX. Bei Auswahl eines üblichen TX-Typs vorbelegt.", "txObjectTag": "Technische Objektkennung für TX. Bei Auswahl eines üblichen TX-Typs vorbelegt.", "txAllowMismatch": "Nur nach Prüfung aktivieren, wenn eine abweichende Kombination bewusst für diese TX-Vorlage benötigt wird.", "txAnonymize": "Entfernt DevAddr und IBusChannelNr und ersetzt Benutzer, Firma, Quelle und Gerätekennung. Namen, Freitext, Adressen in Zusatzfeldern und Registerwerte vor Weitergabe prüfen. Für eine Projektkopie ausschalten.", "txDescriptions": "Übernimmt die Beschreibungen der ausgewählten Datenpunkte.", "txUnits": "Übernimmt die eingetragenen Einheiten.", "txRanges": "Übernimmt Standardwerte sowie untere und obere Wertebereiche.", "txSelectAll": "Alle Punkte für den Export und für Sammelaktionen auswählen.", "txSelectNone": "Die Auswahl aller Datenpunkte aufheben.", "txRemove": "Ausgewählte Punkte aus der TX-Vorlage entfernen; das Registerwerk-Projekt bleibt erhalten.", "txFromProject": "Die aktuelle Registerliste übernehmen. Eine bestehende TX-Auswahl wird nach Rückfrage ersetzt.", "txApplyOption": "Gewählte Zusätze zu allen ausgewählten Datenpunkten hinzufügen.", "txRemoveOption": "Gewählte Zusätze bei allen ausgewählten Datenpunkten entfernen."};
     for (const [id, tip] of Object.entries(txTips)) {
       const element = $('#'+id); if (!element) continue; element.title = tip;
       const label = element.closest('label');
@@ -3536,9 +3855,12 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     const markTxDirty=()=>{state.dirty=true;state.revision++;};
     window.registerwerkTxUnsaved=()=>state.dirty;
     window.registerwerkDesktop?.onTxSaved?.(()=>{if(state.submittedRevision===state.revision)state.dirty=false;state.submittedRevision=null;$('#txStatus').textContent=state.dirty?'Vorlage gespeichert; spätere Änderungen sind noch nicht gespeichert.':'Vorlage gespeichert. Anschließend im TX Open Tool prüfen.';});
-    veil.addEventListener('input',e=>{if(e.target.matches('input:not([type=file]),select'))markTxDirty();});
-    veil.addEventListener('change',e=>{if(e.target.matches('input:not([type=file]),select'))markTxDirty();});
+    veil.addEventListener('input',e=>{if(e.target!==preset && e.target.matches('input:not([type=file]),select'))markTxDirty();});
+    veil.addEventListener('change',e=>{if(e.target!==preset && e.target.matches('input:not([type=file]),select'))markTxDirty();});
     veil.addEventListener('click',e=>{if(e.target.closest('#txAdd,#txRemove,#txSelectAll,#txSelectNone,#txApplyOption,#txRemoveOption'))markTxDirty();});
+    $('.rw-steps').append($('#txFromProject'));
+    $('#txUseFile').onclick=()=>$('#txFile').click();
+    $('#txFunction').value='Vorlage';
     const kinds = {AI:['1','93','1'], AO:['2','93','3'], BI:['3','90','6'], BO:['4','90','8']};
     const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const error = (message = '') => {
@@ -3549,6 +3871,169 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
         button.onclick=()=>{ collectDetail(); setDetail(index); $('#txDetails').scrollIntoView({block:'start',behavior:'smooth'}); }; box.appendChild(button);
       }}
     };
+    const commFields=[$('#txBusComm'),$('#txComm')];
+    const pair=()=>commFields.map(x=>x.value.trim());
+    const bus=$('#txBus');
+    const unit=$('#txUnit'),choice=$('#txUnitChoice');
+    const unitRefs=new Map(TxRules.units);
+    const refOf=(el,key)=>el?.querySelector('ThirdIoPar[P1Name="'+key+'"]')?.getAttribute('P2Val');
+    function refreshBus(){
+      const values=TxRules.pair(bus.value,pair(),state.commCache);
+      commFields.forEach((f,i)=>f.value=values[i]);
+      $('#txBusHelp').textContent=bus.value==='IPv4'?
+        'Modbus TCP · IP, Port und Unit-ID im TX Open Tool eintragen.':
+        'Bus und Gerät dürfen unterschiedliche Stoppbits haben. RS485T bezeichnet die Abschlussvariante.';
+    }
+    function startBus(type,values){
+      state.commCache={};
+      bus.value=type;
+      commFields.forEach((f,i)=>f.value=values[i]||'');
+      refreshBus();
+    }
+    bus.onchange=()=>{refreshBus();error();};
+    function unitHint(){
+      const known=unitRefs.has(unit.value.trim()||'---'),r=state.rows[state.current];
+      $('#txUnitHelp').textContent=known?'Einheitenreferenz hinterlegt. Skalierung separat prüfen.':
+        r?.original && r.originalUnit===unit.value?'Originaleinheit bleibt erhalten.':'Referenz fehlt. Export als --- oder passende IOOPT als Referenz laden.';
+    }
+    function unitsForKind(){
+      const binary=$('#txKind').value.startsWith('B');
+      const items=new Set(['---',...(binary?TxRules.binary:TxRules.analog)]);
+      for(const name of unitRefs.keys())if(name.includes(',')===binary)items.add(name);
+      choice.replaceChildren(...Array.from(items,v=>new Option(v,v)),new Option('Benutzerdefiniert …','custom'));
+      choice.value=items.has(unit.value||'---')?unit.value||'---':'custom';
+      unit.hidden=choice.value!=='custom';unitHint();
+    }
+    choice.onchange=()=>{
+      unit.hidden=choice.value!=='custom';
+      unit.value=unit.hidden?choice.value:'';
+      unit.dispatchEvent(new Event('input',{bubbles:true}));
+      if(!unit.hidden)unit.focus();
+    };
+    unit.addEventListener('input',unitHint);
+    const localNames=new Map();
+    $('#txLearn').onchange=async e=>{
+      const file=e.target.files[0];if(!file)return;
+      try{
+        if(file.size>2000000)throw Error('Referenz zu groß. Maximal 2 MB.');
+        const {rows}=readIoopt(await file.text());
+        let count=0;
+        for(const row of rows){
+          const ref=refOf(row.original,'UnitRef');
+          if(row.unit && /^\d+\.\d+$/.test(ref) && !unitRefs.has(row.unit)){
+            unitRefs.set(row.unit,ref);count++;
+          }
+          if(row.name && !localNames.has(row.name))localNames.set(row.name,row);
+        }
+        $('#txLocalNames').replaceChildren(...Array.from(localNames,([n,r])=>new Option(r.desc,n)));
+        $('#txStatus').textContent=count+' Einheiten ergänzt. '+localNames.size+' I/O-Namen lokal verfügbar. Gilt bis zum Schließen der App.';
+        if(state.current!==null)unitsForKind();
+        error();
+      }catch(ex){error(ex.message);}finally{e.target.value='';}
+    };
+    function syncCount(){
+      const n=state.rows.filter(r=>r.selected).length;
+      $('#txCount').textContent=n+' von '+state.rows.length+' ausgewählt · '+(n+Number($('#txUsed').value))+' / '+$('#txModule').value+' DP';
+    }
+    $('#txUsed').oninput=syncCount;$('#txModule').onchange=syncCount;
+    const preset=$('#txPreset'),presetLoad=$('#txPresetLoad');
+    if(!window.registerwerkDesktop?.projectsList){
+      preset.hidden=presetLoad.hidden=true;
+    }else{
+      window.registerwerkDesktop.projectsList().then(({bundled})=>{
+        for(const {name} of bundled)preset.add(new Option(name.replace(/^Registerwerkprofil_|_V1\.0\.json$/g,'').replaceAll('_',' '),name));
+      }).catch(()=>{preset.options[0].textContent='Vorlagen nicht verfügbar';});
+      preset.onchange=()=>presetLoad.disabled=!preset.value;
+      presetLoad.onclick=async()=>{
+        if(!preset.value)return;
+        presetLoad.disabled=true;
+        try{
+          const text=await window.registerwerkDesktop.projectsRead('bundled',preset.value);
+          fromProject(false,validateProject(JSON.parse(text)));
+        }catch(ex){error(ex.message);}
+        finally{presetLoad.disabled=!preset.value;}
+      };
+    }
+    function assignNamesAndCommands(points){
+      const seen=new Set(),commands=[];
+      for(const [i,p] of points.entries()){
+        const r=state.rows[i],guide=ProfileGuide.point(p,Number(r.address));
+        if(guide.shortName)r.name=guide.shortName;
+        r.unit=guide.unit;r.core=guide.core;
+        if(!r.def||!r.high)r.def=r.low=r.high='';
+        for(const f of guide.fields){
+          const key=p.device+'|'+guide.fc+'|'+f.address;
+          if(seen.has(key))continue;
+          seen.add(key);
+          const suffix=guide.group?(f.address===1096?' /GN':' /G'):'';
+          commands.push({selected:false,command:true,group:guide.group,device:String(p.device),
+            name:f.name,desc:f.desc,resource:'2',systemType:'93',objectTag:'3',unit:f.unit,
+            fc:String(guide.fc),address:String(f.address),mi3:'0',mi4:'0',signal:'UINT16'+suffix,
+            def:String(f.def),low:String(f.min),high:String(f.max),
+            warning:guide.hint+(f.factor!==1?' Rohwert mit Faktor '+f.factor+' im Engineering skalieren.':'')});
+        }
+      }
+      state.rows.push(...commands);
+      if(commands.length)$('#txRanges').checked=true;
+    }
+    function selectScope(mode){
+      collectDetail();
+      const core=state.rows.some(r=>r.core);
+      for(const r of state.rows)r.selected=r.command?mode==='control':(core?r.core:r.initial!==false);
+      if(mode==='control')$('#txRanges').checked=true;
+      markTxDirty();listRows();error();
+      $('#txStatus').textContent=mode==='control'?'Schreibausgänge ausgewählt. Vorgaben, Skalierung und Einschaltverhalten prüfen.':
+        'Nur Rückmeldungen gewählt. Weitere Punkte bei Bedarf anhaken.';
+    }
+    $('#txCore').onclick=()=>selectScope('core');
+    $('#txControl').onclick=()=>selectScope('control');
+    $('#txManual').onclick=()=>{
+      if(state.rows.length&&!confirm('TX-Arbeitskopie leeren und manuell beginnen?'))return;
+      state.rows=[];state.loaded=true;state.current=null;state.projectFingerprint=null;state.source=null;
+      resetExportChoices(true);startBus('RS485',[TxRules.serial,TxRules.serial]);
+      $('#txFunction').value='Vorlage';$('#txDeviceDesc').value='';$('#txProtocol').value='Modbus_HQ_V6.00';
+      $('#txStatus').textContent='Punkte hinzufügen, dann Auswahl und Kommunikation prüfen.';
+      $('#txAdd').click();
+    };
+    $('#txCheck').onclick=()=>{
+      try{clearTxFieldErrors();error();makeIoopt();
+        $('#txStatus').textContent='Struktur geprüft. '+(state.notes.join(' ')||'Import im TX Open Tool ausstehend.');
+      }catch(ex){showTxValidation(ex);}
+    };
+    function exportUnit(r){
+      if(!$('#txUnits').checked)return '---';
+      const u=r.unit.trim();
+      if(r.original && r.unit===r.originalUnit)return r.unit;
+      return unitRefs.has(u)?u:'---';
+    }
+    function applyReferences(el,r,name,description,u){
+      for(const key of ['ThirdDefaultValue','ThirdRangeLow','ThirdRangeHigh'])
+        if(el.getAttribute(key)==='')el.removeAttribute(key);
+      const params=el.querySelector('ThirdIoParams')||el.appendChild(el.ownerDocument.createElement('ThirdIoParams'));
+      const match=localNames.get(name);
+      for(const [key,ref] of [['UnitRef',unitRefs.get(u)],['NameRef',refOf(match?.original,'NameRef')],
+          ['DescRef',match?.desc===description?refOf(match.original,'DescRef'):null]]){
+        if(!ref || !/^\d+\.\d+$/.test(ref) || refOf(el,key))continue;
+        const par=params.appendChild(el.ownerDocument.createElement('ThirdIoPar'));
+        par.setAttribute('P1Name',key);par.setAttribute('P2Val',ref);
+      }
+    }
+    function checkSetup(rows){
+      TxRules.capacity($('#txModule').value,$('#txUsed').value,rows.length);
+      TxRules.validateBus(bus.value,pair());
+      if(!$('#txFunction').value.trim()||!$('#txProtocol').value.trim())throw Error('Vorlagenname und Protokoll-Applikation ergänzen.');
+      state.notes=[];
+      if(bus.value==='IPv4' && ($('#txAnonymize').checked||!state.source?.querySelector('ThirdDevice[DevAddr]')))
+        state.notes.push('TCP-Ziel im TX Open Tool ergänzen.');
+      if(state.source && $('#txAnonymize').checked && state.source.querySelector('ThirdIoPar:not([P1Name="NameRef"]):not([P1Name="DescRef"]):not([P1Name="UnitRef"])'))state.notes.push('Zusatzfelder entfallen im geschützten Export. Bei Bedarf interne Kopie wählen.');
+      if(rows.some(r=>r.group==='sp3') && !$('#txRanges').checked)throw Error('Für SP3 müssen Standardwerte und beide Grenzen übertragen werden.');
+      if(rows.some(r=>r.warning))state.notes.push('Punkthinweise und Skalierung prüfen.');
+      const missing=rows.filter(r=>$('#txUnits').checked&&r.unit.trim()&&exportUnit(r)!==r.unit.trim());
+      if(missing.length)state.notes.push('Ohne passende Einheitenreferenz wird --- verwendet bei '+missing.slice(0,5).map(r=>r.name).join(', ')+'.');
+      if(rows.some(r=>r.command))state.notes.push('Enthält Schreibausgänge. Vorgaben und Wiederanlauf prüfen.');
+    }
+    startBus('RS485',[TxRules.serial,TxRules.serial]);
+
     function resetExportChoices(imported) {
       $('#txNames').value = 'keep';
       for (const id of ['txDescriptions','txUnits','txAnonymize']) $('#'+id).checked = true;
@@ -3570,10 +4055,11 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     }
     function txType(r) { return Object.keys(kinds).find(k => kinds[k].every((v,i) => v === [r.resource,r.systemType,r.objectTag][i])) || 'custom'; }
     function listRows() {
-      $('#txRows').innerHTML = state.rows.map((r,i) => `<tr class="${r.validationError ? 'tx-invalid-row' : ''}"><td><input type="checkbox" class="tx-check" data-i="${i}" ${r.selected?'checked':''} aria-label="Datenpunkt ${i+1} auswählen"></td><td>${escapeHtml(r.name || '—')}</td><td>${escapeHtml(r.desc || '—')}${r.validationError ? `<span class="tx-row-error">${escapeHtml(r.validationDirty ? 'Geändert – Export erneut prüfen' : r.validationError.message.replace(/^Punkt \d+:\s*/, ''))}</span>` : ''}${r.warning ? '<span class="tx-needs-review">Hinweis zur Übernahme</span>' : ''}</td><td>${escapeHtml(r.device ?? '—')}</td><td>${escapeHtml(txType(r))}</td><td class="mono">${escapeHtml([r.fc,r.address,r.mi3,r.mi4].join(';'))}</td><td class="mono">${escapeHtml(r.signal)}</td><td><button class="btn tx-edit" type="button" data-i="${i}">Bearbeiten</button></td></tr>`).join('');
+      $('#txRows').innerHTML = state.rows.map((r,i) => `<tr class="${r.validationError ? 'tx-invalid-row' : ''}"><td><input type="checkbox" class="tx-check" data-i="${i}" ${r.selected?'checked':''} aria-label="Datenpunkt ${i+1} auswählen"><small class="rw-role">${r.group?'Blockpflicht':r.command?'Befehl':r.core?'Kernpunkt':'Optional'}</small></td><td>${escapeHtml(r.name || '—')}</td><td>${escapeHtml(r.desc || '—')}${r.validationError ? `<span class="tx-row-error">${escapeHtml(r.validationDirty ? 'Geändert – Export erneut prüfen' : r.validationError.message.replace(/^Punkt \d+:\s*/, ''))}</span>` : ''}${r.warning ? '<span class="tx-needs-review">Hinweis zur Übernahme</span>' : ''}</td><td>${escapeHtml(r.device ?? '—')}</td><td>${escapeHtml(txType(r))}</td><td class="mono">${escapeHtml([r.fc,r.address,r.mi3,r.mi4].join(';'))}</td><td class="mono">${escapeHtml(r.signal)}</td><td><button class="btn tx-edit" type="button" data-i="${i}">Bearbeiten</button></td></tr>`).join('');
       $('#txEmpty').classList.toggle('hidden', state.rows.length > 0);
-      const count = state.rows.filter(r=>r.selected).length;
-      $('#txCount').textContent = `${count} von ${state.rows.length} Datenpunkten ausgewählt`;
+      syncCount();
+      $('#txControl').hidden=!state.rows.some(r=>r.command);
+      $('#txCore').disabled=!state.rows.length;
     }
     function setDetail(i) {
       clearTxFieldErrors();
@@ -3589,7 +4075,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       }
       for (const [key,id] of Object.entries(controls)) $('#'+id).value = r[key] ?? '';
       updateMi4Labels();
-      $('#txKind').value = txType(r);
+      $('#txKind').value = txType(r);unitsForKind();
       $('#txRowWarning').hidden = !r.warning;
       $('#txRowWarning').textContent = r.warning || '';
       if (r.validationError && !r.validationDirty) markTxFields(r.validationError);
@@ -3599,13 +4085,16 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       for (const [key,id] of Object.entries(controls)) r[key] = $('#'+id).value;
     }
     function showEditor() { $('#txEditor').classList.add('show'); error(); listRows(); }
-    function fromProject(preview = false) {
-      if (!app.points.length) { error('Das Projekt enthält keine Datenpunkte.'); return; }
-      if (state.rows.length && !confirm('Die bisherige TX-Auswahl durch die aktuelle Datenpunktliste ersetzen?')) return;
-      const offset = Number($('#regOffset').value), base = $('#addressBase').value === 'one' ? 1 : 0;
-      const transport = $('#transport').value;
-      const rawComm = transport === 'tcp' ? '' : `${$('#baud').value},${{none:'N',even:'E',odd:'O'}[$('#parity').value]},${$('#dataBits').value},${$('#stopBits').value},RS485,0,0,RTU`;
-      state.rows = app.points.map((p,i) => {
+    function fromProject(preview = false, profile=null) {
+      const points=profile?.points||app.points;
+      if (!points.length) { error('Das Projekt enthält keine Datenpunkte.'); return; }
+      if (state.rows.length && !confirm('Die bisherige TX-Auswahl durch die gewählte Datenpunktliste ersetzen?')) return;
+      const settings=profile?{...DEFAULT_SETTINGS,...profile.s}:project().settings;
+      const offset=Number(settings.regOffset),base=settings.addressBase==='one'?1:0;
+      const transport=settings.transport;
+      const rawComm=transport==='tcp'?'':[settings.baud,{none:'N',even:'E',odd:'O'}[settings.parity],
+        settings.dataBits,settings.stopBits,'RS485',0,0,'RTU'].join(',');
+      state.rows=points.map((p,i)=>{
         const fc = String(Number(p.func)), isBit = p.format === 'BOOL', registerBit = isBit && ['3','4'].includes(fc), binary = isBit || ['1','2'].includes(fc);
         const fmt = String(p.format).replace(/^INT16$/,'SINT16').replace(/^INT32/,'SINT32').replace(/^FLOAT32/,'FLOAT').replace(/ .*/,'');
         const order = String(p.format).includes(' ') ? String(p.format).split(' ').pop() : '';
@@ -3619,10 +4108,17 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       });
       state.source=null; state.current=null; state.loaded=true; if(preview){state.dirty=false;state.revision++;}else markTxDirty(); $('#txDetails').classList.add('hidden');
       resetExportChoices(false);
-      $('#txFunction').value = 'Registerwerk'; $('#txDeviceDesc').value = app.projectInfo.deviceName || '';
-      $('#txProtocol').value = 'Modbus_HQ_V6.00'; $('#txBus').value = transport === 'tcp' ? 'IPv4' : 'RS485'; $('#txBusComm').value = rawComm; $('#txComm').value = rawComm;
-      state.projectFingerprint=JSON.stringify(project());
+      state.rows.forEach(r=>r.initial=r.selected);
+      assignNamesAndCommands(points);
+      $('#txFunction').value = 'Registerwerk'; $('#txDeviceDesc').value = (profile?.metadata||app.projectInfo).deviceName || '';
+      $('#txProtocol').value = 'Modbus_HQ_V6.00'; startBus(transport==='tcp'?'IPv4':'RS485',[rawComm,rawComm]);
+      if(transport!=='tcp' && state.rows.some(r=>r.group==='sp3')){
+        $('#txFunction').value='ArcSp3';
+        startBus('RS485T',['9600,N,8,1,RS485T,0,0,RTU',rawComm||TxRules.serial]);
+      }
+      state.projectFingerprint=profile?null:JSON.stringify(project());
       $('#txStatus').textContent = transport === 'tcp' ? 'TCP-Projekt übernommen. TX-Kommunikation und IP im TX Open Tool ergänzen; IP und Port werden nicht automatisch übertragen.' : transport === 'ethRtu' ? 'Projekt übernommen. Registerwerk nutzt eine Ethernet-RTU-Brücke; die Verbindung des TX-Moduls separat prüfen.' : 'Datenpunkte aus Registerwerk übernommen. TX-Angaben vor dem Export prüfen.';
+      if(profile)$('#txStatus').textContent=profile.metadata.notes||'Gerätevorlage übernommen. Angaben prüfen.';
       listRows(); error();
     }
     function readIoopt(xml) {
@@ -3670,6 +4166,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     }
     function showTxValidation(e) {
       error(e.message);
+      $('#txStatus').textContent='Prüfung fehlgeschlagen. '+e.message;
       if (!Number.isInteger(e.txIndex)) return;
       setDetail(e.txIndex);
       const first = $('#'+(e.txFields || [])[0]);
@@ -3688,7 +4185,7 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       state.rows.forEach(r=>{r.validationError=null;r.validationDirty=false;});
       listRows();
       if (!rows.length) { listRows(); throw new Error('Bitte mindestens einen Datenpunkt auswählen.'); }
-      if (rows.length > 160) throw new Error('TXI2.OPEN unterstützt höchstens 160 Datenpunkte pro Modul.');
+      checkSetup(rows);
       const devices = new Set(rows.map(r=>r.device).filter(x=>x != null));
       if (devices.size > 1) throw new Error('Bitte Datenpunkte nur einer Geräteadresse für diese Gerätevorlage auswählen.');
       const seenNames = new Set(), failures = [];
@@ -3701,6 +4198,14 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
         const n=state.rows.indexOf(r)+1, fc=Number(r.fc), address=Number(r.address), m3=Number(r.mi3), m4=Number(r.mi4), type=txType(r);
         if (r.validationError) continue;
         try {
+        if(!r.name.trim() && $('#txNames').value==='keep')throw txPointError(n-1,['txName'],'I/O-Name fehlt. Namen ergänzen oder neutrale Namen wählen.');
+        if($('#txUnits').checked && r.unit && r.unit!==r.originalUnit && r.unit!=='---'){
+          if(['AI','AO'].includes(type)&&r.unit.includes(','))throw txPointError(n-1,['txUnitChoice'],'Analogwert benötigt eine physikalische Einheit oder ---.');
+          if(['BI','BO'].includes(type)&&!TxRules.binary.includes(r.unit)&&!/^\s*[^,]+,\s*[^,]+$/.test(r.unit))
+            throw txPointError(n-1,['txUnitChoice'],'Zwei Zustände mit Komma trennen, z. B. Aus, Ein.');
+        }
+        if(['AO','BO'].includes(type)&&!$('#txRanges').checked && !$('#txAllowMismatch').checked)
+          throw Error('Ausgänge benötigen Vorgabe und Grenzen. Unter Exportoptionen Wertebereiche aktivieren oder Abweichung bewusst bestätigen.');
         if (!Number.isInteger(fc) || ![1,2,3,4,5,6,15,16].includes(fc)) throw txPointError(n-1, ["txFc"], `Funktionscode prüfen.`);
         if (String(r.address).trim()==='' || !Number.isInteger(address) || address<0 || address>65535) throw txPointError(n-1, ["txAddress"], `Protokolladresse muss zwischen 0 und 65535 liegen.`);
         if (String(r.mi3).trim()==='' || !Number.isInteger(m3) || m3<0 || m3>16) throw txPointError(n-1, ["txMi3"], `MappingInfo 3 muss zwischen 0 und 16 liegen.`);
@@ -3711,10 +4216,17 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
         if ($('#txRanges').checked) {
           const parseValue=(v)=>String(v ?? '').trim()==='' ? null : Number(String(v).trim().replace(',','.'));
           const values=[r.def,r.low,r.high].map(parseValue);
+          if((['AO','BO'].includes(type)||values.some(v=>v!==null))&&values.includes(null))
+            throw txPointError(n-1,['txDefault','txLow','txHigh'],'Standardwert und beide Grenzen vollständig eintragen.');
           for(const [i,value] of values.entries()) if(value!==null && !Number.isFinite(value)) throw txPointError(n-1, [['txDefault'],['txLow'],['txHigh']][i], 'Bitte eine gültige Zahl eintragen oder das Feld leer lassen.');
           if(values[1]!==null && values[2]!==null && values[1]>values[2]) throw txPointError(n-1, ['txLow','txHigh'], 'Bereich unten darf nicht größer als Bereich oben sein.');
+          if(values[0]!==null && (values[0]<values[1]||values[0]>values[2]))throw txPointError(n-1,['txDefault'],'Standardwert liegt außerhalb des Bereichs.');
         }
         const baseType = String(r.signal).trim().split(/[\s/]/)[0].toUpperCase();
+        if(!r.original && !['BOOL','UINT16','SINT16','UINT32','SINT32','FLOAT','DOUBLE','FLOAT16','UINT48','SINT48','UINT64','SINT64'].includes(baseType) && !$('#txAllowMismatch').checked)
+          throw txPointError(n-1,['txSignal'],'Fremd-Signaltyp unbekannt. Listenwert wählen oder nach Prüfung die Abweichung bestätigen.');
+        const words=/64|DOUBLE/.test(baseType)?4:/48/.test(baseType)?3:/32|^FLOAT$/.test(baseType)?2:1;
+        if(address+words>65536)throw txPointError(n-1,['txAddress'],'Mehrwortwert überschreitet die letzte Registeradresse.');
         if (m3 > 0 && !['UINT16','UINT32'].includes(baseType)) throw txPointError(n-1, ["txMi3", "txSignal"], `Für Bitpositionen UINT16 oder UINT32 als Fremd-Signaltyp verwenden.`);
         if (m3 === 0 && m4 === 1 && !['UINT32','SINT32','FLOAT'].includes(baseType)) throw txPointError(n-1, ["txMi4", "txSignal"], `Register tauschen erfordert UINT32, SINT32 oder FLOAT.`);
         if (m3 === 0 && [2,3].includes(m4) && baseType !== 'UINT16') throw txPointError(n-1, ["txMi4", "txSignal"], `BCD16 erfordert UINT16.`);
@@ -3743,40 +4255,56 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       if (failures.length) { failures.sort((a,b)=>a.txIndex-b.txIndex); throw failures[0]; }
     }
     function makeIoopt() {
+      if (['#txBus','#txBusComm','#txComm'].some(id=>/RS232/i.test($(id).value)))
+        throw Error('Schnittstelle prüfen. In den Einstellungen RS485, RS485T oder IPv4 wählen und die Kommunikationsfelder anpassen.');
       collectDetail();
       const rows=state.rows.filter(r=>r.selected); checkSelected(rows);
-      const doc=state.source ? state.source.cloneNode(true) : baseDoc(), bus=doc.getElementsByTagName('ThirdBus')[0], device=doc.getElementsByTagName('ThirdDevice')[0];
+      TxRules.validateGroups(rows,ProfileGuide.sp3);
+      const protect=$('#txAnonymize').checked;
+      const doc=state.source && !protect ? state.source.cloneNode(true) : baseDoc(), bus=doc.getElementsByTagName('ThirdBus')[0], device=doc.getElementsByTagName('ThirdDevice')[0];
+      if(protect && state.source){
+        const revision=state.source.querySelector('ThirdBus').getAttribute('ProtAppRevision');
+        if(/^\d{1,5}$/.test(revision))bus.setAttribute('ProtAppRevision',revision);
+      }
       const header=ensureTxHeader(doc);
-      if (!state.source) for (const e of [header.created,header.modified]) e.setAttribute('Timestamp',new Date().toISOString());
+      if (!state.source || protect) for (const e of [header.created,header.modified]) e.setAttribute('Timestamp',new Date().toISOString());
       const setOptional = (el, key, value, preserveAbsent) => {
         if (preserveAbsent && !el.hasAttribute(key) && value === '') return;
         el.setAttribute(key, value);
       };
-      setOptional(bus,'ProtAppName',$('#txProtocol').value.trim(),Boolean(state.source));
-      bus.setAttribute('BusType',$('#txBus').value);
-      setOptional(bus,'BusCommSettings',$('#txBusComm').value.trim(),Boolean(state.source));
-      setOptional(device,'DevCommSettings',$('#txComm').value.trim(),Boolean(state.source));
-      setOptional(device,'FunctionName',$('#txFunction').value.trim(),Boolean(state.source));
-      setOptional(device,'DevDesc',$('#txDeviceDesc').value.trim(),Boolean(state.source));
+      setOptional(bus,'ProtAppName',$('#txProtocol').value.trim(),Boolean(state.source && !protect));
+      bus.setAttribute('BusType','RS485');
+      setOptional(bus,'BusCommSettings',$('#txBusComm').value.trim(),Boolean(state.source && !protect));
+      setOptional(device,'DevCommSettings',$('#txComm').value.trim(),Boolean(state.source && !protect));
+      setOptional(device,'FunctionName',$('#txFunction').value.trim(),Boolean(state.source && !protect));
+      setOptional(device,'DevDesc',$('#txDeviceDesc').value.trim(),Boolean(state.source && !protect));
       if (!state.source) device.setAttribute('DevName',$('#txFunction').value.trim() || 'Registerwerk');
-      if ($('#txAnonymize').checked) {
-        for (const e of doc.getElementsByTagName('DocumentSourceIdentifier')) e.textContent='Registerwerk';
-        for (const n of ['DocumentCreated','DocumentLastModified']) for (const e of doc.getElementsByTagName(n)) e.setAttribute('User','Registerwerk');
-        device.setAttribute('DevName', $('#txFunction').value.trim() || 'Registerwerk');
-      }
+      if(protect)device.setAttribute('DevName',$('#txFunction').value.trim());
+      if(!protect && state.source && TxRules.medium(state.source.querySelector('ThirdDevice').getAttribute('DevCommSettings')||'')!==$('#txBus').value)
+        device.removeAttribute('DevAddr');
       [...device.children].filter(e=>e.localName==='ThirdIo').forEach(e=>e.remove());
       rows.forEach((r,i) => {
-        const el=r.original ? doc.importNode(r.original,true) : doc.createElement('ThirdIo');
+        const el=r.original && !protect ? doc.importNode(r.original,true) : doc.createElement('ThirdIo');
+        if(protect && r.original){
+          const params=el.appendChild(doc.createElement('ThirdIoParams'));
+          for(const key of ['NameRef','DescRef','UnitRef']){
+            const value=refOf(r.original,key);
+            if(!/^\d+\.\d+$/.test(value))continue;
+            const par=params.appendChild(doc.createElement('ThirdIoPar'));
+            par.setAttribute('P1Name',key);par.setAttribute('P2Val',value);
+          }
+        }
         const nameMode=$('#txNames').value;
         const name=nameMode==='blank'?'':nameMode==='neutral'?`DP_${String(i+1).padStart(3,'0')}`:r.name;
-        const description=$('#txDescriptions').checked?r.desc:'', unit=$('#txUnits').checked?r.unit:'';
+        const description=$('#txDescriptions').checked?r.desc:'', unit=exportUnit(r);
         const values={IoName:name,IoDesc:description,IoResourceType:r.resource,IoSignalType:r.systemType,IoUnit:unit,ObjectTag:r.objectTag,ThirdSignalType:r.signal,ThirdDefaultValue:r.def,ThirdRangeLow:r.low,ThirdRangeHigh:r.high,ThirdConversionSet:[r.fc,r.address,r.mi3,r.mi4].join(';')};
-        for (const [key,value] of Object.entries(values)) setOptional(el,key,String(value ?? ''),Boolean(r.original));
+        for (const [key,value] of Object.entries(values)) setOptional(el,key,String(value ?? ''),Boolean(r.original && !protect));
         if (!$('#txRanges').checked) for (const key of ['ThirdDefaultValue','ThirdRangeLow','ThirdRangeHigh']) el.removeAttribute(key);
         // Veraltete Textreferenzen dürfen nicht auf geänderte Felder zeigen.
         const refs = [['NameRef',name!==r.originalName],['DescRef',description!==r.originalDesc],['UnitRef',unit!==r.originalUnit]];
         for (const [ref,changed] of refs) if (r.original && changed) for (const p of [...el.getElementsByTagName('ThirdIoPar')]) if (p.getAttribute('P1Name')===ref) p.remove();
         if (!r.original && !el.getElementsByTagName('ThirdIoParams').length) el.appendChild(doc.createElement('ThirdIoParams'));
+        applyReferences(el,r,name,description,unit);
         device.appendChild(el);
       });
       const serialized = new XMLSerializer().serializeToString(doc).replace(/^\s*<\?xml[^?]*\?>\s*/i, '');
@@ -3788,7 +4316,10 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     document.addEventListener('pointerdown', e=>{if (!menu.contains(e.target)) {$('#txMenu').hidden=true;$('#txMenuToggle').setAttribute('aria-expanded','false');}});
     $('#txOpenExport').onclick=()=>{ closeTxMenu(); if (!state.loaded && app.points.length) fromProject(true); showEditor(); if(state.projectFingerprint && state.projectFingerprint!==JSON.stringify(project())) $('#txStatus').textContent='Das Registerwerk-Projekt wurde geändert. Die TX-Vorlage enthält den vorherigen Stand. Bei Bedarf „Datenpunkte aus Projekt übernehmen“ wählen.'; };
     $('#txLoadFile').onclick=()=>{ closeTxMenu(); $('#txFile').click(); };
-    $('#txFile').onchange=async(e)=>{ try {const file=e.target.files?.[0]; if(!file)return; if(file.size>2_000_000)throw new Error('Die Datei ist größer als 2 MB.'); const parsed=readIoopt(await file.text()); if(state.rows.length && !confirm('Die bisherige TX-Auswahl durch die geladene Vorlage ersetzen?'))return; state.rows=parsed.rows; state.source=parsed.doc; state.projectFingerprint=null; state.loaded=true; state.dirty=false; state.revision++; state.current=null; resetExportChoices(true); $('#txFunction').value=parsed.functionName; $('#txDeviceDesc').value=parsed.description; $('#txProtocol').value=parsed.protocol; const busSelect=$('#txBus');if (![...busSelect.options].some(x=>x.value===parsed.busType)) busSelect.add(new Option(parsed.busType,parsed.busType));busSelect.value=parsed.busType; $('#txBusComm').value=parsed.busComm; $('#txComm').value=parsed.comm; $('#txDetails').classList.add('hidden'); $('#txStatus').textContent='IOOPT geladen · Datenpunkte auswählen und bearbeiten.'; showEditor();}catch(ex){showEditor();error(ex.message);}finally{e.target.value='';}};
+    $('#txFile').onchange=async(e)=>{ try {const file=e.target.files?.[0]; if(!file)return; if(file.size>2_000_000)throw new Error('Die Datei ist größer als 2 MB.'); const parsed=readIoopt(await file.text()); if ([parsed.busType,parsed.busComm,parsed.comm].some(v=>/RS232/i.test(v))) throw Error('Diese Altvorlage enthält RS232. Im TX Open Tool die tatsächliche Modbus-Schnittstelle prüfen und die Vorlage mit passenden Bus- und Geräteparametern erneut speichern. Die aktuelle Auswahl bleibt erhalten.'); if(!['RS485','RS485T','IPv4'].includes(parsed.busType))throw Error('Unbekannter Bustyp. Modbus-Vorlage für RS485 oder IPv4 wählen.'); if(state.rows.length && !confirm('Die bisherige TX-Auswahl durch die geladene Vorlage ersetzen?'))return; state.rows=parsed.rows; state.source=parsed.doc; state.projectFingerprint=null; state.loaded=true; state.dirty=false; state.revision++; state.current=null; resetExportChoices(true); $('#txFunction').value=parsed.functionName; $('#txDeviceDesc').value=parsed.description; $('#txProtocol').value=parsed.protocol; startBus(TxRules.medium(parsed.comm)||TxRules.medium(parsed.busComm)||parsed.busType,[parsed.busComm||parsed.comm,parsed.comm||parsed.busComm]);
+      if(parsed.rows.some(r=>+r.address===1096&&+r.fc===16&&/\/GN/i.test(r.signal)) && (parsed.functionName.toLowerCase().includes('sp3')||parsed.rows.some(r=>+r.address===1103&&r.name==='ExtPrio'))){
+        for(const r of parsed.rows)if(+r.address>=1096&&+r.address<=1103&&+r.fc===16){r.group='sp3';r.command=true;}
+      } $('#txDetails').classList.add('hidden'); $('#txStatus').textContent='IOOPT geladen · Datenpunkte auswählen und bearbeiten.'; showEditor();}catch(ex){showEditor();error(ex.message);}finally{e.target.value='';}};
     $('#txClose').onclick=()=>{collectDetail();$('#txEditor').classList.remove('show');if(state.dirty)log('TX-Vorlage enthält Änderungen: Zum dauerhaften Sichern IOOPT exportieren.','warn');};
     $('#txDiscard').onclick=()=>{
       if(state.dirty && !confirm('Ungespeicherte Änderungen an dieser TX-Vorlage verwerfen? Das Registerwerk-Projekt und gespeicherte IOOPT-Dateien bleiben erhalten.'))return;
@@ -3802,12 +4333,18 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
     $('#txSelectNone').onclick=()=>{state.rows.forEach(r=>r.selected=false);listRows();};
     $('#txRemove').onclick=()=>{collectDetail();const count=state.rows.filter(r=>r.selected).length;if(!count){error('Bitte Datenpunkte auswählen.');return;}if(!confirm(`${count} ausgewählte Datenpunkte aus der TX-Vorlage entfernen?`))return;state.rows=state.rows.filter(r=>!r.selected);state.current=null;$('#txDetails').classList.add('hidden');listRows();error();};
     $('#txAdd').onclick=()=>{collectDetail();state.rows.push({selected:true,name:`DP_${String(state.rows.length+1).padStart(3,'0')}`,desc:'',device:null,resource:'1',systemType:'93',objectTag:'1',unit:'',fc:'3',address:'0',mi3:'0',mi4:'0',signal:'UINT16',def:'0',low:'0',high:'',warning:'',reviewed:false,original:null});state.loaded=true;listRows();setDetail(state.rows.length-1);$('#txDetails').scrollIntoView({block:'nearest'});};
-    $('#txRows').onchange=e=>{if(e.target.matches('.tx-check')) {state.rows[Number(e.target.dataset.i)].selected=e.target.checked;const count=state.rows.filter(r=>r.selected).length;$('#txCount').textContent=`${count} von ${state.rows.length} Datenpunkten ausgewählt`;}};
+    $('#txRows').onchange=e=>{
+      if(!e.target.matches('.tx-check'))return;
+      const r=state.rows[Number(e.target.dataset.i)];
+      r.selected=e.target.checked;
+      if(r.group)for(const other of state.rows)if(other.group===r.group&&other.device===r.device)other.selected=r.selected;
+      listRows();
+    };
     $('#txRows').onclick=e=>{const b=e.target.closest('.tx-edit');if(!b)return;collectDetail();listRows();setDetail(Number(b.dataset.i));$('#txDetails').scrollIntoView({block:'nearest'});};
     for (const id of Object.values(controls)) $('#'+id).addEventListener('input',()=>{collectDetail();if(state.rows[state.current]?.validationError) state.rows[state.current].validationDirty=true;listRows();clearTxFieldErrors();});
     $('#txMi3').addEventListener('input', updateMi4Labels);
     for (const id of ['txFc','txMi4']) $('#'+id).addEventListener('change',()=>{collectDetail();listRows();});
-    $('#txKind').onchange=()=>{clearTxFieldErrors();if(state.rows[state.current]?.validationError) state.rows[state.current].validationDirty=true;const k=$('#txKind').value;if(kinds[k]) {[$('#txResource').value,$('#txSystemType').value,$('#txObjectTag').value]=kinds[k];}collectDetail();listRows();};
+    $('#txKind').onchange=()=>{clearTxFieldErrors();if(state.rows[state.current]?.validationError) state.rows[state.current].validationDirty=true;const k=$('#txKind').value;if(kinds[k]) {[$('#txResource').value,$('#txSystemType').value,$('#txObjectTag').value]=kinds[k];}unitsForKind();collectDetail();listRows();};
     for (const id of ['txNames','txAllowMismatch']) $('#'+id).addEventListener('change',()=>{state.rows.forEach(r=>{if(r.validationError) r.validationDirty=true;});listRows();});
     function bulk(add) {
       collectDetail();const options=$$('#txBulkOptions input[type="checkbox"]:checked').map(x=>x.value), rows=state.rows.filter(r=>r.selected);if(!rows.length){error('Bitte mindestens einen Datenpunkt auswählen.');return;}if(!options.length){error('Bitte mindestens einen Zusatz auswählen.');return;}
@@ -3818,7 +4355,9 @@ body.help-open{overflow:hidden}.help-dialog{max-width:1080px;max-height:90vh;pad
       rows.forEach(r=>{if(r.validationError) r.validationDirty=true;});if(state.current!=null)setDetail(state.current);listRows();error();
     }
     $('#txApplyOption').onclick=()=>bulk(true); $('#txRemoveOption').onclick=()=>bulk(false);
-    $('#txExport').onclick=async()=>{try{clearTxFieldErrors();error();if(state.projectFingerprint && state.projectFingerprint!==JSON.stringify(project()) && !confirm('Das Registerwerk-Projekt wurde seit der Übernahme geändert. Die TX-Vorlage enthält den vorherigen Stand. Trotzdem diese Vorlage exportieren?')) return;if ($('#txNames').value==='blank' && !confirm('Leere I/O-Namen: Der Import im TX Open Tool ist noch nicht bestätigt. Trotzdem exportieren?')) return; const xml=makeIoopt(), filename=($('#txFunction').value.trim() || 'Registerwerk_TXI2').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_')+'.ioopt', blob=new Blob([xml],{type:'application/xml'}); if (!window.registerwerkDesktop && typeof window.showSaveFilePicker==='function') {const handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:'TX Open Punktvorlage',accept:{'application/xml':['.ioopt']}}]}); const out=await handle.createWritable();await out.write(blob);await out.close();state.dirty=false;$('#txStatus').textContent='Vorlage gespeichert. Anschließend im TX Open Tool prüfen.';} else {state.submittedRevision=state.revision;const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);$('#txStatus').textContent='Speichern gestartet. Die Vorlage anschließend im TX Open Tool prüfen.';}}catch(e){if(e.name!=='AbortError')showTxValidation(e);}};
+    $('#txExport').onclick=async()=>{try{clearTxFieldErrors();error();if(state.projectFingerprint && state.projectFingerprint!==JSON.stringify(project()) && !confirm('Das Registerwerk-Projekt wurde seit der Übernahme geändert. Die TX-Vorlage enthält den vorherigen Stand. Trotzdem diese Vorlage exportieren?')) return;if ($('#txNames').value==='blank' && !confirm('Leere I/O-Namen: Der Import im TX Open Tool ist noch nicht bestätigt. Trotzdem exportieren?')) return; if (!$('#txAnonymize').checked && !confirm('Diese Projektkopie kann Zieladressen, Benutzer, Kanalnummern und Quellpfade enthalten. Für die interne Verwendung exportieren?')) return; const xml=makeIoopt();
+      if(state.notes.some(n=>n.includes('---')||n.includes('Schreibausgänge')||n.includes('Zusatzfelder')) && !confirm(state.notes.join('\n')+'\nExportieren?'))return;
+      const filename=($('#txFunction').value.trim() || 'Registerwerk_TXI2').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_')+'.ioopt', blob=new Blob([xml],{type:'application/xml'}); if (!window.registerwerkDesktop && typeof window.showSaveFilePicker==='function') {const handle=await window.showSaveFilePicker({suggestedName:filename,types:[{description:'TX Open Punktvorlage',accept:{'application/xml':['.ioopt']}}]}); const out=await handle.createWritable();await out.write(blob);await out.close();state.dirty=false;$('#txStatus').textContent='Vorlage gespeichert. Anschließend im TX Open Tool prüfen.';} else {state.submittedRevision=state.revision;const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);$('#txStatus').textContent='Speichern gestartet. Die Vorlage anschließend im TX Open Tool prüfen.';}}catch(e){if(e.name!=='AbortError')showTxValidation(e);}};
   })();
 
 })();

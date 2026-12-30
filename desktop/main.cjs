@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, session, protocol, dialog, Menu, shell, screen, nativeTheme } = require('electron');
+const { app, safeStorage, BrowserWindow, ipcMain, session, protocol, dialog, Menu, shell, screen, nativeTheme } = require('electron');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const { ModbusTransport } = require('./modbus-transport.cjs');
@@ -17,11 +17,15 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'registerwerk', privileges: {
 
 // Only developer source runs may enter the smoke test. Packaged builds cannot.
 const smoke = !app.isPackaged && process.argv.includes('--smoke-test');
-app.setName('Registerwerk');
-app.setPath('userData', path.join(app.getPath('appData'), 'Registerwerk'));
+const testBuild = app.getVersion().includes('-test.');
+const profile = testBuild ? 'Registerwerk Test' : 'Registerwerk';
+app.setName(profile);
+app.setPath('userData', path.join(app.getPath('appData'), profile));
 if (smoke && process.env.REGISTERWERK_SMOKE_DATA) app.setPath('userData', process.env.REGISTERWERK_SMOKE_DATA);
-app.setAppUserModelId('de.kevinschmidt.registerwerk');
-const preferences = new SettingsStore(app.getPath('userData'));
+app.setPath('sessionData', app.getPath('userData'));
+app.setAppUserModelId(testBuild ? 'de.registerwerk.test' : 'de.kevinschmidt.registerwerk');
+const { localProtection, userKey } = require('./local-protection.cjs');
+let preferences;
 const projectCatalog = catalogPaths(app.getPath('userData'), process.resourcesPath, app.isPackaged);
 let window = null;
 let selection = null;
@@ -52,11 +56,28 @@ function sendPorts(payload) {
 }
 
 async function createWindow() {
+  const directory=app.getPath('userData');
+  let key;
+  try {
+    // Headless Linux QA has no Windows credential store. Its temporary profile is discarded.
+    if(smoke && process.platform==='linux')key=require('node:crypto').randomBytes(32);
+    else if(process.platform==='win32')key=await userKey(directory,safeStorage);
+  } catch { /* No plaintext fallback. Leave protected records untouched. */ }
+  const protection=localProtection(key);
+  preferences=new SettingsStore(directory,protection.settings);
+  if(!key)preferences.warning='Speicherschutz nicht verfügbar. Lokale Sitzungen und Verbindungen werden nicht neu gespeichert. Windows-Konto prüfen.';
+  ipcMain.on('registerwerk:session', (event, op, text) => {
+    let result=null;
+    if(ownMessage(event) && ['seal','open'].includes(op) && !(preferences.value.confidential && op==='seal')){
+      try { result=protection.session[op](text); } catch { /* never echo data */ }
+    }
+    event.returnValue=result;
+  });
   nativeTheme.themeSource = preferences.value.theme;
   const ses = session.fromPartition('persist:registerwerk');
   const activeExports = new Set();
   const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-  const assets = new Set(['index.html', 'app.css', 'app.js', 'desktop.css', 'desktop-ui.js', 'shell.js', 'shell.css']);
+  const assets = new Set(['index.html', 'app.css', 'app.js', 'desktop.css', 'desktop-ui.js', 'profile-guide.js','tx-rules.js','shell.js', 'shell.css']);
   ses.protocol.handle('registerwerk', async (request) => {
     const url = new URL(request.url);
     const filename = url.pathname.slice(1);
@@ -89,7 +110,7 @@ async function createWindow() {
   ipcMain.handle('registerwerk:preferences', async (event, patch) => {
     if(!ownMessage(event)) throw Error('Einstellungsanfrage nicht erlaubt.');
     if(patch==='appearance-reset') { const value=preferences.resetAppearance();nativeTheme.themeSource=value.theme;return value; }
-    const allowed=['theme','accent','density','lastPage','introSeen','sidebarCompact','startupMode','collapsedGroups','nameWidth','showRaw','tableDetails','restoreSession','autoCheck','readOnly','connection'];
+    const allowed=['theme','accent','density','lastPage','introSeen','sidebarCompact','startupMode','collapsedGroups','nameWidth','showRaw','tableDetails','restoreSession','autoCheck','readOnly','confidential','connection'];
     if(!patch||typeof patch!=='object'||Array.isArray(patch)||Object.keys(patch).some(k=>!allowed.includes(k))) throw Error('Ungültige persönliche Einstellungen.');
     const value=preferences.update(patch);nativeTheme.themeSource=value.theme;return value;
   });
@@ -110,7 +131,7 @@ async function createWindow() {
   });
   Menu.setApplicationMenu(null);
   selection = new PortSelection(sendPorts);
-  const mode = !app.isPackaged ? 'development' : process.platform !== 'win32' ? 'unsupported' :
+  const mode = !app.isPackaged ? 'development' : testBuild ? 'folder' : process.platform !== 'win32' ? 'unsupported' :
     process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' :
       fsSync.existsSync(path.join(path.dirname(process.execPath), 'Uninstall Registerwerk.exe')) ? 'installed' : 'folder';
   const updater = mode === 'installed' ? require('electron-updater').autoUpdater : null;
@@ -179,13 +200,17 @@ async function createWindow() {
   ses.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_details, callback) => callback({ cancel: true }));
   ses.on('will-download', (event, item, contents) => {
     if (!ownContents(contents) || !item.getURL().startsWith('blob:registerwerk://app/')) { event.preventDefault(); return; }
+    const extension=path.extname(item.getFilename()).slice(1).toLowerCase();
+    if(!['ioopt','json','csv'].includes(extension)){event.preventDefault();return;}
+    const name=extension==='ioopt'?'TX Open Punktvorlage':extension==='csv'?'Schreibergebnisse':
+      item.getFilename()==='Registerwerk-Pruefstand.json'?'Prüfstand':'Registerwerk-Projekt';
     activeExports.add(item);
     item.once('done', () => activeExports.delete(item));
-    const isIoopt = path.extname(item.getFilename()).toLowerCase() === '.ioopt';
+    const isIoopt = extension==='ioopt';
     if (isIoopt) item.once('done', (_event, result) => { if (result === 'completed' && window && !window.isDestroyed()) window.webContents.send('registerwerk:tx-saved'); });
-    item.setSaveDialogOptions({ title: isIoopt ? 'TX Open Punktvorlage speichern' : 'Projektdatei speichern', buttonLabel: 'Speichern',
+    item.setSaveDialogOptions({ title: name+' speichern', buttonLabel: 'Speichern',
       defaultPath: path.join(app.getPath('documents'), path.basename(item.getFilename())),
-      filters: isIoopt ? [{ name: 'TX Open Punktvorlage', extensions: ['ioopt'] }] : [{ name: 'Registerwerk-Projekt', extensions: ['json'] }] });
+      filters: [{name,extensions:[extension]}] });
   });
   ipcMain.handle('registerwerk:selected-port-name',event=>{if(!ownMessage(event))throw Error('Portanfrage nicht erlaubt.');return selectedPortName;});
   ipcMain.handle('registerwerk:select-port', (event, value) => {

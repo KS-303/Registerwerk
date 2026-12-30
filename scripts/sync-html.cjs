@@ -19,4 +19,4 @@ fs.writeFileSync(path.join(output, 'app.css'), styles[0][1]);
 fs.writeFileSync(path.join(output, 'app.js'), scripts[0][1]);
 console.log('Registerwerk-Oberflaeche und Renderer aus der Quelldatei aktualisiert.');
 
-for (const name of ['shell.js','shell.css']) fs.copyFileSync(path.join(root,'source',name),path.join(output,name));
+for (const name of ['profile-guide.js','tx-rules.js','shell.js','shell.css']) fs.copyFileSync(path.join(root,'source',name),path.join(output,name));

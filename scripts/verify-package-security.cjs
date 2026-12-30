@@ -12,9 +12,10 @@ const { NtExecutable, NtExecutableResource } = builderRequire('resedit');
 const asar = builderRequire('@electron/asar');
 
 async function verifyPackage(directory) {
-  const exe = path.join(directory, 'Registerwerk.exe');
+  const testBuild = require('../package.json').version.includes('-test.');
+  const exe = path.join(directory, testBuild ? 'Registerwerk Test.exe' : 'Registerwerk.exe');
   const archive = path.join(directory, 'resources', 'app.asar');
-  assert.ok(fs.existsSync(exe), 'Registerwerk.exe fehlt. Zuerst Windows-App bauen.');
+  assert.ok(fs.existsSync(exe), path.basename(exe)+' fehlt. Zuerst Windows-App bauen.');
   assert.ok(fs.existsSync(archive), 'resources/app.asar fehlt.');
   const actual = await getCurrentFuseWire(exe);
   const expected = {
@@ -41,11 +42,11 @@ async function verifyPackage(directory) {
   assert.equal(entry.value, createHash('sha256').update(headerString).digest('hex'), 'ASAR-Header und EXE passen nicht zusammen.');
   const packed = JSON.parse(asar.extractFile(archive, 'package.json').toString('utf8'));
   assert.equal(packed.version, require('../package.json').version, 'Gepackte App hat eine abweichende Version.');
-  for (const name of ['app.css', 'app.js', 'index.html', 'shell.css', 'shell.js', 'desktop-ui.js', 'desktop.css']) {
+  for (const name of ['app.css', 'app.js', 'index.html', 'shell.css', 'shell.js', 'desktop-ui.js', 'desktop.css', 'tx-rules.js', 'profile-guide.js']) {
     assert.deepEqual(asar.extractFile(archive, `renderer/${name}`), fs.readFileSync(path.join(__dirname, '..', 'renderer', name)), `Renderer-Datei ${name} fehlt oder ist im Paket verändert.`);
   }
   const shipped = path.join(directory, 'resources', 'vorlagen');
-  const expectedTemplates = fs.readdirSync(path.join(__dirname, '..', 'vorlagen')).sort();
+  const expectedTemplates = [...require('../package.json').build.extraResources[0].filter].sort();
   assert.deepEqual(fs.readdirSync(shipped).sort(), expectedTemplates, 'Mitgelieferte Vorlagen fehlen oder enthalten fremde Dateien.');
   for (const name of expectedTemplates) {
     assert.ok(name.endsWith('.json'), `Unerwartete Datei im Vorlagenpaket: ${name}`);

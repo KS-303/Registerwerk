@@ -36,10 +36,66 @@ module.exports = async ({ window, appUrl }) => {
     window.__serialPort=port;
     Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>port},configurable:true});
   })()`);
+  // Load actual bundled files. Opening a guide or copying a draft must remain passive.
+  const loadProfile=async (name,first)=>{
+    await run(`(async()=>{
+      const source=await window.registerwerkDesktop.projectsRead('bundled','Registerwerkprofil_${name}_V1.0.json');
+      const data=new DataTransfer();
+      data.items.add(new File([source],'profile.json'));
+      const file=document.querySelector('#projectFile');
+      file.files=data.files;file.dispatchEvent(new Event('change'));
+    })()`);
+    await wait(`document.querySelector('.name-input')?.value===${JSON.stringify(first)}`);
+    await run("document.querySelector('[data-page=writes]').click()");
+  };
+  assert(await run('window.registerwerkUI.snapshot().readOnly'));
+  await loadProfile('Danfoss_NovoCon-S-Basis','Durchfluss-Sollwert');
+  await run("document.querySelector('.command-open').click()");
+  assert(await run("document.querySelector('.rw-review[open] [type=submit]').disabled"));
+  await run(`{const d=document.querySelector('.rw-review[open]');
+    d.querySelector('.rw-grid select').value='CDAB';
+    d.querySelector('.rw-grid input').value='12,5';
+    d.querySelector('.rw-ack input').click();}`);
+  assert.match(await run("document.querySelector('.rw-review[open] output').textContent"),/33280 · Rohwerte 0 · 16712/);
+  await run("document.querySelector('.rw-review[open] .command-copy').click()");
+  assert.deepEqual(await run(`['enabled','address','format','values'].map(k=>{
+    const f=document.querySelector('#sequenceRows [data-field='+k+']');
+    return k==='enabled'?f.checked:f.value;})`),[false,'33280','FLOAT32 CDAB','12,5']);
+  assert(await run("document.querySelector('#sequenceStart').disabled && !document.querySelector('#sequenceDevice').value"));
+  await loadProfile('Siemens_RDQ411MB',require('../vorlagen/Registerwerkprofil_Siemens_RDQ411MB_V1.0.json').points[0].name);
+  assert.equal(await run("document.querySelectorAll('.command-open').length"),3);
+  assert.equal(await run("document.querySelectorAll('#sequenceRows tr').length"),0);
+  await run("document.querySelectorAll('.command-open')[2].click();document.querySelector('.rw-review[open] [type=submit]').click()");
+  assert.equal(await run("document.querySelector('#writeAddress').value"),'104');
+  await run("document.querySelector('#previewWrite').click()");
+  assert(await run("document.querySelector('#confirmWrite').classList.contains('show') && document.querySelector('#doWrite').disabled"));
+  await run("document.querySelector('#cancelWrite').click()");
+  await loadProfile('Thermo-Tec_SP3-BMS-SP3',require('../vorlagen/Registerwerkprofil_Thermo-Tec_SP3-BMS-SP3_V1.0.json').points[0].name);
+  assert.equal(await run("document.querySelectorAll('.command-open').length"),1);
+  assert.equal(await run("document.querySelectorAll('.command-line').length"),6);
+  assert.equal(await run('window.__serialPort.wires.length'),0);
+  console.log('PASS Schreibseite: NovoCon mit Wortfolge und inaktiver Kopie, RDQ-Vorschau, SP3-Gruppe ohne Buszugriff');
   await run("window.registerwerkNavigate('settings');if(document.querySelector('#prefReadOnly').checked)document.querySelector('#prefReadOnly').click();");
   await wait('!window.registerwerkUI.snapshot().readOnly');
   await run("window.registerwerkNavigate('connection');document.querySelector('#transport').value='rtu';document.querySelector('#transport').dispatchEvent(new Event('change'));document.querySelector('#connect').click()");
   await wait('window.registerwerkUI.snapshot().connected');
+  await run("window.registerwerkNavigate('writes');document.querySelector('.command-open').click()");
+  assert.match(await run("document.querySelector('.rw-review[open] output').textContent"),/2 · 0 · 4 · 200 · 0 · 0 · 1 · 1/);
+  await run("document.querySelector('.rw-review[open] button[type=submit]').click()");
+  assert.equal(await run("document.querySelector('#writeAddress').value"),'1096');
+  await run("document.querySelector('#previewWrite').click()");
+  assert.equal(await run('window.__serialPort.wires.length'),0);
+  await run("document.querySelector('#doWrite').click()");
+  await wait('!window.registerwerkUI.snapshot().writing');
+  const sent=await run('window.__serialPort.wires');
+  assert.equal(sent.length,2);
+  assert.deepEqual(sent[0].slice(0,-2),[1,16,4,72,0,8,16,0,2,0,0,0,4,0,200,0,0,0,0,0,1,0,1]);
+  assert.deepEqual(sent[1].slice(0,-2),[1,3,4,72,0,8]);
+  await run("document.querySelector('.rw-block').click()");
+  assert.match(await run("document.querySelector('.rw-review[open] .hint').textContent"),/Befehlsregister zurückgelesen/);
+  assert.equal(await run("document.querySelector('.rw-review[open] form > label select').value"),'pending');
+  await run("document.querySelector('.rw-review[open] button').click()");
+  console.log('PASS SP3: Profil lädt passiv, geführtes FC16 erst nach Bestätigung, FC03 prüft acht Wörter');
   const cases = [['05','1',0],['06','4660',1],['15','1; 0; 1',2],['16','1; 2',5]];
   for (const [fc,value,address] of cases) {
     await run(`window.registerwerkNavigate('registers');document.querySelector('#openWrite').click();document.querySelector('#writeDevice').value='1';document.querySelector('#writeFunction').value='${fc}';document.querySelector('#writeFunction').dispatchEvent(new Event('change'));document.querySelector('#writeFormat').value='UINT16';document.querySelector('#writeAddress').value='${address}';document.querySelector('#writeValues').value=${JSON.stringify(value)};document.querySelector('#previewWrite').click();`);

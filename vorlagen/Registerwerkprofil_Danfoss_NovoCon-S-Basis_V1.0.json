@@ -3,7 +3,7 @@
   "version": 3,
   "metadata": {
     "deviceName": "Danfoss NovoCon S · Basisprofil",
-    "notes": "Kompaktes Leseprofil mit 0-basierten Adressen. FLOAT32 ABCD und UINT32 ABCD setzen Worteinstellung 32794 = 0 voraus. Dieses Profil nutzt teils FC04, die ausführlichere NovoCon-S-Vorlage an gleichen Adressen teils FC03. Diese Abweichung ist nicht abschließend geklärt; Funktion am Gerät prüfen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+    "notes": "Kompaktes Leseprofil mit 0-basierten Adressen. FLOAT32 ABCD und UINT32 ABCD setzen Worteinstellung 32794 = 0 voraus. Dieses Profil nutzt teils FC04, die ausführlichere NovoCon-S-Vorlage an gleichen Adressen teils FC03. Diese Abweichung ist nicht abschließend geklärt; Funktion am Gerät prüfen. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Das Laden sendet keine Befehle. Zugriffshinweise am Datenpunkt beachten."
   },
   "settings": {
     "transport": "rtu",
@@ -30,7 +30,7 @@
   "points": [
     {
       "enabled": true,
-      "name": "Durchfluss-Sollwert (nur lesen)",
+      "name": "Durchfluss-Sollwert",
       "device": 1,
       "func": "03",
       "address": 33280,
@@ -38,7 +38,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 2,
-      "bit": 0
+      "bit": 0,
+      "access": "floatPair",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -50,7 +52,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 2,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -62,7 +66,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "service",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -74,7 +80,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 1,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -86,7 +94,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     }
   ]
 }

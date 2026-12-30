@@ -3,14 +3,14 @@
   "version": 3,
   "metadata": {
     "deviceName": "THERMO-TEC SP3 · BMS-SP3",
-    "notes": "Lesende Statuspunkte nach dem SP3-Bedienhandbuch. 0-basierte Protokolladressen, Temperaturen und Analogausgang mit Faktor 0,1. Das Handbuch nennt bei keiner Parität 2 Stopbits; die neutrale Startkommunikation 8N1 muss gegebenenfalls angepasst werden. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+    "notes": "BMS-SP3 mit TOP3. Startwerte 9600 Baud, 8N2, Adresse 1. Für den GLT-Betrieb alle acht FC16-Wörter zusammen projektieren. Sollwert in Zehntelgrad, Freigaben nach Kommunikationsausfall prüfen. Keine automatische Übertragung."
   },
   "settings": {
     "transport": "rtu",
     "baud": 9600,
     "parity": "none",
     "dataBits": 8,
-    "stopBits": 1,
+    "stopBits": 2,
     "timeout": 1200,
     "guard": 180,
     "pollDelay": 250,
@@ -38,7 +38,10 @@
       "scale": 0.1,
       "offset": 0,
       "decimals": 1,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -50,7 +53,10 @@
       "scale": 0.1,
       "offset": 0,
       "decimals": 1,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -62,7 +68,10 @@
       "scale": 0.1,
       "offset": 0,
       "decimals": 1,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -74,7 +83,10 @@
       "scale": 0.1,
       "offset": 0,
       "decimals": 1,
-      "bit": 0
+      "bit": 0,
+      "access": "block",
+      "guide": "sp3",
+      "usage": "core"
     },
     {
       "enabled": true,
@@ -86,7 +98,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -98,7 +113,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -110,7 +128,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -122,7 +143,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "block",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -134,7 +158,10 @@
       "scale": 0.1,
       "offset": 0,
       "decimals": 1,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -146,7 +173,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "block",
+      "guide": "sp3",
+      "usage": "core"
     },
     {
       "enabled": true,
@@ -158,7 +188,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "block",
+      "guide": "sp3",
+      "usage": "core"
     },
     {
       "enabled": true,
@@ -170,7 +203,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -182,7 +218,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "guide": "sp3",
+      "usage": "optional"
     }
   ]
 }

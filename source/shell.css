@@ -107,3 +107,23 @@
 #page-projects .catalog-selection{margin-top:12px;margin-bottom:0}
 #page-projects .catalog-actions{margin-top:12px}
 #page-projects #catalogStatus{overflow-wrap:anywhere}
+
+/* Gerätebefehle bleiben vom frei bearbeitbaren Folgeneditor getrennt. */
+.command-catalog header,.command-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.command-catalog header>div,.command-location{flex:1 1 175px;min-width:0;overflow-wrap:anywhere}
+.command-catalog header span,.command-location span,.command-fields small,.command-notes span{display:block;color:var(--muted);font-size:12px;line-height:1.55}
+.command-row,.command-notes{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+.command-location strong{display:block;margin-bottom:4px}
+.command-fields{flex:2 1 315px;line-height:1.6;overflow-wrap:anywhere}
+.command-fields>strong{display:block}
+.command-line{display:flex;flex-wrap:wrap;column-gap:12px}
+.command-line span:first-child:not(:only-child){flex:0 1 155px;color:var(--muted)}
+.command-row button{min-width:140px}
+.command-notes summary{cursor:pointer;color:var(--muted)}
+.command-notes div{margin-top:10px}
+.command-catalog p:last-child{margin-bottom:0}
+.rw-review .rw-input-actions{flex-wrap:wrap}
+.rw-review label.rw-ack{display:flex;align-items:center;gap:8px}
+.rw-review .rw-ack input{width:16px;height:16px;min-height:0;flex-shrink:0}
+.rw-review .rw-grid select{min-width:0}
+#confirmLock:empty{display:none}

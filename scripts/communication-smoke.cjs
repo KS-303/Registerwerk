@@ -55,9 +55,16 @@ module.exports=async({window,appUrl})=>{
     const hundred=await run("[...document.querySelectorAll('#blockRows tr')].map(r=>[r.cells[0].textContent,r.cells[3].textContent,r.cells[5].textContent])");
     assert.equal(hundred.length,100);assert.deepEqual(hundred[0].slice(0,2),['1','0']);assert.equal(hundred[49][1],'—');assert.match(hundred[49][2],/Modbus-Ausnahme 2/);assert.deepEqual(hundred[99].slice(0,2),['100','1234']);
    }
-   assert.equal(await run("document.querySelector('#openWrite').disabled"),true);
-   assert.equal(await run("document.querySelector('[data-page=writes]').disabled"),true);
-   await run("window.registerwerkNavigate('writes')");assert.equal(await run("document.querySelector('#page-settings').hidden"),false);
+   assert.equal(await run("document.querySelector('#openWrite').disabled"),false);
+   assert.equal(await run("document.querySelector('[data-page=writes]').disabled"),false);
+   await run("window.registerwerkNavigate('writes')");assert.equal(await run("document.querySelector('#page-writes').hidden"),false);
+   await run(`{const get=id=>document.getElementById(id);
+     get('openWrite').click();get('writeDevice').value='1';get('writeAddress').value='500';
+     get('writeFunction').value='06';get('writeFormat').value='UINT16';get('writeValues').value='5';
+     get('previewWrite').click();get('doWrite').click();}`);
+   assert(await run("document.querySelector('#confirmWrite').classList.contains('show') && document.querySelector('#doWrite').disabled && document.querySelector('#sequenceStart').disabled"));
+   assert.equal(writes.length,0);
+   await run("document.querySelector('#cancelWrite').click()");
    await run("window.registerwerkNavigate('settings');document.querySelector('#prefReadOnly').click()");await wait('!window.registerwerkUI.snapshot().readOnly');
    assert.equal(await run("document.querySelector('[data-page=writes]').disabled"),false);
    for(const [fc,format,value,address] of [['05','UINT16','1',500],['06','UINT16','4567',501],['15','UINT16','1; 0; 1',502],['16','FLOAT32 CDAB','23,5; -12',510]]){

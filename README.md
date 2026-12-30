@@ -1,4 +1,6 @@
-# Registerwerk 0.4.4
+# Registerwerk
+
+**Version 0.5.0** · [Änderungen](CHANGELOG.md)
 
 Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, Geräte suchen und gezielte Schreibbefehle ausführen. Unterstützt **Modbus RTU**, **Modbus TCP** und transparente **Ethernet-RTU-Brücken**, beispielsweise Waveshare RS485 TO ETH.
 
@@ -16,7 +18,7 @@ Versionen bis einschließlich 0.2.3 benötigen einmal ein aktuelles Setup, weil 
 
 1. **Verbindung** öffnen und RTU, Modbus TCP oder Ethernet-RTU wählen.
 2. Über **Projekt → Projekt laden** eine Registerwerk-JSON öffnen oder **Datenpunkt hinzufügen** wählen.
-   In der Windows-App gibt es unter **Geräte und Daten → Projekte und Vorlagen** mitgelieferte Lesevorlagen.
+   In der Windows-App gibt es unter **Geräte und Daten → Projekte und Vorlagen** mitgelieferte Geräteprofile.
 3. Geräteadresse, Registeradresse, Funktion und Datenformat anhand der Geräteunterlage prüfen.
 4. Verbindung herstellen und mit **Einmal abfragen** beginnen.
 5. Bei passenden Werten **Messlauf starten** wählen. **Messlauf stoppen** beendet die Abfragen.
@@ -80,7 +82,11 @@ RTU besitzt keine Transaktions-ID: Sehr späte Antworten gleicher Geräteadresse
 
 ## Schreiben
 
-**Einstellungen → Nur-Lesen** ist standardmäßig aktiv und erlaubt ausschließlich FC 01–04. Zum Schreiben bewusst ausschalten, dann **Geräte und Daten → Schreibbefehle → Einzelbefehl** öffnen.
+**Einstellungen → Nur-Lesen** ist standardmäßig aktiv und erlaubt ausschließlich FC 01–04. Unter **Geräte und Daten → Schreibbefehle** kannst du auch offline und im Nur-Lesen-Modus Befehle vorbereiten und die Vorschau prüfen. Zum Senden verbindest du das Gerät, schaltest Nur-Lesen bewusst aus und bestätigst die Vorgabe. Eine gesperrte Vorschau erteilt keine spätere Freigabe.
+
+- **Schreibbefehle aus Gerätevorlage** zeigt die hinterlegten Ziele je Geräteadresse. Die Liste entsteht aus den Zuordnungen der geladenen Datenpunkte. Mehrere Rückmeldungen zum selben Ziel ergeben einen Eintrag. Geänderte Register oder Skalierungen können die Zuordnung aufheben. Das Häkchen am Datenpunkt steuert die Leseabfrage.
+- **Manueller Schreibbefehl** öffnet die freie Eingabe. Ein unbekanntes Schreibrecht immer anhand der Gerätedokumentation prüfen.
+- **Befehlssequenzen** verwaltet eigene Folgen. **In Folge kopieren** fügt einen inaktiven, frei bearbeitbaren Entwurf hinzu und löscht die Freigabe. Die Kopie enthält Rohwerte bzw. den FLOAT32-Wert mit der gewählten Bytefolge. Sie folgt späteren Änderungen der Vorlage nicht. Vor Aktivierung die separaten Zielgeräte, Adressbasis und alle Werte prüfen.
 
 Unterstützt werden **FC 05/06** für ein Coil/Register und **FC 15/16** für mehrere Coils/Register. Die Vorschau zeigt Adresse und Werte vor dem Senden. Coils verwenden 0/1; Register unterstützen UINT/INT16/32 und FLOAT32. Mehrere Werte mit Semikolon oder Leerzeichen trennen; bei FLOAT32 ist ein Dezimalkomma möglich. Faktor und Offset der Lesetabelle gelten nicht für Schreibwerte.
 
@@ -90,15 +96,37 @@ Unterstützt werden **FC 05/06** für ein Coil/Register und **FC 15/16** für me
 
 **Projekt → Laden / Entladen / Exportieren** verwaltet die JSON-Konfiguration mit Datenpunkten, Verbindungseinstellungen und optionalen Gerätehinweisen. Unterstützt werden bis zu **500 Datenpunkte** und Projektversionen 1–4. Vor dem Laden oder Entladen die Verbindung trennen.
 
-**Geräte und Daten → Projekte und Vorlagen** bietet eine kompakte Dropdown-Auswahl mit 19 mitgelieferten Lesevorlagen und eigenen Projekten. Erst „Öffnen“ lädt das ausgewählte Profil; mit der Tastatur kann nach dem Namensanfang gesprungen werden. Die Vorlagen verwenden neutrale Startwerte: Slave-ID **1**, **9600 Baud, 8N1**. Diese Werte sind keine Zusage über Werkseinstellungen. Geräteadresse, Baudrate, Parität, Stopbits, Funktionscode und Registerwerte anhand des konkreten Geräts prüfen; bei einigen Varianten gibt es alternative Lesefunktionen oder unbestätigte Zuordnungen. Das Laden verbindet kein Gerät und löst keine Schreibbefehle aus. Eigene JSON-Dateien können unter `%APPDATA%\Registerwerk\Projekte` ergänzt werden. „Projektordner öffnen“ öffnet diesen Ordner, „Aktualisieren“ liest die Dateien erneut ein. Eigene Dateien bleiben bei einem App-Update erhalten. Mitgelieferte Vorlagen im Installationsordner nicht bearbeiten: Sie werden beim Update ersetzt. Die öffentlichen Vorlagen enthalten keine projektspezifischen IP-Adressen oder Anlagennamen.
+Unter **Geräte und Daten → Projekte und Vorlagen** sind 26 Profile und die eigenen Projekte getrennt aufgeführt. Die Auswahl lädt erst nach **Öffnen**. Eigene JSON-Dateien kommen in `%APPDATA%\Registerwerk\Projekte`. Das Laden verbindet kein Gerät und sendet nichts.
 
-Bis zu **fünf lokale Sitzungen** können wiederhergestellt, benannt und gelöscht werden. Die Startauswahl zeigt Zeitpunkt und Schnittstelle; **Neue Sitzung** beginnt ohne Wiederherstellung. Startverhalten und erneute Nachfrage sind einstellbar. Geräte werden nie automatisch verbunden.
+| Profil | Was zu prüfen ist |
+| --- | --- |
+| BMS-SP3 mit TOP3 | Neutraler Start mit 9600 Baud und 8N2. Für die GLT alle acht Wörter gemeinsam verwenden. |
+| RDQ411MB | Die FC04-Rückmeldung und der FC06-Befehl haben verschiedene Adressen. Temperaturvorgaben in °C eingeben. |
+| VAV-Compact und NMV-D3 | Modbus-Variante und Sollwertquelle prüfen. Der Sollwert ist keine Stellungsrückmeldung. |
+| NovoCon S | In beiden Profilen die Einheit (32788), Wortfolge (32794), Variante und Grenzen prüfen. Dann die Bytefolge wählen und einen FLOAT32-Wert für FC16 ab 33280 eingeben. |
+| Vaisala DMP7 und DMT340 | Prozessdruck und Normaldruck unterscheiden. Modbus-Option, Wortfolge, Adresse und verfügbare Messgrößen abgleichen. |
+| Atlas Copco | Fünf neutrale Statusbeispiele für Optimizer, Kompressor, Trockner, Stickstoffgenerator und Vakuum. Die 51 Lesepunkte sind vorausgewählt. Vor der ersten Abfrage die Zuordnung mit dem lokalen Gateway-Export abgleichen. |
 
-**Projekt entladen** leert die Arbeitsliste und Hinweise, löscht aber nicht alle älteren Sitzungssicherungen. Für deren Entfernung die Sitzungsverwaltung verwenden. Lokale Daten liegen unter `%APPDATA%\Registerwerk` und bleiben bei Deinstallation erhalten. Für Sicherungen und andere Rechner eine Projekt-JSON exportieren.
+Alle Profile beginnen mit Adresse 1. Die Kommunikationsparameter sind Startwerte. Die Geräteeinstellungen und den passenden Stand der Herstellerunterlagen vor der Verbindung prüfen.
+
+### Zugriff und Praxisprüfung
+
+Die Markierung unter der Bezeichnung öffnet die Details. **Lesen** zeigt einen Beobachtungspunkt, **Offen** eine ungeklärte Zuordnung. **Schreibbar**, **Separater Befehl** und **FC16-Gruppe** öffnen die passende Eingabehilfe. **Konfiguration** und **Service** sind Hinweise. **FC16 · prüfen** verlangt vor der Übernahme den manuellen Abgleich am Gerät. Der Filter unter **Suche und Mehrfachbearbeitung** grenzt die Auswahl ein.
+
+1. Gerät, Register und Sollwertquelle prüfen. Der Dialog zeigt die Rohwerte vor der Übernahme.
+2. Für eine Schreibprüfung bewusst **Nur-Lesen** ausschalten und das Gerät verbinden. **Zum Schreibdialog** übernimmt den Entwurf. Erst die Bestätigung sendet ihn einmal.
+3. Rücklesen und tatsächliche Anlagenwirkung getrennt bewerten. Eine Leseantwort belegt die Kommunikation. Die Wirkung wird durch den Bediener als **Vor Ort bestätigt** oder **Abweichung** dokumentiert.
+4. Eine manuelle Bewertung wird mit dem Projekt gespeichert. Importierte Bewertungen sind Angaben aus dieser Datei. Automatische Nachweise gelten für die laufende Sitzung. **Prüfstand** exportiert nach Vorschau nur Summen ohne Einzelwerte, Personen, Adressen oder Zeitstempel.
+
+### Lokale Daten
+
+Die Windows-App schützt bis zu fünf lokale Sitzungen und die gespeicherten Verbindungsparameter mit einem benutzergebundenen Schlüssel. Die Sicherung ersetzt keinen tragbaren Export. **Vertraulicher Modus** unter Einstellungen verhindert neue Sitzungssicherungen und entfernt die gemerkten Verbindungsparameter aus den aktiven Einstellungen und ihrer Sicherung. Bestehende Sitzungen bei Bedarf separat löschen. Entladen oder Deinstallieren entfernt diese Daten nicht automatisch.
+
+**JSON, CSV und IOOPT sind lesbare Dateien.** Speicherort, Dateiname und Inhalte vor der Weitergabe prüfen. Eine Projekt-JSON kann Verbindungsdaten, Freitext, Beurteilungen und Schreibwerte enthalten. Der CSV-Export enthält Ergebnisse. Details stehen in [SECURITY.md](SECURITY.md).
 
 ## Mehrere Schreibbefehle
 
-Die Seite **Geräte und Daten → Schreibbefehle** ist erst erreichbar, wenn unter **Einstellungen → Nur-Lesen** die Sperre bewusst ausgeschaltet wurde. Einzelbefehle und vorbereitete Schreibfolgen sind dort getrennt. Unter **Mehrere Schreibbefehle** bis zu 100 Befehle einmal anlegen und für weitere Geräte wiederverwenden:
+Unter **Geräte und Daten → Schreibbefehle → Befehlssequenzen** kannst du bis zu 100 Befehle vorbereiten und für weitere Geräte wiederverwenden.
 
 1. Bezeichnung, FC 05/06/15/16, Registeradresse, Datentyp und Sollwert(e) eintragen. Reihenfolge mit ↑ / ↓ festlegen.
 2. Gemeinsame Ziel-Geräteadresse bewusst eingeben. Sie gilt nur für die Schreibfolge.
@@ -112,16 +140,18 @@ Die Liste wird mit dem Projekt und der lokalen Sitzung gespeichert. Zieladresse,
 
 Die Schreibvorlagen stehen auf der eigenen Seite **Schreibbefehle** unter „Geräte und Daten“. Sie sind keine zyklischen Lesedatenpunkte. Projektladen, Verbinden und Messlauf lösen niemals ihre Schreibbefehle aus. Für laufende Messungen zusätzlich normale Lesedatenpunkte anlegen.
 
-## TXI2.OPEN-Vorlagen
+## TX Open und IOOPT
 
-Über **Export → TXI2.OPEN - Vorlage exportieren** Datenpunkte in eine IOOPT-Vorlage übernehmen. **TXI2.OPEN - Vorlage öffnen** lädt eine vorhandene Vorlage zum Weiterarbeiten.
+1. **Grundlage wählen.** Unter **Export → TXI2.OPEN - Vorlage exportieren** das Projekt übernehmen, eine Gerätevorlage direkt wählen oder manuell beginnen. Eine bestehende IOOPT mit einem Gerät lässt sich ebenfalls öffnen. Das Registerwerk-Projekt bleibt beim Bearbeiten der TX-Kopie erhalten.
+2. **Umfang festlegen.** Zielmodul und bereits belegte Punkte angeben. Der Editor rechnet mit 40 Punkten für TXI2-S.OPEN und 160 für TXI2.OPEN. **Nur Messung** wählt Kernpunkte oder die aktivierten Lesepunkte. **Mit Steuerung** erscheint nur bei vorbereiteten Vorgaben. Optionale Punkte einzeln ergänzen.
+3. **Prüfen und exportieren.** Die Strukturprüfung prüft unter anderem Belegung, Adressen, Signaltypen, Gruppenfolge und Wertebereiche. Fehler am Punkt korrigieren. Eine abweichende Zuordnung nur nach Abgleich bewusst zulassen. Abschließend im TX Open Tool importieren und die Funktion vor Ort prüfen.
 
-- Gewünschte Punkte markieren und TX-Typ, Funktionscode, Protokolladresse, Fremd-Signaltyp und Konversionsangaben prüfen.
-- Namen frei wählen, übernehmen oder leer lassen; Beschreibungen, Einheiten und Wertebereiche sind optional.
-- Mehrere Zusätze wie `/R15`, `/S`, `/F`, `/R1–R4`, `/GN`, `/G`, `/D=` und `/M=` auf ausgewählte Punkte anwenden.
-- Fehler erscheinen am Feld und in der Übersicht. **IOOPT exportieren …** öffnet die Auswahl von Dateiname und Speicherort.
+Bei **SP3** umfasst die kompakte Steuerung drei Rückmeldungen und acht zusammengehörige AO-Wörter von 1096 bis 1103. Das erste Wort erhält `/GN`, die übrigen `/G`. Die Vorgaben entsprechen Ein, Sommer, Lüfterautomatik und 20 °C mit GLT-Freigabe. Beide Reservewörter bleiben null. Diese Vorgaben vor dem Einsatz überprüfen. Wirksamen Sollwert, Betrieb und Jahreszeit über 1239, 1227 und 1229 kontrollieren. Nach Kommunikationsausfall die Freigaben 1102 und 1103 erneut prüfen.
 
-Eine Vorlage beschreibt einen Gerätetyp; aus einem Projekt nur Punkte derselben Geräteadresse übernehmen. Höchstens 160 Punkte je TXI2.OPEN-Modul. **Faktor/Offset werden nicht automatisch übertragen**; Skalierung und nicht eindeutig abbildbare Bytefolgen im Zielsystem prüfen. Geräteadresse, IP, Port und Zielkommunikation im TX Open Tool projektieren. Die integrierte Hilfe erklärt die Konversionen und Zusätze genauer.
+- Der Bustyp aktualisiert beide Kommunikationsfelder. Getrennte Stoppbits bleiben möglich. RS485T und IPv4 werden in den Kommunikationsfeldern abgebildet. Geräteadresse und TCP-Ziel im TX Open Tool ergänzen.
+- **Skalierung im Zielsystem einrichten.** Faktor und Offset werden nicht automatisch übertragen. Beim SP3 entspricht der Rohwert 200 einem Sollwert von 20,0 °C. Registerwerk zählt Registerbits ab 0, TX ab 1.
+- AI/AO bieten physikalische Einheiten, BI/BO Zustandstexte. Beide erlauben eigene Eingaben. Unter **Exportoptionen und technische Zusätze** kann eine eigene IOOPT als lokale Referenz für Einheiten und Namen dienen. Die Auswahl gilt bis zum Schließen der App. Ohne passende Referenz wird eine neue unbekannte Einheit nach Hinweis als `---` exportiert.
+- Der neutrale Export erstellt die Struktur neu. Er lässt Zieladressen, alte Kopfdaten und herstellerspezifische Zusatzfelder weg. Sichtbare Namen und Beschreibungen vor der Weitergabe prüfen. Für eine interne Kopie lässt sich der Schutz nach Bestätigung ausschalten.
 
 ## Darstellung und Hilfe
 
@@ -132,6 +162,8 @@ Bei Problemen mit Messwerten zuerst Geräteadresse, Funktionscode, Registeradres
 ## Quellcode und Build
 
 Der Quellcode der Oberfläche liegt in `source/`; der Desktop-Hauptprozess in `desktop/`. `npm ci` installiert die Abhängigkeiten (Node.js 24). `npm start` erzeugt die Renderer-Dateien und startet die App. `npm test` führt die Node-Tests aus, `npm run smoke` prüft die Electron-Oberfläche und `npm run build:win` erzeugt den Windows-Installer. Mit `npm run verify:package` lässt sich danach die gepackte App auf Versionsnummer, Electron-Fuses, ASAR-Integrität und mitgelieferte Vorlagen prüfen. Die erzeugten Dateien unter `renderer/` werden bei Bedarf neu erstellt; `desktop-ui.js` und `desktop.css` sind eigenständige Quelldateien.
+
+Für neue Geräteprofile nur neutrale JSON-Dateien aus öffentlichen Gerätedaten verwenden. Die Freigabeliste in `package.json` und die Katalogtests gemeinsam pflegen. Neue JSON-Dateien werden von Git standardmäßig ignoriert. Keine Anlagenexporte, Messreihen oder private Projektdateien als Testdaten einchecken. Generierte Renderer-Dateien und Installer bleiben lokal.
 
 ## Wichtige Grenzen
 
