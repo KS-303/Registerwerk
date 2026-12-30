@@ -6,7 +6,7 @@
   const $=s=>document.querySelector(s);
   let prefs=bridge.preferences, page='points', previous='points';
   if(!prefs)return;
-  const labels={connection:['Verbindung','Schnittstelle einrichten. Verbindung bewusst starten.'],points:['Datenpunkte','Register verwalten und Messwerte live prüfen.'],scan:['Bus-Scan','Antwortende Geräte an der gewählten Schnittstelle suchen.'],registers:['Registerabfrage','Zusammenhängende Register lesen.'],writes:['Schreibbefehle','Einzelbefehle und vorbereitete Schreibfolgen manuell ausführen.'],diagnostics:['Statistik und Trend','Antwortzeiten, Fehler und Werteverläufe beurteilen.'],monitor:['Telegramme','TX, RX und Kommunikationsfehler im zeitlichen Verlauf.'],projects:['Projekte und Vorlagen','Registerlisten sichern, Geräteprofile laden und TX-Vorlagen erstellen.'],settings:['Einstellungen','Persönliche Arbeitsumgebung – unabhängig von Projektdateien.'],help:['Hilfe','Offline-Anleitung für Inbetriebnahme und Fehlerdiagnose.']};
+  const labels={connection:['Verbindung','Schnittstelle einrichten. Verbindung bewusst starten.'],points:['Datenpunkte','Register verwalten und Messwerte live prüfen.'],scan:['Bus-Scan','Antwortende Geräte an der gewählten Schnittstelle suchen.'],registers:['Registerabfrage','Zusammenhängende Register lesen.'],writes:['Schreibbefehle','Vorlage prüfen, Einzelbefehl vorbereiten oder eine Folge zusammenstellen.'],diagnostics:['Statistik und Trend','Antwortzeiten, Fehler und Werteverläufe beurteilen.'],monitor:['Telegramme','TX, RX und Kommunikationsfehler im zeitlichen Verlauf.'],projects:['Projekte und Vorlagen','Registerlisten sichern, Geräteprofile laden und TX-Vorlagen erstellen.'],settings:['Einstellungen','Persönliche Arbeitsumgebung – unabhängig von Projektdateien.'],help:['Hilfe','Offline-Anleitung für Inbetriebnahme und Fehlerdiagnose.']};
   const paths={connection:'M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-12 0V8m6 9v4',points:'M4 5h16v15H4V5m0 5h16M9 5v15M4 15h16',scan:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10m-5-5v10',registers:'M4 4h16v16H4V4m4 4h8m-8 4h8m-8 4h4',writes:'M4 4h16v16H4V4m4 5h10m-10 5h10m-10 5h6',diagnostics:'M3 3v18h18M6 15l4-5 4 3 6-8',monitor:'M3 4h18v14H3V4m5 17h8m-9-11 3 2-3 2m6 0h4',projects:'M3 6h7l2 2h9v12H3V6m0 0V4h7l2 2',settings:'M9 4l3-2 3 2v3l3 1 2 4-2 4-3 1v3l-3 2-3-2v-3l-3-1-2-4 2-4 3-1V4m0 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0',help:'M9 8a3 3 0 1 1 4 3c-1 1-1 1-1 3m0 3v.1M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20'};
   const icon=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]}"/></svg>`;
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls||'';if(text!==undefined)e.textContent=text;return e;};
@@ -37,8 +37,13 @@
   const measure=make('details','measurement-settings');measure.innerHTML='<summary>Messparameter und Adressierung</summary>';measure.append(measurementCard);pages.points.append(measure);
   for(const [id,selector]of [['scan','#scanPanel'],['registers','#blockPanel'],['diagnostics','#diagnosticsPanel'],['monitor','#log']]){const el=id==='monitor'?$(selector).closest('.card'):$(selector);pages[id].append(el);if(id!=='diagnostics')el.classList.remove('hidden');}
   for(const id of ['closeScan','closeBlock','closeDiagnostics']){const b=$('#'+id);b.textContent='Zur Datenpunktliste';b.addEventListener('click',()=>navigate('points'));}
-  const writeBox=make('article','info-card write-card');writeBox.innerHTML='<div><h3>Einzelner Schreibbefehl</h3><p>FC 05 / 06 / 15 / 16. Ziel, Adresse und Werte werden vor dem einmaligen Senden bestätigt. Keine automatische Wiederholung.</p><p id="writeAvailability" class="hint"></p></div>';writeBox.append($('#openWrite'));pages.writes.append(writeBox,$("#writeSequence"));
-  $("#writeSequence").open=true;
+  const templates=make('article','info-card command-catalog');
+  templates.innerHTML='<header><div><h3>Schreibbefehle aus Gerätevorlage</h3><span id="commandSource"></span></div><button class="btn" type="button" title="Profil unter Projekte und Vorlagen auswählen">Vorlage öffnen …</button></header><div id="profileCommands"></div>';
+  templates.querySelector('button').onclick=()=>navigate('projects');
+  pages.writes.append(templates);
+  const writeBox=make('article','info-card write-card');writeBox.innerHTML='<div><h3>Manueller Schreibbefehl</h3><p>FC 05 / 06 / 15 / 16. Ziel, Adresse und Werte werden vor dem einmaligen Senden bestätigt. Keine automatische Wiederholung.</p><p id="writeAvailability" class="hint"></p></div>';writeBox.append($('#openWrite'));pages.writes.append(writeBox,$("#writeSequence"));
+  $('#openWrite').textContent='Manuell eingeben …';
+  $('#writeSequence').open=core.snapshot().writeCommands>0;
   pages.writes.append($("#writeOverview"));
   const startHint=make('p','availability');startHint.id='pageAvailability';heading.after(startHint);
   pages.projects.innerHTML='<div class="project-summary info-card"><span class="eyebrow">AKTUELLE ARBEITSLISTE</span><h3 id="shellProjectName">Ohne Projektname</h3><p id="shellProjectCount"></p><div class="shell-actions"><button class="btn primary" type="button" data-action="loadProject" title="Beliebige Registerwerk-JSON-Datei vom Rechner öffnen. Ersetzt die Arbeitsliste.">Projekt öffnen …</button><button class="btn" type="button" data-action="saveProject" title="Aktuelle Datenpunkte und Projekteinstellungen als JSON speichern.">Projekt speichern / exportieren …</button><button class="btn danger" type="button" data-action="unloadProject" title="Geladenes Projekt aus der Arbeitsliste entfernen. Die Datei bleibt erhalten.">Projekt entladen</button></div></div><article class="info-card"><h3>Siemens TXI2.OPEN</h3><p>Datenpunkte als IOOPT-Vorlage aufbereiten oder eine vorhandene Vorlage weiterbearbeiten. Namen, Einheiten, Zusätze und Wertebereiche vor dem Export prüfen.</p><div class="shell-actions"><button class="btn" type="button" data-action="txOpenExport" title="Datenpunkte für Siemens TXI2.OPEN als IOOPT-Vorlage aufbereiten.">Vorlage exportieren …</button><button class="btn" type="button" data-action="txLoadFile" title="Bestehende IOOPT-Vorlage zur Bearbeitung öffnen.">Vorlage öffnen …</button></div></article>';
@@ -64,7 +69,7 @@
     </div></section><section class="settings-group" aria-labelledby="settingsWorkspace"><h3 id="settingsWorkspace" class="section-label">Arbeitsumgebung</h3><div class="settings-rows">
     <div class="setting-row"><div><strong>Vertraulicher Modus</strong><p>Keine neuen Sitzungen speichern. Gespeicherte Verbindungsparameter verwerfen. Vorhandene Sitzungen und exportierte Dateien bleiben bestehen.</p></div><input id="prefConfidential" type="checkbox" aria-label="Vertraulicher Modus"></div>
     <div class="setting-row"><div><strong>Beim Start</strong><p>Lokale Sitzungen enthalten Datenpunkte und Verbindungsparameter. Es wird nicht automatisch verbunden.</p></div><select id="prefStartup" aria-label="Startverhalten"><option value="ask">Sitzung auswählen</option><option value="last">Letzte Sitzung laden</option><option value="new">Neue Sitzung starten</option></select></div>
-    <div class="setting-row"><div><strong>Nur-Lesen</strong><p>Standardmäßig aktiv. Zum Öffnen der Seite „Schreibbefehle“ bewusst ausschalten. Vor jedem Schreibdurchlauf bleiben Freigabe und Bestätigung Pflicht.</p><p id="writeGateHint" role="status"></p></div><input id="prefReadOnly" type="checkbox" aria-label="Nur-Lesen aktiv"></div>
+    <div class="setting-row"><div><strong>Nur-Lesen</strong><p>Befehle und Vorschau bleiben sichtbar. Nur zum Senden ausschalten. Jede Ausführung muss bestätigt werden.</p><p id="writeGateHint" role="status"></p></div><input id="prefReadOnly" type="checkbox" aria-label="Nur-Lesen aktiv"></div>
     <div class="setting-row"><div><strong>Beim Start nach Updates suchen</strong><p>Prüft GitHub Releases. Kein automatischer Download oder Neustart.</p></div><input id="prefUpdates" type="checkbox" aria-label="Updateprüfung beim Start"></div>
     <div class="setting-row"><div><strong>Version und Updates</strong><p id="settingsVersion">Versionsinformationen werden geladen.</p></div><button class="btn" type="button" data-action="openUpdates">Updates öffnen</button></div>
     <div class="setting-row"><div><strong>Darstellung zurücksetzen</strong><p>Setzt Design, Navigation und Tabellenansicht zurück. Projekte und Kommunikationsparameter bleiben erhalten.</p></div><button id="resetAppearance" class="btn" type="button">Zurücksetzen</button></div>
@@ -123,7 +128,7 @@
   $('#pageHelp').addEventListener('click',()=>{const target=helpSections[page];navigate('help');if($('#'+target).tagName==='DETAILS')$('#'+target).open=true;$('#'+target).scrollIntoView({block:'start'});$('#'+target).focus({preventScroll:true});});
   function navigate(id,initial=false){
     if(!Object.hasOwn(pages,id))return;
-    if(id==='writes'&&prefs.readOnly)id='settings';
+    if(id==='writes')core.renderCommands();
     if(page!=='help')previous=page;page=id;
     for(const [key,el]of Object.entries(pages))el.hidden=key!==id;
     for(const el of sidebar.querySelectorAll('[data-page]')){const selected=el.dataset.page===id;el.classList.toggle('selected',selected);if(selected)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');}
@@ -148,16 +153,18 @@
   let wasConnected=false;
   function update(){
     const s=core.snapshot();$('#shellState').textContent=$('#headStatus').textContent;$('#shellState').classList.toggle('connected',s.connected);
-    const writeNav=sidebar.querySelector('[data-page="writes"]');writeNav.disabled=s.readOnly;writeNav.title=s.readOnly?'Gesperrt durch Nur-Lesen. Unter Einstellungen ausschalten, um Schreibbefehle zu öffnen.':'Einzelbefehle und Schreibfolgen';writeNav.setAttribute('aria-label',s.readOnly?'Schreibbefehle gesperrt: Nur-Lesen in Einstellungen ausschalten':'Schreibbefehle');
-    $('#writeGateHint').textContent=s.readOnly?'Schreibbefehle sind gesperrt. Schalter ausschalten, um die Seite freizugeben.':'Schreibbefehle sind freigegeben. Die Seite ist nun unter „Geräte und Daten“ erreichbar.';
-    if(s.readOnly&&page==='writes'){navigate('settings');return;}
+    sidebar.querySelector('[data-page="writes"]').title=s.readOnly?'Vorlagen und Vorschau verfügbar. Nur-Lesen sperrt das Senden.':'Vorlagen, Einzelbefehle und Schreibfolgen';
+    $('#writeGateHint').textContent=s.readOnly?'Senden gesperrt.':'Schreiben nach Bestätigung möglich.';
     $('#shellEndpoint').textContent=$('#portSummary').textContent;$('#shellActivity').textContent=s.scanning?'Scan läuft':s.running?'Messlauf aktiv':s.writing?(s.sequenceRunning?'Schreibfolge läuft':'Schreibbefehl läuft'):s.blockReading?'Registerabfrage läuft':s.resyncing?'Warte auf Busruhe':s.connecting?'Verbindungsaufbau …':'Bereit';
     $('#shellReadMode').textContent=s.readOnly?'Nur-Lesen':'Schreiben freigegeben';$('#globalDisconnect').disabled=!s.connected;
     $('#globalStop').hidden=!(s.running||s.scanning||s.resyncing||s.sequenceRunning||s.blockReading);$('#globalStop').textContent=s.scanning?'Scan stoppen':s.resyncing?'Warten abbrechen':s.sequenceRunning?'Schreibfolge stoppen':s.blockReading?'Registerprüfung stoppen':'Messlauf stoppen';
     $('#prefReadOnly').disabled=s.busy;$('#saveConnectionDefaults').disabled=s.busy;
     const reason=!s.connected?'Zuerst unter „Verbindung“ eine Schnittstelle verbinden.':s.busy?'Ein Vorgang ist aktiv. Für eine neue Abfrage zuerst stoppen und die laufende Anfrage abwarten.':!s.active&&page==='points'?'Mindestens einen Datenpunkt aktivieren.':'';
-    $('#pageAvailability').textContent=reason;$('#pageAvailability').hidden=!['points','scan','registers','writes'].includes(page)||!reason;
-    $('#writeAvailability').textContent=s.readOnly?'Gesperrt: Einstellungen → Nur-Lesen ausschalten, wenn ein Schreibzugriff beabsichtigt ist.':reason||'Schreiben freigegeben. Der nächste Schritt zeigt die Befehlsvorschau.';
+    $('#pageAvailability').textContent=reason;$('#pageAvailability').hidden=!['points','scan','registers'].includes(page)||!reason;
+    if(page==='writes'){
+      $('#commandSource').textContent=(s.deviceName||'Arbeitsliste')+' · '+(s.readOnly?'Nur-Lesen · Vorschau möglich':s.connected?'Verbunden':'Offline · Vorschau möglich');
+    }
+    $('#writeAvailability').textContent=s.readOnly?'Zum Senden unter Einstellungen „Nur-Lesen“ ausschalten und das Gerät verbinden.':s.busy?reason:!s.connected?'Vorbereitung offline möglich. Zum Senden zuerst verbinden.':'Senden erst nach Bestätigung.';
     for(const id of ['start','readOnce','startScan','readBlock'])$('#'+id).title=$('#'+id).disabled?reason:'Bewusst starten';
     $('#openWrite').title=$('#writeAvailability').textContent;
     $('#activeSession').textContent='Aktuelle Sitzung: '+(core.activeSession()||'ohne Namen');$('#shellProjectName').textContent=s.deviceName||'Ohne Projektname';$('#shellProjectCount').textContent=`${s.points} Datenpunkte · ${s.devices.length} Geräteadresse(n) · ${s.projectLoaded?'Projekt geladen':'Lokale Arbeitsliste'}`;

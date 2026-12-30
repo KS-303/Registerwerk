@@ -1,6 +1,6 @@
 # Registerwerk
 
-**Windows-Testversion 0.5.0-test.1** · Kein reguläres Release.
+**Windows-Testversion 0.5.0-test.2** · Kein reguläres Release.
 
 Das GitHub-Actions-Artefakt **Registerwerk-Windows-Ordner** vollständig entpacken und **Registerwerk Test.exe** starten. Der Test verwendet ein eigenes Windows-Profil unter `%APPDATA%\Registerwerk Test` und holt keine automatischen Updates. Die vorhandene Installation bleibt erhalten. Für einen Test mit eigenen Daten eine Projektkopie öffnen.
 
@@ -84,7 +84,11 @@ RTU besitzt keine Transaktions-ID: Sehr späte Antworten gleicher Geräteadresse
 
 ## Schreiben
 
-**Einstellungen → Nur-Lesen** ist standardmäßig aktiv und erlaubt ausschließlich FC 01–04. Zum Schreiben bewusst ausschalten, dann **Geräte und Daten → Schreibbefehle → Einzelbefehl** öffnen.
+**Einstellungen → Nur-Lesen** ist standardmäßig aktiv und erlaubt ausschließlich FC 01–04. Unter **Geräte und Daten → Schreibbefehle** kannst du auch offline und im Nur-Lesen-Modus Befehle vorbereiten und die Vorschau prüfen. Zum Senden verbindest du das Gerät, schaltest Nur-Lesen bewusst aus und bestätigst die Vorgabe. Eine gesperrte Vorschau erteilt keine spätere Freigabe.
+
+- **Schreibbefehle aus Gerätevorlage** zeigt die hinterlegten Ziele je Geräteadresse. Die Liste entsteht aus den Zuordnungen der geladenen Datenpunkte. Mehrere Rückmeldungen zum selben Ziel ergeben einen Eintrag. Geänderte Register oder Skalierungen können die Zuordnung aufheben. Das Häkchen am Datenpunkt steuert die Leseabfrage.
+- **Manueller Schreibbefehl** öffnet die freie Eingabe. Ein unbekanntes Schreibrecht immer anhand der Gerätedokumentation prüfen.
+- **Befehlssequenzen** verwaltet eigene Folgen. **In Folge kopieren** fügt einen inaktiven, frei bearbeitbaren Entwurf hinzu und löscht die Freigabe. Die Kopie enthält Rohwerte bzw. den FLOAT32-Wert mit der gewählten Bytefolge. Sie folgt späteren Änderungen der Vorlage nicht. Vor Aktivierung die separaten Zielgeräte, Adressbasis und alle Werte prüfen.
 
 Unterstützt werden **FC 05/06** für ein Coil/Register und **FC 15/16** für mehrere Coils/Register. Die Vorschau zeigt Adresse und Werte vor dem Senden. Coils verwenden 0/1; Register unterstützen UINT/INT16/32 und FLOAT32. Mehrere Werte mit Semikolon oder Leerzeichen trennen; bei FLOAT32 ist ein Dezimalkomma möglich. Faktor und Offset der Lesetabelle gelten nicht für Schreibwerte.
 
@@ -94,14 +98,14 @@ Unterstützt werden **FC 05/06** für ein Coil/Register und **FC 15/16** für me
 
 **Projekt → Laden / Entladen / Exportieren** verwaltet die JSON-Konfiguration mit Datenpunkten, Verbindungseinstellungen und optionalen Gerätehinweisen. Unterstützt werden bis zu **500 Datenpunkte** und Projektversionen 1–4. Vor dem Laden oder Entladen die Verbindung trennen.
 
-Unter **Geräte und Daten → Projekte und Vorlagen** sind 26 Profile und die eigenen Projekte getrennt aufgeführt. Die Auswahl lädt erst nach **Öffnen**. Eigene JSON-Dateien kommen in `%APPDATA%\Registerwerk\Projekte`. Das Laden verbindet kein Gerät und sendet nichts.
+Unter **Geräte und Daten → Projekte und Vorlagen** sind 26 Profile und die eigenen Projekte getrennt aufgeführt. Die Auswahl lädt erst nach **Öffnen**. Eigene JSON-Dateien kommen bei dieser Testversion in `%APPDATA%\Registerwerk Test\Projekte`. Das Laden verbindet kein Gerät und sendet nichts.
 
 | Profil | Was zu prüfen ist |
 | --- | --- |
 | BMS-SP3 mit TOP3 | Neutraler Start mit 9600 Baud und 8N2. Für die GLT alle acht Wörter gemeinsam verwenden. |
 | RDQ411MB | Die FC04-Rückmeldung und der FC06-Befehl haben verschiedene Adressen. Temperaturvorgaben in °C eingeben. |
 | VAV-Compact und NMV-D3 | Modbus-Variante und Sollwertquelle prüfen. Der Sollwert ist keine Stellungsrückmeldung. |
-| NovoCon S | Wortfolge und Einheit prüfen. Den FLOAT-Sollwert nur nach Abgleich der Variante manuell vorbereiten. |
+| NovoCon S | In beiden Profilen die Einheit (32788), Wortfolge (32794), Variante und Grenzen prüfen. Dann die Bytefolge wählen und einen FLOAT32-Wert für FC16 ab 33280 eingeben. |
 | Vaisala DMP7 und DMT340 | Prozessdruck und Normaldruck unterscheiden. Modbus-Option, Wortfolge, Adresse und verfügbare Messgrößen abgleichen. |
 | Atlas Copco | Fünf neutrale Statusbeispiele für Optimizer, Kompressor, Trockner, Stickstoffgenerator und Vakuum. Die 51 Lesepunkte sind vorausgewählt. Vor der ersten Abfrage die Zuordnung mit dem lokalen Gateway-Export abgleichen. |
 
@@ -109,7 +113,7 @@ Alle Profile beginnen mit Adresse 1. Die Kommunikationsparameter sind Startwerte
 
 ### Zugriff und Praxisprüfung
 
-Die Markierung unter der Bezeichnung öffnet die Details. **Lesen** zeigt einen Beobachtungspunkt, **Offen** eine ungeklärte Zuordnung. **Schreibbar**, **Separater Befehl** und **FC16-Gruppe** öffnen die passende Eingabehilfe. **Konfiguration**, **Service** und **FC16 · prüfen** enthalten Hinweise für den manuellen Abgleich. Der Filter unter **Suche und Mehrfachbearbeitung** grenzt die Auswahl ein.
+Die Markierung unter der Bezeichnung öffnet die Details. **Lesen** zeigt einen Beobachtungspunkt, **Offen** eine ungeklärte Zuordnung. **Schreibbar**, **Separater Befehl** und **FC16-Gruppe** öffnen die passende Eingabehilfe. **Konfiguration** und **Service** sind Hinweise. **FC16 · prüfen** verlangt vor der Übernahme den manuellen Abgleich am Gerät. Der Filter unter **Suche und Mehrfachbearbeitung** grenzt die Auswahl ein.
 
 1. Gerät, Register und Sollwertquelle prüfen. Der Dialog zeigt die Rohwerte vor der Übernahme.
 2. Für eine Schreibprüfung bewusst **Nur-Lesen** ausschalten und das Gerät verbinden. **Zum Schreibdialog** übernimmt den Entwurf. Erst die Bestätigung sendet ihn einmal.
@@ -124,7 +128,7 @@ Die Windows-App schützt bis zu fünf lokale Sitzungen und die gespeicherten Ver
 
 ## Mehrere Schreibbefehle
 
-Die Seite **Geräte und Daten → Schreibbefehle** ist erst erreichbar, wenn unter **Einstellungen → Nur-Lesen** die Sperre bewusst ausgeschaltet wurde. Einzelbefehle und vorbereitete Schreibfolgen sind dort getrennt. Unter **Mehrere Schreibbefehle** bis zu 100 Befehle einmal anlegen und für weitere Geräte wiederverwenden:
+Unter **Geräte und Daten → Schreibbefehle → Befehlssequenzen** kannst du bis zu 100 Befehle vorbereiten und für weitere Geräte wiederverwenden.
 
 1. Bezeichnung, FC 05/06/15/16, Registeradresse, Datentyp und Sollwert(e) eintragen. Reihenfolge mit ↑ / ↓ festlegen.
 2. Gemeinsame Ziel-Geräteadresse bewusst eingeben. Sie gilt nur für die Schreibfolge.

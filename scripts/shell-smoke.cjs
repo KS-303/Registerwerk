@@ -78,7 +78,7 @@ module.exports=async({window,appUrl,app})=>{
      console.log(`Layout-Prüfung: ${theme}, ${width} px`);
      await run(`window.registerwerkNavigate('settings');{const e=document.querySelector('#prefTheme');e.value='${theme}';e.dispatchEvent(new Event('change'));}`);
      await wait(`document.documentElement.dataset.theme==='${theme}'`);
-     // Unlock the write page only in this disconnected test; never send a command.
+     // Check the disconnected layout with write access enabled. Never send a command.
      await run("{const e=document.querySelector('#prefReadOnly');e.checked=false;e.dispatchEvent(new Event('change'));}");
      await wait("!window.registerwerkUI.snapshot().readOnly");
      for(const name of ['connection','points','scan','registers','writes','diagnostics','monitor','projects','settings','help']){

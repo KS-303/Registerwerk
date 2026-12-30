@@ -174,7 +174,7 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
 </main>
 <div class="veil" id="exportDialog"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="exportTitle"><h3 id="exportTitle">Projektdatei exportieren</h3><p>Dateiname und optionale Gerätehinweise für den Import festlegen.</p><div class="field"><label for="exportFilename">Dateiname</label><input id="exportFilename" type="text" maxlength="100" value="registerwerk-projekt" autocomplete="off"><p class="hint">Die Endung .json wird automatisch ergänzt.</p><p id="exportPreview" class="filename-preview">registerwerk-projekt.json</p></div><div class="field"><label for="projectDeviceName">Gerät / Projekt</label><input id="projectDeviceName" type="text" maxlength="80" placeholder="z. B. Thermokon NOVOS 7 · Anlage Nord"><p class="hint">Hersteller, Typ oder Anlagenbezeichnung.</p></div><div class="field"><label for="projectNotes">Hinweise und Besonderheiten</label><textarea id="projectNotes" maxlength="2000" placeholder="z. B. Slave-ID 7, 19200 Baud, Registeroffset −1. FC 04 verwenden; Sensorwert ist in 0,1 °C."></textarea><p class="hint">Die JSON-Datei enthält Hinweise, Zieladressen und konfigurierte Schreibwerte im Klartext. Keine Zugangsdaten eintragen. Vor Weitergabe prüfen.</p></div><div id="exportError" class="alert error" hidden></div><div class="dialog-actions"><button id="cancelExport" class="btn" type="button">Abbrechen</button><button id="confirmExport" class="btn primary" type="button">Exportieren</button></div></div></div>
 <div class="veil" id="catalogDialog"><div id="catalogPanel" class="dialog catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="catalogTitle"><h3 id="catalogTitle">Gerätevorlagen</h3><p>Mitgelieferte oder eigene Geräteprofile auswählen und in die Arbeitsliste laden.</p><div class="catalog-selection"><div class="field"><label for="catalogSelect" title="Mitgelieferte und eigene JSON-Profile. Mit der Tastatur nach dem Namensanfang springen.">Profil auswählen</label><select id="catalogSelect" aria-describedby="catalogStatus" title="Geräteprofil auswählen. Erst mit Öffnen wird die Arbeitsliste ersetzt."><option value="">Vorlage auswählen …</option></select></div><button id="catalogOpen" class="btn" type="button" disabled title="Eine Vorlage auswählen, um sie zu öffnen">Öffnen</button></div><div class="catalog-actions"><button id="catalogFolder" class="btn" type="button" title="Lokalen Ordner für eigene JSON-Projekte öffnen. Eigene Dateien bleiben bei Updates erhalten.">Projektordner öffnen</button><button id="catalogRefresh" class="btn" type="button" title="Mitgelieferte und eigene Dateien erneut einlesen, beispielsweise nach dem Hinzufügen einer JSON-Datei.">Aktualisieren</button><button id="catalogClose" class="btn" type="button" title="Vorlagenauswahl schließen, ohne ein Profil zu laden">Schließen</button></div><p id="catalogStatus" class="hint" role="status">Vorlagen werden beim Öffnen geladen.</p><p id="catalogAvailability" class="hint" hidden></p><div id="catalogError" class="alert error" hidden role="alert"></div></div></div>
-<details id="writeSequence" class="card sequence-panel"><summary class="card-head"><strong>Mehrere Schreibbefehle</strong></summary><div class="card-body sequence-steps">
+<details id="writeSequence" class="card sequence-panel"><summary class="card-head"><strong>Befehlssequenzen</strong></summary><div class="card-body sequence-steps">
 <section class="sequence-step" aria-labelledby="sequenceTargetHeading"><header class="sequence-step-head"><span class="sequence-step-number">1</span><div><h4 id="sequenceTargetHeading">Zielgeräte wählen</h4><p>Ein Gerät oder eine zusammenhängende Folge von Geräteadressen.</p></div><span class="sequence-help" tabindex="0" title="Die Zielgeräte gelten nur für diesen manuellen Durchlauf. Lesedatenpunkte und Projektvorlage behalten ihre eigenen Geräteadressen." aria-label="Hilfe zu Zielgeräten">?</span></header>
 <div id="sequenceSingleTarget" class="field sequence-target-input"><label for="sequenceDevice">Geräteadresse</label><input id="sequenceDevice" type="number" min="1" max="247" placeholder="Geräteadresse wählen" required title="Eine einzelne Modbus-Geräteadresse. Broadcast 0 ist hier gesperrt."></div>
 <div class="sequence-range"><label class="checkbox-option" title="Nur bei eingeschalteter Option werden mehrere Geräte bearbeitet. Jedes Gerät erhält die vollständige Befehlsliste in der angegebenen Reihenfolge."><input id="sequenceRangeEnabled" type="checkbox"><span>Mehrere Geräte nacheinander</span></label><div id="sequenceRangeFields" hidden><div class="field"><label for="sequenceTargetMode">Auswahl</label><select id="sequenceTargetMode" title="Zusammenhängender Bereich oder einzelne Geräteadressen in genau der eingegebenen Reihenfolge."><option value="range">Bereich von–bis</option><option value="list">Einzeladressen</option></select></div><div id="sequenceFromTo" class="two"><div class="field"><label for="sequenceFrom">Von</label><input id="sequenceFrom" type="number" min="1" max="247" title="Erste Geräteadresse der Folge, einschließlich dieser Adresse."></div><div class="field"><label for="sequenceTo">Bis</label><input id="sequenceTo" type="number" min="1" max="247" title="Letzte Geräteadresse der Folge, einschließlich dieser Adresse. Höchstens 100 Geräte."></div></div><div id="sequenceListField" class="field" hidden><label for="sequenceList">Geräteadressen</label><input id="sequenceList" type="text" placeholder="1;3;20;64" title="Bis zu 100 eindeutige Geräteadressen mit Semikolon trennen. Die Eingabereihenfolge bestimmt die Sendereihenfolge."><p class="hint">Mit Semikolon trennen, z. B. 1;3;20;64. Jede Adresse nur einmal.</p></div></div></div>
@@ -188,8 +188,8 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
 </div></details>
 <details id="writeOverview" class="card" hidden><summary>Schreibvorlagen</summary><div class="tablewrap"><table><tbody id="sequenceOverviewRows"></tbody></table></div></details>
 <div class="veil" id="sequenceConfirm"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sequenceConfirmTitle"><h3 id="sequenceConfirmTitle">Schreibfolge bestätigen</h3><p id="sequenceConfirmTarget"></p><div id="sequencePreview" class="sequence-preview"></div><p>Jeder Befehl wird einmal gesendet. Bei einem Fehler stoppt die Folge. Bereits ausgeführte Befehle werden nicht zurückgesetzt.</p><div class="dialog-actions"><button id="sequenceCancel" type="button" class="btn">Abbrechen</button><button id="sequenceExecute" type="button" class="btn primary">Jetzt einmal ausführen</button></div></div></div>
-<div class="veil" id="writeComposer"><div class="dialog"><h3>Schreibbefehl vorbereiten</h3><p>Der Befehl wird genau einmal gesendet. Prüfe die Gerätehandbuch-Adresse und den Wertebereich.</p><div class="write-grid"><div class="field"><label for="writeDevice">Geräteadresse (1–247)</label><input id="writeDevice" type="number" min="1" max="247" placeholder="z. B. 1" required></div><div class="field"><label for="writeFunction">Schreibfunktion</label><select id="writeFunction"><option value="06">06 · Einzelnes Register</option><option value="05">05 · Einzelnes Coil</option><option value="16">16 · Mehrere Register</option><option value="15">15 · Mehrere Coils</option></select></div><div class="field"><label for="writeAddress">Startadresse</label><input id="writeAddress" type="number" min="0" max="65535" placeholder="Registeradresse" required></div><div class="field" id="writeFormatField"><label for="writeFormat">Registerformat</label><select id="writeFormat"><option>UINT16</option><option>INT16</option><option>UINT32 ABCD</option><option>UINT32 BADC</option><option>UINT32 CDAB</option><option>UINT32 DCBA</option><option>INT32 ABCD</option><option>INT32 BADC</option><option>INT32 CDAB</option><option>INT32 DCBA</option><option>FLOAT32 ABCD</option><option>FLOAT32 BADC</option><option>FLOAT32 CDAB</option><option>FLOAT32 DCBA</option></select></div><div class="field"><label for="writeValues">Wert(e)</label><input id="writeValues" placeholder="Werte eingeben" required></div></div><p id="writeHint" class="hint">Ein Registerwert von 0 bis 65535.</p><div class="write-note">Schreibzugriffe können Anlagenzustände ändern. Nach der Bestätigung erfolgt keine automatische Wiederholung. Nach positiver Quittung wird der geschriebene Bereich zurückgelesen.</div><div class="dialog-actions" style="margin-top:16px"><button id="cancelCompose" class="btn">Abbrechen</button><button id="previewWrite" class="btn primary">Prüfen und fortfahren</button></div></div></div>
-<div class="veil" id="confirmWrite"><div class="dialog"><h3>Schreibbefehl bestätigen</h3><p id="confirmText">Prüfe Gerät, Adresse und Wert.</p><div class="dialog-actions"><button id="cancelWrite" class="btn">Abbrechen</button><button id="doWrite" class="btn primary">Schreibbefehl senden</button></div></div></div>
+<div class="veil" id="writeComposer"><div class="dialog"><h3>Schreibbefehl vorbereiten</h3><p>Prüfe Geräteadresse, Register und Wertebereich. Die Vorschau sendet nichts.</p><div class="write-grid"><div class="field"><label for="writeDevice">Geräteadresse (1–247)</label><input id="writeDevice" type="number" min="1" max="247" placeholder="z. B. 1" required></div><div class="field"><label for="writeFunction">Schreibfunktion</label><select id="writeFunction"><option value="06">06 · Einzelnes Register</option><option value="05">05 · Einzelnes Coil</option><option value="16">16 · Mehrere Register</option><option value="15">15 · Mehrere Coils</option></select></div><div class="field"><label for="writeAddress">Startadresse</label><input id="writeAddress" type="number" min="0" max="65535" placeholder="Registeradresse" required></div><div class="field" id="writeFormatField"><label for="writeFormat">Registerformat</label><select id="writeFormat"><option>UINT16</option><option>INT16</option><option>UINT32 ABCD</option><option>UINT32 BADC</option><option>UINT32 CDAB</option><option>UINT32 DCBA</option><option>INT32 ABCD</option><option>INT32 BADC</option><option>INT32 CDAB</option><option>INT32 DCBA</option><option>FLOAT32 ABCD</option><option>FLOAT32 BADC</option><option>FLOAT32 CDAB</option><option>FLOAT32 DCBA</option></select></div><div class="field"><label for="writeValues">Wert(e)</label><input id="writeValues" placeholder="Werte eingeben" required></div></div><p id="writeHint" class="hint">Ein Registerwert von 0 bis 65535.</p><div class="write-note">Schreibzugriffe können Anlagenzustände ändern. Nach der Bestätigung erfolgt keine automatische Wiederholung. Nach positiver Quittung wird der geschriebene Bereich zurückgelesen.</div><div class="dialog-actions" style="margin-top:16px"><button id="cancelCompose" class="btn">Abbrechen</button><button id="previewWrite" class="btn primary">Prüfen und fortfahren</button></div></div></div>
+<div class="veil" id="confirmWrite"><div class="dialog"><h3>Schreibbefehl bestätigen</h3><p id="confirmText">Prüfe Gerät, Adresse und Wert.</p><p id="confirmLock" role="status"></p><div class="dialog-actions"><button id="cancelWrite" class="btn">Abbrechen</button><button id="doWrite" class="btn primary">Schreibbefehl senden</button></div></div></div>
 <div class="veil" id="helpDialog">
   <div class="dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-describedby="helpSubtitle">
     <div class="help-header">
@@ -273,7 +273,7 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
           </ul>
           <div class="help-note"><p>Für einen anderen Rechner oder als verlässliche Arbeitskopie die JSON exportieren. Die lokale Sicherung hängt vom Browserspeicher ab. COM-Port und Browserfreigabe müssen am Zielrechner neu ausgewählt werden.</p></div>
           <details id="help-trend"><summary>Kommunikationsstatistik, Trend und Adressprüfung</summary><p>Öffne <strong>Statistik / Trend</strong> bei den Datenpunkten. Die Statistik zählt Leseversuche ab Übergabe an den Transport, nicht Scans oder manuelle Schreibbefehle. Erfolg, Timeout, Geräteausnahme, sonstige Fehler und Abbrüche werden getrennt aufgeführt. Eine Geräteausnahme bedeutet, dass das Gerät geantwortet, die Anfrage aber abgelehnt hat.</p><p><strong>Erfolg %</strong> berücksichtigt abgeschlossene erfolgreiche und fehlgeschlagene Versuche; Abbrüche und noch laufende Versuche zählen nicht. Die durchschnittliche Antwortzeit bezieht sich nur auf erfolgreiche Abfragen und umfasst auch die Übergabe zwischen Oberfläche und Transport.</p><p>Im <strong>Werteverlauf</strong> bis zu acht Punkte auswählen. Analoge Werte teilen sich eine automatische Skala; bei stark unterschiedlichen Einheiten oder Größenordnungen einzelne Kurven getrennt betrachten. Digitale Zustände erscheinen in eigenen Ein/Aus-Zeilen. Zeitraum und sichtbare Kurven können ausgewählt werden. Fehler erzeugen im Trend eine Lücke; der letzte gültige Tabellenwert bleibt als veraltet mit Uhrzeit stehen. Pro Punkt bleiben bis zu 600 Messungen im Arbeitsspeicher. Die Werte sind nicht dauerhaft gespeichert; Zurücksetzen löscht Statistik und Trend.</p><p><strong>Adressen prüfen</strong> zeigt nach Umrechnung von Adressbasis und Offset Überschneidungen. Unterschiedliche Bits im selben Register können beabsichtigt sein. Unterschiedliche Geräte oder Funktionsbereiche werden getrennt betrachtet. Die Prüfung ist ein Hinweis, kein Beweis, dass eine Geräteadresse korrekt ist.</p></details>
-          <details><summary>Zugriff und Praxisprüfung</summary><p>Unter der Bezeichnung zeigt jeder Punkt seinen Zugriff. Anklicken öffnet Hinweise und, falls vorhanden, die geführte Schreibvorbereitung. Bei „Offen“ fehlt eine eindeutige Schreibzuordnung. Konfiguration und Service getrennt prüfen.</p><p>Grün kennzeichnet einen vorbereitbaren Befehl. „Nur-Lesen“ bleibt aktiv. Die Übernahme in den Schreibdialog erfordert eine Verbindung und die Freigabe in den Einstellungen. Gesendet wird erst nach Bestätigung. Erfolgreiches Rücklesen bestätigt den Registerinhalt. Die Wirkung am Gerät separat prüfen.</p><p>Die manuelle Bewertung gehört zum Projekt. Automatische Lese- und Rückleseprüfungen gelten für diese Sitzung. Unter „Suche und Mehrfachbearbeitung“ exportiert „Prüfstand“ ausschließlich Zähler. Im vertraulichen Modus sind neue lokale Sicherungen gesperrt.</p></details>
+          <details><summary>Zugriff und Praxisprüfung</summary><p>Unter der Bezeichnung zeigt jeder Punkt seinen Zugriff. Anklicken öffnet Hinweise und, falls vorhanden, die geführte Schreibvorbereitung. Bei „Offen“ fehlt eine eindeutige Schreibzuordnung. Konfiguration und Service getrennt prüfen.</p><p>Grün kennzeichnet einen vorbereitbaren Befehl. „Nur-Lesen“ bleibt aktiv. Eine Vorschau ist auch offline möglich. Senden erfordert eine Verbindung, Freigabe in den Einstellungen und Bestätigung. Erfolgreiches Rücklesen bestätigt den Registerinhalt. Die Wirkung am Gerät separat prüfen.</p><p>Die manuelle Bewertung gehört zum Projekt. Automatische Lese- und Rückleseprüfungen gelten für diese Sitzung. Unter „Suche und Mehrfachbearbeitung“ exportiert „Prüfstand“ ausschließlich Zähler. Im vertraulichen Modus sind neue lokale Sicherungen gesperrt.</p></details>
           <details><summary>TXI2.OPEN-Punktvorlage erstellen und weiterbearbeiten</summary><p>Über <strong>Export → TXI2.OPEN - Vorlage exportieren</strong> Datenpunkte aus dem geöffneten Registerwerk-Projekt übernehmen. Mehrere Punkte auswählen, einzeln bearbeiten und Zusätze für die Auswahl hinzufügen oder entfernen. Bei <strong>IOOPT exportieren</strong> den Dateinamen und Speicherort wählen. Eine vorhandene Vorlage lässt sich über <strong>Export → TXI2.OPEN - Vorlage öffnen</strong> öffnen.</p><p>TX-Name, Beschreibung, Einheit, Funktionscode, Protokolladresse, Fremd-Signaltyp und Konversionsangaben vor dem Export prüfen. Als Grundlage sind ein Projekt, ein mitgeliefertes Profil, eine bestehende IOOPT oder ein manueller Einstieg möglich. „Mit Steuerung“ wählt vorbereitete Ausgänge und die Rückmeldungen. Alle Gruppenwörter gehören zusammen. „Struktur prüfen“ kontrolliert auch die Modulbelegung. Beim Übernehmen werden Registerwerk-Bits 0–15 in TX-Bitpositionen 1–16 umgerechnet. Faktor und Offset werden nicht automatisch in IOOPT übernommen. Byte-Reihenfolgen ohne eindeutige Zuordnung müssen manuell geprüft werden.</p><p><strong>Hinweise und Fehler:</strong> Faktor und Offset werden nicht automatisch übertragen und müssen bei Bedarf im TX-Projekt eingerichtet werden. Fehlerhafte Eingaben werden beim Export in der Datenpunktübersicht und im jeweiligen Feld rot markiert. Über den Button in einer Fehlermeldung lässt sich der betroffene Datenpunkt direkt öffnen.</p><p><strong>Zusätze:</strong> Mehrere Datenpunkte und Zusätze auswählen, dann hinzufügen oder entfernen. Nicht jede Kombination ist zulässig; die Meldung erklärt, was geändert werden muss. TX-Typ, Modbus-Funktion und Datentyp müssen zusammenpassen.</p><p>Die erzeugte Datei im TX Open Tool importieren und prüfen. Insbesondere leere I/O-Namen, neue Vorlagen ohne Wertebereiche und die Funktionen der gewählten Protokollversion benötigen einen Praxistest.</p></details>
         </section>
         <section class="help-section" id="help-run" tabindex="-1">
@@ -297,7 +297,7 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
           <p>Liest 1 bis 125 zusammenhängende Holding- oder Input-Register. Die eingestellte Adressbasis und der Registeroffset gelten auch hier. Zuerst wird eine Sammelanfrage gesendet. Scheitert sie, prüft Registerwerk jedes Register einzeln. Alle angeforderten Adressen bleiben sichtbar: Ein Rohwert 0 wird als 0 angezeigt, eine Modbus-Ausnahme oder ein Timeout ohne erfundenen Messwert. Bei vielen Timeouts kann das dauern; „Nach aktueller Anfrage stoppen“ beendet die Prüfung kontrolliert. Nicht geprüfte Adressen sind gekennzeichnet.</p>
         </section>
         <section class="help-section" id="help-write" tabindex="-1">
-          <h3>Schreibbefehle vorbereiten</h3><p>Solange „Nur-Lesen“ unter Einstellungen aktiv ist, bleibt die Seite Schreibbefehle in der Seitenleiste gesperrt. Zum Öffnen die Sperre bewusst ausschalten; eine Verbindung und die Bestätigung vor dem Senden sind zusätzlich erforderlich.</p><p>Die Seite gliedert sich in Zielgeräte, Befehle, Prüfen und Ausführen sowie Ergebnisse. Fragezeichen und Feld-Tooltips erklären einzelne Eingaben. Bei leerer Befehlsliste mit „+ Schreibbefehl hinzufügen“ beginnen. Für mehrere Geräte die Checkbox aktivieren und entweder einen Bereich von–bis oder eine Semikolonliste wie 1;3;20;64 wählen. Die Reihenfolge einer Liste wird beibehalten, doppelte Adressen sind gesperrt. Unter Geräte und Daten → Schreibbefehle lassen sich bis zu 100 Befehle vorbereiten, sortieren und in der Projektvorlage speichern. Zieladresse bewusst eingeben, Eingaben prüfen, manuell freigeben und die vollständige Vorschau bestätigen. Die Folge arbeitet seriell und stoppt bei Fehlern. Keine automatischen Schreibwiederholungen. Bei einem Timeout ist die Ausführung unklar: Zustand prüfen, bevor erneut gestartet wird. Nach jedem Start erlischt die Freigabe. Beim Laden werden Zieladresse, Freigabe und Ergebnisse zurückgesetzt.</p><p>„Rücklesen“ prüft den Wert unabhängig nach positiver Quittung. Nur bei dokumentierten reinen Schreibregistern ausschalten; dann bleibt die Ausführung ungeprüft. RTU FC05/06 kann bei abgeschaltetem Rücklesen nicht von einem Adapter-Echo unterschieden werden, deshalb stoppt die Folge. Änderungen an Kommunikationsparametern als „Verbindung ändern“ markieren und zuletzt ausführen. Die Schreibvorlagen stehen unter Schreibbefehle; ihre Sollwerte sind keine Messwerte. Mehrere Zielgeräte werden erst durch die Checkbox aktiv (1–247 bei RTU, 1–255 bei direktem TCP; höchstens 100 eindeutige Geräte). Die Vorschau nennt die tatsächlichen Ziele und die Gesamtzahl. Je Gerät werden alle Befehle in Listenreihenfolge gesendet, bei Fehler stoppt die gesamte Folge. Eine Verbindungsänderung ist innerhalb einer Range gesperrt. Ergebnisse mit Soll- und unabhängig gelesenen Istwerten sind je Befehl und Geräteadresse sichtbar und als CSV exportierbar. Ohne Rücklesen erscheint kein Istwert. Andere Lesedatenpunkte werden während der Schreibfolge nicht automatisch abgefragt. Projektdateien mit Schreibvorlagen benötigen Registerwerk ab 0.3.2.</p><p>„Nur-Lesen“ erlaubt ausschließlich FC 01–04. Für Schreibbefehle die Sperre bewusst in den Einstellungen ausschalten. Bei Netzwerkverbindungen prüft auch der Hauptprozess die Freigabe. Web Serial wird unmittelbar vor dem Senden im Renderer geprüft; das ist keine hardwareseitige Schreibsperre.</p>
+          <h3>Schreibbefehle vorbereiten</h3><p>Öffne unter „Projekte und Vorlagen“ ein Profil. Unter „Schreibbefehle“ stehen die zugeordneten Befehle je Gerät. Die Adresse des Befehls kann von der Rückmeldung abweichen. „Nur-Lesen“ erlaubt die Vorbereitung und Vorschau. Zum Senden das Gerät verbinden, die Sperre in den Einstellungen ausschalten und den Befehl bestätigen. Bei Gruppen immer alle Werte prüfen. „In Folge kopieren“ erzeugt einen inaktiven manuellen Entwurf mit eigenen Zielgeräten.</p><p>Unter „Befehlssequenzen“ stehen Zielgeräte, Befehle, Prüfung und Ergebnisse. Fragezeichen und Feld-Tooltips erklären einzelne Eingaben. Bei leerer Befehlsliste mit „+ Schreibbefehl hinzufügen“ beginnen. Für mehrere Geräte die Checkbox aktivieren und entweder einen Bereich von–bis oder eine Semikolonliste wie 1;3;20;64 wählen. Die Reihenfolge einer Liste wird beibehalten, doppelte Adressen sind gesperrt. Unter Geräte und Daten → Schreibbefehle lassen sich bis zu 100 Befehle vorbereiten, sortieren und in der Projektvorlage speichern. Zieladresse bewusst eingeben, Eingaben prüfen, manuell freigeben und die vollständige Vorschau bestätigen. Die Folge arbeitet seriell und stoppt bei Fehlern. Keine automatischen Schreibwiederholungen. Bei einem Timeout ist die Ausführung unklar: Zustand prüfen, bevor erneut gestartet wird. Nach jedem Start erlischt die Freigabe. Beim Laden werden Zieladresse, Freigabe und Ergebnisse zurückgesetzt.</p><p>„Rücklesen“ prüft den Wert unabhängig nach positiver Quittung. Nur bei dokumentierten reinen Schreibregistern ausschalten; dann bleibt die Ausführung ungeprüft. RTU FC05/06 kann bei abgeschaltetem Rücklesen nicht von einem Adapter-Echo unterschieden werden, deshalb stoppt die Folge. Änderungen an Kommunikationsparametern als „Verbindung ändern“ markieren und zuletzt ausführen. Die Schreibvorlagen stehen unter Schreibbefehle; ihre Sollwerte sind keine Messwerte. Mehrere Zielgeräte werden erst durch die Checkbox aktiv (1–247 bei RTU, 1–255 bei direktem TCP; höchstens 100 eindeutige Geräte). Die Vorschau nennt die tatsächlichen Ziele und die Gesamtzahl. Je Gerät werden alle Befehle in Listenreihenfolge gesendet, bei Fehler stoppt die gesamte Folge. Eine Verbindungsänderung ist innerhalb einer Range gesperrt. Ergebnisse mit Soll- und unabhängig gelesenen Istwerten sind je Befehl und Geräteadresse sichtbar und als CSV exportierbar. Ohne Rücklesen erscheint kein Istwert. Andere Lesedatenpunkte werden während der Schreibfolge nicht automatisch abgefragt. Projektdateien mit Schreibvorlagen benötigen Registerwerk ab 0.3.2.</p><p>„Nur-Lesen“ erlaubt ausschließlich FC 01–04. Für Schreibbefehle die Sperre bewusst in den Einstellungen ausschalten. Bei Netzwerkverbindungen prüft auch der Hauptprozess die Freigabe. Web Serial wird unmittelbar vor dem Senden im Renderer geprüft; das ist keine hardwareseitige Schreibsperre.</p>
           <p>Über „Schreibbefehl“ Geräteadresse, Funktion, Startadresse, Format und Wert eingeben. Die Vorschau zeigt die umgerechnete Protokolladresse, Klartextwerte und Registeranzahl. Erst „Schreibbefehl senden“ löst die Übertragung aus.</p>
           <ul>
             <li><strong>FC 05 / 06:</strong> Ein Coil bzw. ein 16-Bit-Register schreiben. <strong>FC 15 / 16:</strong> Mehrere Coils bzw. Register schreiben.</li>
@@ -1144,7 +1144,12 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
     $('#scanOpenBlock').disabled = !c || busy;
     $('#readBlock').disabled = !c || busy;
     $('#stopBlock').classList.toggle('hidden', !app.blockReading);
-    $('#openWrite').disabled = !c || busy || app.readOnly;
+    $('#openWrite').disabled = busy;
+    if(!c || busy || app.readOnly){
+      app.writeSpec=null;
+      $('#doWrite').disabled=true;
+      if($('#confirmWrite').classList.contains('show'))$('#confirmLock').textContent=writeLock();
+    }
     configureSequenceControls(busy);
     $('#clearPoints').disabled = !app.points.length || busy;
     $('#startScan').disabled = !c || busy;
@@ -1234,6 +1239,61 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
     button.textContent=guide.label+(verdict==='pending'?'':verdict==='verified'?' ✓':' ⚠');
     button.title=guide.hint+' Details und Praxisprüfung öffnen.';
   }
+  function renderCommands(){
+    const root=$('#profileCommands');
+    if(!root)return;
+    const {items,notes,unknown}=ProfileGuide.commands(app.points,addressOf);
+    root.replaceChildren();
+    if(!items.length){
+      root.append(el('p',{},app.points.length
+        ? 'Keine geführten Schreibbefehle für diese Arbeitsliste hinterlegt.'
+        : 'Öffne eine Gerätevorlage oder bereite unten einen manuellen Befehl vor.'));
+    }
+    for(const {p,guide,start,end,sources} of items){
+      const pair=guide.access==='floatPair';
+      const row=el('section',{class:'command-row'});
+      const title=guide.group?'BMS-SP3 · Steuerblock':pair?'Durchfluss-Sollwert':guide.fields[0].desc;
+      const location=el('div',{class:'command-location'});
+      location.append(el('strong',{},title),el('span',{},'Gerät '+p.device+' · FC'+String(guide.fc).padStart(2,'0')+
+        ' · '+start+(end===start?'':'–'+end)));
+      const source=el('span',{title:sources.map(x=>x.address+' · '+x.p.name).join('\n')},
+        'Lesen · FC'+p.func+' · '+[...new Set(sources.map(x=>x.address))].join(', '));
+      location.append(source);
+      const fields=el('div',{class:'command-fields'});
+      if(pair){
+        fields.append(el('strong',{},'FLOAT32 · zwei Register'),el('span',{},guide.hint));
+      }else{
+        for(const f of guide.fields){
+          if(f.min===f.max)continue;
+          const line=el('div',{class:'command-line'});
+          const values=f.options?f.options.join(' / '):guide.group?'°C · Schritt 0,1 · Gerätegrenzen prüfen':
+            [f.min,f.max].map(n=>(n*f.factor).toLocaleString('de-DE')).join('–')+' '+f.unit;
+          if(guide.group)line.append(el('span',{},f.address+' · '+f.desc));
+          line.append(el('span',{title:f.options?f.options.map((name,i)=>(i+f.min)+' = '+name).join(' · '):
+            'Faktor '+f.factor.toLocaleString('de-DE')+' pro Rohwertschritt'},values));
+          fields.append(line);
+        }
+        if(guide.group)fields.append(el('small',{},'Alle acht Register zusammen. 1100 und 1101 bleiben 0.'));
+      }
+      const open=el('button',{type:'button',class:'btn command-open',title:guide.hint},
+        pair?'Wortfolge prüfen …':guide.group?'Block vorbereiten …':'Vorbereiten …');
+      open.setAttribute('aria-label',title+' für Gerät '+p.device+' vorbereiten');
+      open.onclick=()=>reviewPoint(p);
+      row.append(location,fields,open);
+      root.append(row);
+    }
+    if(notes.length){
+      const details=el('details',{class:'command-notes'});
+      details.append(el('summary',{},'Konfiguration und Service · '+notes.length+' Hinweise'));
+      for(const {p,address,guide} of notes){
+        const note=el('div');
+        note.append(el('strong',{},'Gerät '+p.device+' · '+address+' · '+p.name),el('span',{},guide.hint));
+        details.append(note);
+      }
+      root.append(details);
+    }
+    if(unknown)root.append(el('p',{},'Ungeklärter Zugriff bei '+unknown+' Datenpunkt(en). Modell und Registerliste vor manueller Eingabe prüfen.'));
+  }
   function reviewPoint(p,button){
     const guide=guidance(p), proof=evidence(p);
     const dialog=el('dialog',{class:'rw-input-dialog rw-review'});
@@ -1245,7 +1305,7 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
     const verdict=get('select');
     for(const [v,label] of Object.entries(verdicts))verdict.add(new Option(label,v));
     verdict.value=proof.verdict;
-    verdict.onchange=()=>{proof.verdict=verdict.value;accessBadge(p,button);scheduleLocalSave();filterPoints();};
+    verdict.onchange=()=>{proof.verdict=verdict.value;if(button)accessBadge(p,button);else refreshBadges();scheduleLocalSave();filterPoints();};
     const controls=guide.fields.map(f=>{
       const label=el('label',{},f.address+' · '+f.desc+(f.unit==='---'?'':' ('+f.unit+')'));
       const control=f.options?select(f.options.map((name,i)=>[i+f.min,name]),f.def,''):input(f.def*f.factor,'','number');
@@ -1255,34 +1315,83 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
       }
       label.append(control);get('.rw-grid').append(label);return control;
     });
+    const pair=guide.access==='floatPair';
+    const hasCommand=pair || controls.length>0;
+    const target=pair?33280:guide.fields[0]?.address;
+    const name=guide.group?'BMS-SP3 · Steuerblock':pair?'Durchfluss-Sollwert':guide.fields[0]?.desc;
+    if(hasCommand){
+      get('h3').textContent=name;
+      verdict.parentNode.firstChild.textContent='Praxisprüfung für den Lesepunkt „'+p.name+'“';
+      get('.rw-brief').textContent='Gerät '+p.device+' · Lesepunkt '+p.name+' (FC'+p.func+' · '+addressOf(p)+')';
+      if(guide.group)get('p').textContent='Beispielwerte für alle acht Register. Vor dem Senden jede Vorgabe und die örtlichen Sollwertgrenzen prüfen. Nach Busausfall GLT-Freigaben kontrollieren.';
+    }
+    let order,flow,ack;
+    if(pair){
+      order=select([['','Wählen …'],...['ABCD','BADC','CDAB','DCBA'].map(x=>[x,x])],'','');
+      flow=input('','','text');
+      flow.placeholder='Wert in Geräteeinheit';
+      for(const [caption,control] of [['Wort-/Bytefolge',order],['Durchfluss-Sollwert',flow]]){
+        const label=el('label',{},caption);
+        control.required=true;label.append(control);get('.rw-grid').append(label);
+      }
+      ack=el('input',{type:'checkbox',required:true});
+      const label=el('label',{class:'rw-ack'},'Gerätevariante, Einheit, Grenzen und Wortfolge geprüft');
+      label.prepend(ack);get('output').before(label);
+    }
     const prepare=get('button[type=submit]');
-    prepare.hidden=!controls.length;
-    const locked=app.readOnly?'Nur-Lesen ist aktiv. In den Einstellungen bewusst freigeben.':
-      !app.connected?'Zum Übernehmen zuerst das passende Gerät verbinden.':
-      $('#openWrite').disabled?'Laufenden Vorgang zuerst beenden.':'';
+    const add=el('button',{class:'btn command-copy',type:'button',
+      title:'Als inaktive, frei bearbeitbare Kopie ohne Zielgerät übernehmen. Ziele und Werte vor der Freigabe prüfen.'},'In Folge kopieren');
+    prepare.before(add);
+    prepare.hidden=add.hidden=!hasCommand;
     get('.hint').textContent=(proof.read?'Leseantwort erhalten. ':'Noch keine Leseantwort in dieser Sitzung. ')+
-      (proof.back?'Befehlsregister zurückgelesen. ':'')+'Die Wirkung separat prüfen. '+(controls.length?locked:'');
+      (proof.back?'Befehlsregister zurückgelesen. ':'')+'Die Wirkung separat prüfen. '+(hasCommand?writeLock():'');
     function preview(){
+      if(!hasCommand)return;
+      prepare.disabled=add.disabled=true;
       try{
-        const values=guide.fields.map((f,i)=>ProfileGuide.encode(f,controls[i].value));
-        if(controls.length)get('output').textContent='FC'+String(guide.fc).padStart(2,'0')+' ab '+guide.fields[0].address+' · Rohwerte '+values.join(' · ');
-        prepare.disabled=!!locked;return values;
-      }catch(e){get('output').textContent=e.message;prepare.disabled=true;}
+        if(!app.points.includes(p)||identity(p)!==proof.key)throw fail('Datenpunkt geändert. Erneut öffnen.');
+        const address=target+($('#addressBase').value==='one'?1:0)-Number($('#regOffset').value);
+        const command={name,address,fc:guide.fc,format:'UINT16',enabled:false,readback:true,connectionChange:false};
+        if(pair){
+          if(!order.value||!flow.value.trim())throw fail('FC16 · 33280–33281 · Wortfolge und genau einen Sollwert eingeben.');
+          command.format='FLOAT32 '+order.value;
+          command.values=flow.value.trim();
+        }else{
+          command.values=guide.fields.map((f,i)=>ProfileGuide.encode(f,controls[i].value)).join('; ');
+        }
+        const spec=commandSpec(command,p.device);
+        if(spec.address!==target || (pair && spec.values.length!==2))throw fail('Vorgabe und Adressierung prüfen. Nur ein FLOAT32-Wert ist zulässig.');
+        get('output').textContent='FC'+String(guide.fc).padStart(2,'0')+' ab '+target+' · Rohwerte '+spec.values.join(' · ');
+        if($('#openWrite').disabled || (pair && !ack.checked))return;
+        prepare.disabled=false;
+        add.disabled=app.writeCommands.length>=100;
+        if(add.disabled)add.title='Die Schreibfolge enthält bereits 100 Befehle.';
+        return {command,spec};
+      }catch(e){get('output').textContent=e.message;}
     }
     preview();get('form').oninput=preview;
+    add.onclick=()=>{
+      const draft=preview();
+      if(!draft || add.disabled)return;
+      app.writeCommands.push(draft.command);
+      sequenceEdited();renderSequence();
+      dialog.close();window.registerwerkNavigate?.('writes');
+      $('#writeSequence').open=true;
+      $('#sequenceMessage').textContent='Inaktive Kopie hinzugefügt. Zielgeräte und Rohwerte prüfen, dann den Befehl aktivieren.';
+      $('#sequenceRows tr:last-child [data-field="enabled"]').focus();
+    };
     get('form').onsubmit=e=>{
       e.preventDefault();
-      const values=preview();
-      if(!controls.length || !values || locked || app.readOnly || $('#openWrite').disabled || identity(p)!==proof.key)return;
-      const entered=guide.fields[0].address+($('#addressBase').value==='one'?1:0)-Number($('#regOffset').value);
-      if(entered<0 || entered>65535){get('output').textContent='Offset und Adressbasis prüfen.';return;}
+      const draft=preview();
+      if(!draft)return;
+      const {command,spec}=draft;
       dialog.close();dialog.remove();
       $('#openWrite').click();
-      $('#writeDevice').value=p.device;$('#writeFunction').value=String(guide.fc).padStart(2,'0');
-      $('#writeAddress').value=entered;$('#writeFormat').value='UINT16';$('#writeValues').value=values.join('; ');
+      $('#writeDevice').value=p.device;$('#writeFunction').value=String(command.fc).padStart(2,'0');
+      $('#writeAddress').value=command.address;$('#writeFormat').value=command.format;$('#writeValues').value=command.values;
       updateWriteHint();
-      guidedWrite={p,proof,guide,values};
-      $('#writeHint').textContent+=' Geführter Befehl. Für Änderungen den Punkt erneut öffnen oder manuell neu beginnen.';
+      guidedWrite={p,proof,spec};
+      $('#writeHint').textContent=name+' · Geführte Eingabe. Für Änderungen den Punkt erneut öffnen.';
     };
     get('button').onclick=()=>dialog.close();
     dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
@@ -1418,6 +1527,7 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
       body.appendChild(tr);
     }
     for(const id of selectedPoints)if(!app.points.some(p=>p.id===id))selectedPoints.delete(id);filterPoints();
+    if($('#page-writes')?.hidden===false)renderCommands();
     updateCount();
   }
   function sync(tr) {
@@ -2718,6 +2828,10 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
     });
   }
   function resetSequence() {
+    $('#writeSequence').open=app.writeCommands.length>0;
+    for(const field of $$('#writeComposer input'))field.value='';
+    app.writeSpec=null;
+    guidedWrite=null;
     app.sequencePlan = null;
     $('#sequenceDevice').value = '';
     $('#sequenceRangeEnabled').checked=false;
@@ -2741,12 +2855,12 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
     scheduleLocalSave();
   }
   function configureSequenceControls(busy) {
-    if(!app.connected){app.sequencePlan=null;$("#sequenceArmed").checked=false;$("#sequenceConfirm").classList.remove("show");}
+    if(!app.connected || app.readOnly){app.sequencePlan=null;$("#sequenceArmed").checked=false;$("#sequenceConfirm").classList.remove("show");}
     $('#sequenceEditor').disabled = busy;
     $('#sequenceDevice').disabled = busy || $('#sequenceRangeEnabled').checked;
     $('#sequenceRangeEnabled').disabled=busy;
     $('#sequenceFrom').disabled=busy;$('#sequenceTo').disabled=busy;$('#sequenceTargetMode').disabled=busy;$('#sequenceList').disabled=busy;
-    $('#sequenceArmed').disabled = busy;
+    $('#sequenceArmed').disabled = busy || !app.connected || app.readOnly;
     $('#sequenceCheck').disabled = busy;
     $('#sequenceStart').disabled = busy || !app.connected || app.readOnly;
     $('#sequenceStop').hidden = !app.sequenceRunning;
@@ -3133,6 +3247,11 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
     }
     return actual;
   }
+  function writeLock(){
+    if(app.readOnly)return 'Nur Vorschau. Zum Senden unter Einstellungen „Nur-Lesen“ ausschalten.';
+    if(!app.connected)return 'Nur Vorschau. Zum Senden zuerst das Gerät verbinden.';
+    return $('#openWrite').disabled?'Laufenden Vorgang zuerst beenden.':'';
+  }
   async function performWrite() {
     const spec = app.writeSpec;
     if (app.readOnly) { showTopError('Nur-Lesen ist aktiv. Schreibzugriff in den Einstellungen freigeben.'); return; }
@@ -3169,7 +3288,7 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
       log('Schreibbefehl fehlgeschlagen: ' + msg, 'error');
       showTopError('Schreibbefehl nicht bestätigt: ' + msg);
     } finally {
-      $('#doWrite').disabled = false;
+      $('#doWrite').disabled = true;
       app.writeSpec = null;
       app.writing = false;
       configureControls();
@@ -3190,7 +3309,13 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
     $('#writeValues').placeholder = coil ? '0; 1; 0' : 'z. B. 23,5; -12; 1.25';
   }
   $('#openWrite').onclick = () => {
+    if(guidedWrite){
+      for(const field of $$('#writeComposer input'))field.value='';
+      $('#writeFunction').value='06';
+      $('#writeFormat').value='UINT16';
+    }
     guidedWrite=null;
+    app.writeSpec=null;
     $('#writeComposer').classList.add('show');
     updateWriteHint();
   };
@@ -3203,13 +3328,17 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
       if (!validateFields([...$('#writeComposer').querySelectorAll('input'), $('#regOffset')])) return;
       const spec = parseWriteSpec();
       if(guidedWrite){
-        const {p,proof,guide,values}=guidedWrite;
-        if(!app.points.includes(p)||identity(p)!==proof.key || spec.device!==p.device || spec.fc!==guide.fc ||
-           spec.address!==guide.fields[0].address || spec.format!=='UINT16' || String(spec.values)!==String(values))
+        const {p,proof,spec:expected}=guidedWrite;
+        if(!app.points.includes(p)||identity(p)!==proof.key || spec.device!==p.device || spec.fc!==expected.fc ||
+           spec.address!==expected.address || spec.format!==expected.format || String(spec.values)!==String(expected.values))
           throw fail('Geführter Befehl verändert. Punkt erneut öffnen oder den manuellen Schreibdialog neu starten.');
         spec.proof=proof;
       }
-      app.writeSpec = spec;
+      const lock=writeLock();
+      app.writeSpec=lock?null:spec;
+      $('#confirmLock').textContent=lock;
+      $('#confirmWrite h3').textContent=lock?'Schreibvorschau':'Schreibbefehl bestätigen';
+      $('#doWrite').disabled=!!lock;
       const range =
         'Eingabe ' +
         spec.enteredAddress +
@@ -3238,7 +3367,7 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
       $('#writeComposer').classList.remove('show');
       $('#confirmWrite').classList.add('show');
     } catch (e) {
-      showTopError(e.message);
+      $('#writeHint').textContent=e.message;
       log(`Schreibbefehl nicht vorbereitet: ${e.message}`, 'error');
     }
   };
@@ -3615,6 +3744,7 @@ dialog.rw-review{width:min(590px,94vw);max-height:90vh;overflow:auto;background:
       busy:app.running||app.scanning||app.writing||app.blockReading||app.resyncing||app.connecting||app.updateInstalling}),
     setReadOnly: value => {app.readOnly=value===true;configureControls();},
     refresh: configureControls,
+    renderCommands,
     diagnostics: renderDiagnostics,
     setConfidential: enabled => {
       if(enabled===confidential)return;

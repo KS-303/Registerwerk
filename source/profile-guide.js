@@ -12,7 +12,7 @@ const ProfileGuide = (() => {
     unknown:'Schreibrecht ungeklärt. Registerliste für Modell und Firmware prüfen.',
     config:'Gerätekonfiguration. Auslegung, Grenzen und Sollwertquelle vor Änderungen prüfen.',
     service:'Der Status kann auch Servicefunktionen auslösen. Keinen gelesenen Wert zurückschreiben.',
-    floatPair:'Sollwert über FC16, zwei Register ab 33280. Einheit (32788), Wortfolge (32794) und Gerätevariante vor der Eingabe im manuellen Editor prüfen.',
+    floatPair:'Sollwert über FC16, zwei Register ab 33280. Einheit (32788), Wortfolge (32794), Wertebereich und Gerätevariante vor der Eingabe prüfen.',
     direct:'Sollwertquelle und Zwangssteuerung prüfen. Nach dem Rücklesen die tatsächliche Stellung kontrollieren.',
     command:'Vorgabe und Rückmeldung liegen auf unterschiedlichen Adressen. Aktive Betriebsart und lokale Begrenzungen prüfen.',
     block:'Alle acht Wörter gemeinsam senden. Nach Busausfall GLT-Freigaben prüfen. Rückmeldung für Ein/Aus, Betriebsart und Sollwert separat kontrollieren. Die Lüfterrückmeldung zeigt die tatsächliche Stufe.',
@@ -55,10 +55,32 @@ const ProfileGuide = (() => {
     if(p.guide==='vav' && address===4 && fields.length)
       return {access,label:labels[access],hint:'Nur für die passende MOD-Variante. Vor der Vorgabe Register 0, Regelungsart und Sollwertquelle prüfen. Position an Adresse 4 separat kontrollieren.',fields,shortName:'Pos',unit:'%',group,fc:6,core:false};
     if(!fields.length && ['block','command','direct'].includes(access))access='unknown';
+    if(access==='floatPair' && !(p.func==='03' && address===33280 && /^FLOAT32 (ABCD|BADC|CDAB|DCBA)$/.test(p.format)
+       && p.scale===1 && p.offset===0))access='unknown';
     const match=String(p.name).match(/\[([^\]]{1,20})\]$/);
     if(match)unit=match[1];
     return {access,label:labels[access],hint:hints[access],fields,shortName,unit,group,
-      fc:group?16:6,core:current && p.usage==='core'};
+      fc:group || access==='floatPair'?16:6,core:current && p.usage==='core'};
+  }
+  // Multiple readbacks can refer to the same target. Keep the whole SP3 block
+  // together and never combine different unit IDs or different guides.
+  function commands(points,addressOf){
+    const groups=new Map(), notes=[];
+    let unknown=0;
+    for(const p of points){
+      const address=addressOf(p), guide=point(p,address);
+      if(guide.access==='unknown')unknown++;
+      if(['config','service'].includes(guide.access))notes.push({p,address,guide});
+      const pair=guide.access==='floatPair';
+      if(!pair && !guide.fields.length)continue;
+      const start=pair?33280:guide.fields[0].address;
+      const end=pair?33281:guide.fields.at(-1).address;
+      const key=[p.device,pair?'floatPair':p.guide,guide.fc,start,end].join('/');
+      if(!groups.has(key))groups.set(key,{p,guide,start,end,sources:[]});
+      groups.get(key).sources.push({p,address});
+    }
+    const items=[...groups.values()].sort((a,b)=>a.p.device-b.p.device || a.start-b.start);
+    return {items,notes,unknown};
   }
   function binding(p,address){return [p.func,address,p.format,p.bit||0,p.scale??1,p.offset??0].join('|');}
   function encode(f,text){
@@ -67,6 +89,6 @@ const ProfileGuide = (() => {
       throw Error(f.desc+' prüfen. Bereich '+(f.min*f.factor)+' bis '+(f.max*f.factor)+', Schritt '+f.factor+'.');
     return Math.round(raw);
   }
-  return {point,binding,encode,labels,sp3};
+  return {point,binding,encode,labels,sp3,commands};
 })();
 if(typeof module!=='undefined') module.exports=ProfileGuide;

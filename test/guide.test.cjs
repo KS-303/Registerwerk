@@ -71,3 +71,38 @@ test('Buswechsel erhält getrennte Stoppbits. Modulgrenze inklusive Vorbelegung'
   assert.equal(Tx.units.get('Aus, Ein'),'1110.0');
   assert(Tx.binary.includes('Sommer, Winter'));
 });
+
+test('Befehle der 26 Profile nach Schreibziel gruppieren, Konfiguration und Service getrennt halten',()=>{
+  const results={};
+  for(const name of shipped){
+    const t=JSON.parse(fs.readFileSync(path.join(__dirname,'..','vorlagen',name)));
+    const addr=p=>p.address-(t.settings.addressBase==='one'?1:0)+t.settings.regOffset;
+    for(const p of t.points)p.binding=Guide.binding(p,addr(p));
+    const {items,notes}=Guide.commands(t.points,addr);
+    assert(items.every(x=>x.sources.every(s=>['direct','command','block','floatPair'].includes(s.p.access))));
+    if(items.length||notes.length)results[name.slice('Registerwerkprofil_'.length,-'_V1.0.json'.length)]=[
+      items.map(x=>[x.guide.fc,x.start,x.end,x.sources.length]),notes.length];
+  }
+  assert.deepEqual(results,{
+    'Belimo_VAV-Compact':[[[6,0,0,2]],5],
+    'Danfoss_NovoCon-S-AB-QM-DN10-32':[[[16,33280,33281,1]],1],
+    'Danfoss_NovoCon-S-Basis':[[[16,33280,33281,1]],1],
+    'Siemens_RDQ411MB':[[[6,101,101,1],[6,103,103,2],[6,104,104,1]],0],
+    'TROX_NMV-D3':[[[6,0,0,1]],0],
+    'Thermo-Tec_SP3-BMS-SP3':[[[16,1096,1103,4]],0],
+  });
+});
+
+test('Geräte separat, gleicher Block nur einmal, geänderte Bindung und falsches FLOAT-Ziel ausblenden',()=>{
+  const addr=p=>p.address-1+2;
+  const p={device:1,address:1226,guide:'sp3',func:'03',format:'UINT16',access:'block'};
+  p.binding=Guide.binding(p,1227);
+  const items=Guide.commands([p,{...p,device:3},{...p},{...p,scale:0.1}],addr).items;
+  assert.deepEqual(items.map(x=>[x.p.device,x.start,x.sources.length]),[[1,1096,2],[3,1096,1]]);
+  assert.equal(Guide.commands([p],x=>x.address).items.length,0);
+  for(const patch of [{func:'04'},{format:'INT16'},{address:33281},{scale:10}]){
+    const f={device:1,access:'floatPair',address:33280,format:'FLOAT32 ABCD',func:'03',scale:1,offset:0,...patch};
+    f.binding=Guide.binding(f,f.address);
+    assert.equal(Guide.commands([f],x=>x.address).items.length,0);
+  }
+});

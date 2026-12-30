@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const PAGES = ['connection','points','scan','registers','diagnostics','monitor','projects','settings','help'];
+const PAGES = ['connection','points','scan','registers','writes','diagnostics','monitor','projects','settings','help'];
 const defaults = () => ({version:1, theme:'system', accent:'teal', density:'comfortable', lastPage:'points',
   introSeen:false, sidebarCompact:false, collapsedGroups:[], nameWidth:180, showRaw:true, tableDetails:false, restoreSession:true, startupMode:'ask', autoCheck:true, readOnly:true,
   confidential:false, lastPortName:'', connection:{}, window:null});
