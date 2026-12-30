@@ -1,8 +1,6 @@
 # Registerwerk
 
-**Windows-Testversion 0.5.0-test.2** · Kein reguläres Release.
-
-Das GitHub-Actions-Artefakt **Registerwerk-Windows-Ordner** vollständig entpacken und **Registerwerk Test.exe** starten. Der Test verwendet ein eigenes Windows-Profil unter `%APPDATA%\Registerwerk Test` und holt keine automatischen Updates. Die vorhandene Installation bleibt erhalten. Für einen Test mit eigenen Daten eine Projektkopie öffnen.
+**Version 0.5.0** · [Änderungen](CHANGELOG.md)
 
 Modbus-Prüfwerkzeug für **Windows x64**: Datenpunkte lesen, Werte beobachten, Geräte suchen und gezielte Schreibbefehle ausführen. Unterstützt **Modbus RTU**, **Modbus TCP** und transparente **Ethernet-RTU-Brücken**, beispielsweise Waveshare RS485 TO ETH.
 
@@ -98,7 +96,7 @@ Unterstützt werden **FC 05/06** für ein Coil/Register und **FC 15/16** für me
 
 **Projekt → Laden / Entladen / Exportieren** verwaltet die JSON-Konfiguration mit Datenpunkten, Verbindungseinstellungen und optionalen Gerätehinweisen. Unterstützt werden bis zu **500 Datenpunkte** und Projektversionen 1–4. Vor dem Laden oder Entladen die Verbindung trennen.
 
-Unter **Geräte und Daten → Projekte und Vorlagen** sind 26 Profile und die eigenen Projekte getrennt aufgeführt. Die Auswahl lädt erst nach **Öffnen**. Eigene JSON-Dateien kommen bei dieser Testversion in `%APPDATA%\Registerwerk Test\Projekte`. Das Laden verbindet kein Gerät und sendet nichts.
+Unter **Geräte und Daten → Projekte und Vorlagen** sind 26 Profile und die eigenen Projekte getrennt aufgeführt. Die Auswahl lädt erst nach **Öffnen**. Eigene JSON-Dateien kommen in `%APPDATA%\Registerwerk\Projekte`. Das Laden verbindet kein Gerät und sendet nichts.
 
 | Profil | Was zu prüfen ist |
 | --- | --- |

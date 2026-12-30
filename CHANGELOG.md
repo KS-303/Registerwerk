@@ -1,12 +1,9 @@
 # Änderungen
 
-## Unveröffentlicht
+## 0.5.0 – Gerätebefehle und TX OPEN
 
-- Windows-Testversion 0.5.0-test.2 zeigt Gerätebefehle je Ziel, manuelle Eingabe und Befehlssequenzen auf einer Seite. Offline und im Nur-Lesen-Modus ist die Vorschau verfügbar. Das Senden bleibt gesperrt.
+- Die Seite „Schreibbefehle“ zeigt Gerätebefehle je Ziel, manuelle Eingabe und Befehlssequenzen. Offline und im Nur-Lesen-Modus ist die Vorschau verfügbar. Das Senden bleibt gesperrt.
 - Beide NovoCon-S-Profile unterstützen die Vorbereitung eines FLOAT32-Werts mit manueller Wahl der Bytefolge. Vorbereitete Befehle lassen sich als inaktive Kopien in eine Schreibfolge übernehmen.
-
-- Windows-Testversion 0.5.0-test.1 mit separatem Profil und deaktiviertem Updatekanal.
-
 - Alle bisherigen Profile zeigen den Zugriffsstatus. Für BMS-SP3, RDQ411MB und passende VAV-Varianten gibt es eine geführte Schreibvorbereitung mit Rohwertvorschau und separater Bestätigung.
 - Vaisala DMP7, DMT340 und fünf neutrale Atlas-Copco-Beispiele mit 51 vorausgewählten Lesepunkten ergänzt. Der Hauptbereich und der TX-Editor verwenden denselben Profilbestand.
 - TX-Editor mit direkter Vorlagenauswahl, Messung und Steuerung, Modulbelegung, gruppiertem FC16, lokalen Referenzen, eigenen Einheiten und Strukturprüfung. Bus- und Gerätekommunikation wechseln gemeinsam. RS232 entfällt für Modbus.

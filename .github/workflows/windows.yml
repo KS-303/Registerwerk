@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, master, 'feature/0.5.0-tx-open']
+    branches: [main, master]
     tags: ['v*']
   pull_request:
 
@@ -93,4 +93,20 @@ jobs:
             echo "Release $tag existiert bereits. Kein neuer Entwurf; fuer einen neuen Release die Versionsnummer erhoehen."
             exit 0
           fi
-          gh release create "$tag" release-files/* --target "$GITHUB_SHA" --draft --title "Registerwerk $VERSION" --generate-notes
+          # Only the approved transition from 0.4.4 to 0.5.0 publishes automatically.
+          if [[ "$tag" == v0.5.0 && "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main &&
+                "$(gh api "repos/$GH_REPO/commits/$GITHUB_SHA" --jq '.parents[0].sha')" == abe2447c4d9f94a77396191f79293e07671c253c ]]; then
+            setup="Registerwerk-Setup-$VERSION-x64.exe"
+            test -s "release-files/$setup"
+            test -s "release-files/$setup.blockmap"
+            tr -d '\r' < release-files/latest.yml | grep -Fx "version: $VERSION"
+            tr -d '\r' < release-files/latest.yml | grep -Fx "path: $setup"
+            gh api "repos/$GH_REPO/contents/CHANGELOG.md?ref=$GITHUB_SHA" --jq .content | base64 -d |
+              awk '/^## / {section++} section==1 {print}' > notes.md
+            test -s notes.md
+            gh release create "$tag" "release-files/$setup" "release-files/$setup.blockmap" release-files/latest.yml --target "$GITHUB_SHA" --draft --title "Registerwerk $VERSION" --notes-file notes.md
+            gh release edit "$tag" --draft=false --latest
+            gh release view "$tag" --json isDraft,assets --jq '(.isDraft == false and (.assets | length) == 3)' | grep -Fx true
+          else
+            gh release create "$tag" release-files/* --target "$GITHUB_SHA" --draft --title "Registerwerk $VERSION" --generate-notes
+          fi
