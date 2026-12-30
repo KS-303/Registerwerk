@@ -62,6 +62,7 @@
     <div class="setting-row"><div><strong>Breite der Datenpunktbezeichnung</strong><p>Die Tabelle bleibt horizontal scrollbar.</p></div><select id="prefWidth" aria-label="Namensspaltenbreite"><option value="180">180 px</option><option value="260">260 px</option><option value="360">360 px</option></select></div>
     <div class="setting-row"><div><strong>Rohwerte anzeigen</strong><p>Zusätzlich zum ausgewerteten Messwert.</p></div><input id="prefRaw" type="checkbox" aria-label="Rohwerte anzeigen"></div>
     </div></section><section class="settings-group" aria-labelledby="settingsWorkspace"><h3 id="settingsWorkspace" class="section-label">Arbeitsumgebung</h3><div class="settings-rows">
+    <div class="setting-row"><div><strong>Vertraulicher Modus</strong><p>Keine neuen Sitzungen speichern. Gespeicherte Verbindungsparameter verwerfen. Vorhandene Sitzungen und exportierte Dateien bleiben bestehen.</p></div><input id="prefConfidential" type="checkbox" aria-label="Vertraulicher Modus"></div>
     <div class="setting-row"><div><strong>Beim Start</strong><p>Lokale Sitzungen enthalten Datenpunkte und Verbindungsparameter. Es wird nicht automatisch verbunden.</p></div><select id="prefStartup" aria-label="Startverhalten"><option value="ask">Sitzung auswählen</option><option value="last">Letzte Sitzung laden</option><option value="new">Neue Sitzung starten</option></select></div>
     <div class="setting-row"><div><strong>Nur-Lesen</strong><p>Standardmäßig aktiv. Zum Öffnen der Seite „Schreibbefehle“ bewusst ausschalten. Vor jedem Schreibdurchlauf bleiben Freigabe und Bestätigung Pflicht.</p><p id="writeGateHint" role="status"></p></div><input id="prefReadOnly" type="checkbox" aria-label="Nur-Lesen aktiv"></div>
     <div class="setting-row"><div><strong>Beim Start nach Updates suchen</strong><p>Prüft GitHub Releases. Kein automatischer Download oder Neustart.</p></div><input id="prefUpdates" type="checkbox" aria-label="Updateprüfung beim Start"></div>
@@ -95,13 +96,17 @@
   const legacyLayout=$('.layout');legacyLayout.hidden=true;
   $('.page-footer')?.remove();
   $('#openHelp').removeAttribute('aria-haspopup');$('#openHelp').setAttribute('aria-controls','page-help');
-  const controls={prefDetails:'tableDetails',prefTheme:'theme',prefAccent:'accent',prefDensity:'density',prefWidth:'nameWidth',prefRaw:'showRaw',prefStartup:'startupMode',prefReadOnly:'readOnly',prefUpdates:'autoCheck'};
+  const controls={prefConfidential:'confidential',prefDetails:'tableDetails',prefTheme:'theme',prefAccent:'accent',prefDensity:'density',prefWidth:'nameWidth',prefRaw:'showRaw',prefStartup:'startupMode',prefReadOnly:'readOnly',prefUpdates:'autoCheck'};
   function apply(){
     const dark=prefs.theme==='dark'||(prefs.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.sidebarCompact=String(prefs.sidebarCompact);for(const g of sidebar.querySelectorAll('details'))if(prefs.sidebarCompact)g.open=true;sidebar.querySelector('.nav-collapse').setAttribute('aria-label',prefs.sidebarCompact?'Seitenleiste erweitern':'Seitenleiste verkleinern');document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.dataset.accent=prefs.accent;document.documentElement.dataset.density=prefs.density;document.documentElement.dataset.raw=String(prefs.showRaw);document.documentElement.dataset.details=String(prefs.tableDetails);
     document.documentElement.style.setProperty('--name-width',prefs.nameWidth+'px');
     for(const [id,key]of Object.entries(controls)){const el=$('#'+id);if(el.type==='checkbox')el.checked=prefs[key];else el.value=String(prefs[key]);}
     core.setReadOnly(prefs.readOnly);
+    core.setConfidential(!!prefs.confidential);
+    $('#saveConnectionDefaults').disabled=!!prefs.confidential;
+    $('#sessionSave').disabled=!!prefs.confidential;
+    $('#sessionSave').title=prefs.confidential?'Vertraulicher Modus aktiv. Für eine Kopie Projekt bewusst exportieren.':'Sitzung im lokalen Benutzerprofil sichern';
     $('#lastPortHint').textContent=prefs.lastPortName?'Zuletzt gewählter Port: '+prefs.lastPortName+' · vor dem Verbinden erneut auswählen.':'Noch kein COM-Port ausgewählt.';
     if(page==='diagnostics')core.diagnostics();
   }

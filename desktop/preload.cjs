@@ -2,6 +2,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const initialPreferences = ipcRenderer.sendSync('registerwerk:preferences-initial');
 contextBridge.exposeInMainWorld('registerwerkDesktop', Object.freeze({
+  protectSession(text) { return ipcRenderer.sendSync('registerwerk:session', 'seal', text); },
+  restoreSession(text) { return ipcRenderer.sendSync('registerwerk:session', 'open', text); },
   preferences: initialPreferences?.value || null,
   preferencesWarning: initialPreferences?.warning || '',
   savePreferences(patch) { return ipcRenderer.invoke('registerwerk:preferences', patch); },

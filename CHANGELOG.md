@@ -1,5 +1,14 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- Alle bisherigen Profile zeigen den Zugriffsstatus. Für BMS-SP3, RDQ411MB und passende VAV-Varianten gibt es eine geführte Schreibvorbereitung mit Rohwertvorschau und separater Bestätigung.
+- Vaisala DMP7, DMT340 und fünf neutrale, anfangs deaktivierte Atlas-Copco-Beispiele ergänzt. Der Hauptbereich und der TX-Editor verwenden denselben Profilbestand.
+- TX-Editor mit direkter Vorlagenauswahl, Messung und Steuerung, Modulbelegung, gruppiertem FC16, lokalen Referenzen, eigenen Einheiten und Strukturprüfung. Bus- und Gerätekommunikation wechseln gemeinsam. RS232 entfällt für Modbus.
+- Praxisprüfung pro Punkt und freiwilliger Prüfstand mit Zählern. Keine automatische Übermittlung.
+- Sitzungssicherung und Verbindungsparameter im Windows-Profil geschützt. Vertraulicher Modus, Hinweise bei Klartextexporten, neutrale IOOPT-Kopfdaten und CSV-Schutz vor Formelauswertung ergänzt.
+- Windows-Paket auf freigegebene Anwendungsdateien und Geräteprofile begrenzt. Abhängigkeiten aktualisiert, Tests und Hilfetexte erweitert.
+
 ## 0.4.4 – Verständliche Update-Freigabe
 
 - Update-Dialog nennt den tatsächlichen Sperrgrund statt pauschal eine Geräteverbindung zu melden.

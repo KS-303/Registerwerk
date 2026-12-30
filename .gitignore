@@ -8,11 +8,13 @@
 /renderer/index.html
 /renderer/shell.css
 /renderer/shell.js
+/renderer/profile-guide.js
+/renderer/tx-rules.js
 *.zip
 *.log
 
 # Persönliche Unterlagen – gehören nicht in das öffentliche Repository
-/02_NUR_FUER_KEVIN_NICHT_HOCHLADEN/
+/*NICHT_HOCHLADEN/
 /Registerwerk-Privat*/
 /privat/
 /AGENTS.md
@@ -47,3 +49,33 @@
 *.pcapng
 .DS_Store
 Thumbs.db
+
+*.ioopt
+*.IOOPT
+*.csv
+*.xlsx
+*.mbs
+*.bak
+*.corrupt
+*.tmp
+*.jsonl
+*.7z
+*.rar
+/Projekte/
+/exports/
+/sessions/
+
+local-protection.bin
+
+# Neue Projektdateien nicht versehentlich aufnehmen. Bestehende Profile bleiben versioniert.
+*.json
+!package.json
+!package-lock.json
+*.xml
+*.tsv
+*.xls
+*.xlsm
+*.pdf
+*.docx
+*.dmp
+*.trace

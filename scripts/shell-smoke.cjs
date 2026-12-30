@@ -37,7 +37,7 @@ module.exports=async({window,appUrl,app})=>{
  console.log('PASS Manipulierte Projekte bleiben ohne Zustandsänderung; IPC erlaubt keine Dateipfade');
  // The compact dropdown must never load a project just by selecting an option.
  await run("document.querySelector('[data-page=projects]').click()");
- await wait("document.querySelectorAll('#catalogBundled option[data-filename]').length===19 && !document.querySelector('#catalogRefresh').disabled");
+ await wait("document.querySelectorAll('#catalogBundled option[data-filename]').length===26 && !document.querySelector('#catalogRefresh').disabled");
  assert.equal(await run("!!document.querySelector('#page-projects #catalogPanel').getClientRects().length"),true);
  assert.equal(await run("document.querySelectorAll('#page-projects [data-action=loadProject]').length"),1);
  assert.equal(await run("document.querySelector('#catalogOpen').disabled"),true);
@@ -69,7 +69,7 @@ module.exports=async({window,appUrl,app})=>{
  await wait("document.querySelectorAll('#catalogPersonal option[data-filename]').length===0 && !document.querySelector('#catalogRefresh').disabled");
  assert.equal(await run("document.querySelector('#catalogSelect').value"),'');
  assert.equal(await run("document.querySelector('#catalogOpen').disabled"),true);
- console.log('PASS Vorlagen-Dropdown: 19 Profile, Auswahl ohne Laden, eigene Projekte, Aktualisieren, keine automatische Verbindung');
+ console.log('PASS Vorlagen-Dropdown: 26 Profile, Auswahl ohne Laden, eigene Projekte, Aktualisieren, keine automatische Verbindung');
  const originalSize=window.getContentSize();
  try {
    for(const [theme,width] of [['light',1500],['dark',1024],['dark',1500],['light',1024]]){

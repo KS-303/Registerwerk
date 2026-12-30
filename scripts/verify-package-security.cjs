@@ -41,11 +41,11 @@ async function verifyPackage(directory) {
   assert.equal(entry.value, createHash('sha256').update(headerString).digest('hex'), 'ASAR-Header und EXE passen nicht zusammen.');
   const packed = JSON.parse(asar.extractFile(archive, 'package.json').toString('utf8'));
   assert.equal(packed.version, require('../package.json').version, 'Gepackte App hat eine abweichende Version.');
-  for (const name of ['app.css', 'app.js', 'index.html', 'shell.css', 'shell.js', 'desktop-ui.js', 'desktop.css']) {
+  for (const name of ['app.css', 'app.js', 'index.html', 'shell.css', 'shell.js', 'desktop-ui.js', 'desktop.css', 'tx-rules.js', 'profile-guide.js']) {
     assert.deepEqual(asar.extractFile(archive, `renderer/${name}`), fs.readFileSync(path.join(__dirname, '..', 'renderer', name)), `Renderer-Datei ${name} fehlt oder ist im Paket verändert.`);
   }
   const shipped = path.join(directory, 'resources', 'vorlagen');
-  const expectedTemplates = fs.readdirSync(path.join(__dirname, '..', 'vorlagen')).sort();
+  const expectedTemplates = [...require('../package.json').build.extraResources[0].filter].sort();
   assert.deepEqual(fs.readdirSync(shipped).sort(), expectedTemplates, 'Mitgelieferte Vorlagen fehlen oder enthalten fremde Dateien.');
   for (const name of expectedTemplates) {
     assert.ok(name.endsWith('.json'), `Unerwartete Datei im Vorlagenpaket: ${name}`);

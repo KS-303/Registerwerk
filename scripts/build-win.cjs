@@ -7,6 +7,7 @@ build({
   targets: Platform.WINDOWS.createTarget(['nsis'], Arch.x64),
   publish: 'never',
   config: {
+    ...(process.platform === "linux" ? { toolsets: { wine: "1.0.1" } } : {}),
     forceCodeSigning: false,
     cscLink: null,
     win: {

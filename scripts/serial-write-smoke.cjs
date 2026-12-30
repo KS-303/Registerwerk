@@ -36,10 +36,36 @@ module.exports = async ({ window, appUrl }) => {
     window.__serialPort=port;
     Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>port},configurable:true});
   })()`);
+  await run(`(async()=>{
+    const source=await window.registerwerkDesktop.projectsRead('bundled','Registerwerkprofil_Thermo-Tec_SP3-BMS-SP3_V1.0.json');
+    const data=new DataTransfer();
+    data.items.add(new File([source],'profile.json'));
+    const file=document.querySelector('#projectFile');
+    file.files=data.files;file.dispatchEvent(new Event('change'));
+  })()`);
+  await wait("!!document.querySelector('.rw-block')");
+  assert.equal(await run('window.__serialPort.wires.length'),0);
   await run("window.registerwerkNavigate('settings');if(document.querySelector('#prefReadOnly').checked)document.querySelector('#prefReadOnly').click();");
   await wait('!window.registerwerkUI.snapshot().readOnly');
   await run("window.registerwerkNavigate('connection');document.querySelector('#transport').value='rtu';document.querySelector('#transport').dispatchEvent(new Event('change'));document.querySelector('#connect').click()");
   await wait('window.registerwerkUI.snapshot().connected');
+  await run("document.querySelector('.rw-block').click()");
+  assert.match(await run("document.querySelector('.rw-review[open] output').textContent"),/2 · 0 · 4 · 200 · 0 · 0 · 1 · 1/);
+  await run("document.querySelector('.rw-review[open] button[type=submit]').click()");
+  assert.equal(await run("document.querySelector('#writeAddress').value"),'1096');
+  await run("document.querySelector('#previewWrite').click()");
+  assert.equal(await run('window.__serialPort.wires.length'),0);
+  await run("document.querySelector('#doWrite').click()");
+  await wait('!window.registerwerkUI.snapshot().writing');
+  const sent=await run('window.__serialPort.wires');
+  assert.equal(sent.length,2);
+  assert.deepEqual(sent[0].slice(0,-2),[1,16,4,72,0,8,16,0,2,0,0,0,4,0,200,0,0,0,0,0,1,0,1]);
+  assert.deepEqual(sent[1].slice(0,-2),[1,3,4,72,0,8]);
+  await run("document.querySelector('.rw-block').click()");
+  assert.match(await run("document.querySelector('.rw-review[open] .hint').textContent"),/Befehlsregister zurückgelesen/);
+  assert.equal(await run("document.querySelector('.rw-review[open] form > label select').value"),'pending');
+  await run("document.querySelector('.rw-review[open] button').click()");
+  console.log('PASS SP3: Profil lädt passiv, geführtes FC16 erst nach Bestätigung, FC03 prüft acht Wörter');
   const cases = [['05','1',0],['06','4660',1],['15','1; 0; 1',2],['16','1; 2',5]];
   for (const [fc,value,address] of cases) {
     await run(`window.registerwerkNavigate('registers');document.querySelector('#openWrite').click();document.querySelector('#writeDevice').value='1';document.querySelector('#writeFunction').value='${fc}';document.querySelector('#writeFunction').dispatchEvent(new Event('change'));document.querySelector('#writeFormat').value='UINT16';document.querySelector('#writeAddress').value='${address}';document.querySelector('#writeValues').value=${JSON.stringify(value)};document.querySelector('#previewWrite').click();`);

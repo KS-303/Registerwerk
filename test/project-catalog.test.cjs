@@ -36,12 +36,12 @@ test('Katalog sperrt Pfadwechsel, Symlinks und zu große Dateien auch beim Öffn
   }
 });
 
-test('Ausgelieferte Vorlagen enthalten nur gültige Leseprojekte ohne private Konfiguration', async t => {
+test('Ausgelieferte Vorlagen enthalten nur passive Profile ohne private Konfiguration', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'rw-catalog-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const paths = catalogPaths(root, root, false);
   const entries = (await listCatalog(paths)).bundled;
-  assert.equal(entries.length, 19);
+  assert.equal(entries.length, require('../package.json').build.extraResources[0].filter.length);
   assert(entries.every(entry => !/Quantum/i.test(entry.name)));
   for (const entry of entries) {
     assert.match(entry.name, /^Registerwerkprofil_[A-Za-z0-9+.-]+_[A-Za-z0-9+.-]+(?:_[A-Za-z0-9+.-]+)*_V1\.0\.json$/);
@@ -52,7 +52,17 @@ test('Ausgelieferte Vorlagen enthalten nur gültige Leseprojekte ohne private Ko
     assert(!project.writeCommands?.length);
     assert(project.points.length > 0);
     assert(project.points.every(p => p.device === 1 && ['01','02','03','04'].includes(p.func)));
-    assert.deepEqual([project.settings.transport,project.settings.baud,project.settings.parity,project.settings.dataBits,project.settings.stopBits], ['rtu',9600,'none',8,1]);
+    const atlas=entry.name.includes('_AtlasCopco_');
+    const vaisala=entry.name.includes('_Vaisala_');
+    assert.equal(project.settings.transport,atlas?'tcp':'rtu');
+    assert.equal(project.settings.baud,vaisala?19200:9600);
+    assert.equal(project.settings.stopBits,/DMP7|BMS-SP3/.test(entry.name)?2:1);
+    assert.equal(project.settings.dataBits,8);
+    assert.equal(project.settings.parity,'none');
+    assert(project.points.every(p=>Object.hasOwn(require('../source/profile-guide.js').labels,p.access)));
+    assert(project.points.every(p=>['core','optional'].includes(p.usage)));
+    if(atlas)assert(project.points.every(p=>!p.enabled && p.func==='02'));
+    assert(!project.settings.tcpHost);
     assert.equal(project.settings.pollDelay,250);
     assert.equal(project.settings.sameDeviceAddress,true);
     assert.equal(project.settings.scanAddress,project.points[0].address-(project.settings.addressBase==='one'?1:0));

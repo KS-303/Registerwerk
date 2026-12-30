@@ -3,7 +3,7 @@
   "version": 3,
   "metadata": {
     "deviceName": "Siemens RDQ411MB · Raumthermostat",
-    "notes": "Lesende Eingangsregister über FC04. Temperaturwerte laut Quellhinweis durch 50 geteilt (Faktor 0,02). Werkseinstellung dort 19200 Baud mit gerader Parität; das allgemeine Profil startet absichtlich mit 9600/8N1 und muss ggf. angepasst werden. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Nur Leseabfragen; kein Schreibbefehl wird beim Laden gesendet."
+    "notes": "Lesende Eingangsregister über FC04. Temperaturwerte laut Quellhinweis durch 50 geteilt (Faktor 0,02). Werkseinstellung dort 19200 Baud mit gerader Parität; das allgemeine Profil startet absichtlich mit 9600/8N1 und muss ggf. angepasst werden. Kommunikation im Profil: neutrale Registerwerk-Startwerte 9600 Baud, 8N1, Slave-ID 1. Diese Werte sind keine bestätigten Werkseinstellungen und müssen zum Gerät sowie zum Bus passen. Das Laden sendet keine Befehle. Zugriffshinweise am Datenpunkt beachten."
   },
   "settings": {
     "transport": "rtu",
@@ -38,7 +38,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -50,7 +52,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -62,7 +66,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -74,7 +80,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "command",
+      "guide": "rdq",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -86,7 +95,9 @@
       "scale": 0.02,
       "offset": 0,
       "decimals": 2,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -98,7 +109,10 @@
       "scale": 0.02,
       "offset": 0,
       "decimals": 2,
-      "bit": 0
+      "bit": 0,
+      "access": "command",
+      "guide": "rdq",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -110,7 +124,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -122,7 +138,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -134,7 +152,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "command",
+      "guide": "rdq",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -146,7 +167,10 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "command",
+      "guide": "rdq",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -158,7 +182,9 @@
       "scale": 0.02,
       "offset": 0,
       "decimals": 2,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -170,7 +196,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     },
     {
       "enabled": true,
@@ -182,7 +210,9 @@
       "scale": 1,
       "offset": 0,
       "decimals": 0,
-      "bit": 0
+      "bit": 0,
+      "access": "read",
+      "usage": "optional"
     }
   ]
 }

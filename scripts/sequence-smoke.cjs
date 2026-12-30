@@ -51,7 +51,7 @@ module.exports=async({window,mode,countWrites})=>{
  }
  // Persist only template, never armed state / target / results. Actual round-trip through file import.
  await run("window.registerwerkUI.saveSession('Sequence QA')");
- const saved=await run("(()=>{const e=window.registerwerkUI.sessions().find(x=>x.name==='Sequence QA');return JSON.parse(localStorage.getItem(e.key)).project})()");
+ const saved=await run("(()=>{const e=window.registerwerkUI.sessions().find(x=>x.name==='Sequence QA');const text=localStorage.getItem(e.key);if(!text.startsWith('rw1:')||text.includes('Sequence QA'))throw Error('Sitzung nicht geschützt');return JSON.parse(window.registerwerkDesktop.restoreSession(text)).project})()");
  assert.equal(saved.version,4);assert.equal(saved.writeCommands.length,4);assert(!('result' in saved.writeCommands[0]));assert(!('sequenceDevice' in saved));
  const count=await countWrites();
  await run("document.querySelector('#disconnect').click()");await wait('!window.registerwerkUI.snapshot().connected');

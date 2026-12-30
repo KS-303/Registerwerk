@@ -12,7 +12,7 @@ test('Buildfilter nimmt App-Dateien auf und lässt private Unterlagen und Tests 
   for (const name of ['desktop/main.cjs', 'desktop/modbus-transport.cjs', 'renderer/app.js', 'renderer/index.html', 'build/icon.png', 'package.json']) {
     assert.equal(filter(path.join(root, name), file), true, name);
   }
-  for (const name of ['privat/bericht.md', '.github/workflows/windows.yml', 'test/modbus-transport.test.cjs', 'node_modules/minimatch/package.json', 'source/Registerwerk.html']) {
+  for (const name of ['desktop/local.json','renderer/backup.ioopt','renderer/private.js','privat/bericht.md', '.github/workflows/windows.yml', 'test/modbus-transport.test.cjs', 'node_modules/minimatch/package.json', 'source/Registerwerk.html']) {
     assert.equal(filter(path.join(root, name), file), false, name);
   }
 });
